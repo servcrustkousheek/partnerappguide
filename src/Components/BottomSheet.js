@@ -1,0 +1,162 @@
+import React, {useState} from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  Pressable,
+  Image,
+} from 'react-native';
+
+import {useNavigation} from '@react-navigation/native';
+const BottomSheet = ({setOpenModal, children, title, edit, navigationPage}) => {
+  const slide = React.useRef(new Animated.Value(600)).current;
+  const navigation = useNavigation();
+
+  const slideUp = () => {
+    Animated.timing(slide, {
+      toValue: 0,
+      duration: 800,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const slideDown = () => {
+    Animated.timing(slide, {
+      toValue: 600,
+      duration: 1000,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  React.useEffect(() => {
+    slideUp();
+  }, []);
+
+  const closeModal = () => {
+    slideDown();
+
+    setTimeout(() => {
+      setOpenModal(false);
+    }, 800);
+  };
+
+  return (
+    <Pressable onPress={closeModal} style={styles.backdrop}>
+      <Pressable>
+      <Animated.View
+        style={[styles.bottomSheet, {transform: [{translateY: slide}]}]}>
+        {/* Header UI */}
+        <View style={styles.container}>
+          <Text style={styles.titletext}>{title}</Text>
+          <View style={styles.iconRow}>
+            {edit && (
+              <TouchableOpacity
+                onPress={() => navigation.navigate(navigationPage)}>
+                <Image
+                  source={{uri: 'edit'}}
+                  style={styles.icon}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity onPress={closeModal}>
+              <Image
+                source={{uri: 'close'}}
+                style={styles.icon}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+        <View
+          style={{borderWidth: 0.3, marginTop: 8, borderColor: '#000000'}}
+        />
+
+        {children}
+      </Animated.View>
+      </Pressable>
+    </Pressable>
+  );
+};
+
+export default BottomSheet;
+
+const styles = StyleSheet.create({
+  backdrop: {
+    position: 'absolute',
+    flex: 1,
+    top: 0,
+    left: 0,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    width: '100%',
+    height: '100%',
+    justifyContent: 'flex-end',
+  },
+  bottomSheet: {
+    width: '100%',
+    maxHeight: '100%',
+    backgroundColor: 'white',
+    borderTopWidth: 1,
+    borderTopRightRadius: 20,
+    borderTopLeftRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+  },
+  container: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  iconRow: {
+    flexDirection: 'row',
+    gap: 25,
+  },
+  titletext: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  textRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    marginBottom: 5,
+  },
+  text: {
+    fontSize: 25,
+    color: 'black',
+    fontWeight: 'bold',
+  },
+  underline: {
+    marginTop: 5,
+    height: 1,
+    backgroundColor: 'gray',
+    width: '100%',
+  },
+
+  button: {
+    position: 'absolute',
+    bottom: 170,
+    right: 250,
+    left: 10,
+    paddingHorizontal: 5,
+    paddingVertical: 10,
+    borderRadius: 50,
+    backgroundColor: 'skyblue',
+  },
+  button1: {
+    position: 'absolute',
+    bottom: 170,
+    left: 250,
+    right: 10,
+    paddingHorizontal: 5,
+    paddingVertical: 10,
+    borderRadius: 50,
+  },
+  icon: {
+    width: 24,
+    height: 24,
+  },
+  // vehicleDetailsForm: {
+});

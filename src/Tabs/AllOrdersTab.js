@@ -1,0 +1,154 @@
+import React, {useState} from 'react';
+import {
+  StyleSheet,
+  Animated,
+  TouchableOpacity,
+  View,
+  Text,
+  Image,
+} from 'react-native';
+import {TabView, SceneMap} from 'react-native-tab-view';
+import DashAggregates from '../Pages/DashBoardScreens/DashAggregates';
+import DashBricks from '../Pages/DashBoardScreens/DashBricks';
+import {SCREEN_WIDTH} from '../Utils/Dimensions';
+import OrdersAggregates from '../Pages/MyOrders/OrdersAggregates';
+import OrdersBricks from '../Pages/MyOrders/OrdersBricks';
+
+const styles = StyleSheet.create({
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: '#F0F0F0',
+    paddingVertical: 10,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+  },
+  tabItem: {
+    height: 40,
+    width: SCREEN_WIDTH / 3.4,
+    alignItems: 'center',
+    flexDirection: 'row',
+    borderRadius: 10,
+    borderWidth: 0.5,
+    borderColor: '#B6B0B0',
+    justifyContent: 'space-around',
+    paddingHorizontal: 5,
+  },
+  selectedTab: i => {
+    let backgroundColor;
+    switch (i) {
+      case 0:
+        backgroundColor = '#5372E7'; // Blue for the first tab
+        break;
+      case 1:
+        backgroundColor = '#F4694C'; // Red for the second tab
+        break;
+      case 2:
+        backgroundColor = 'black'; // Black for the third tab
+        break;
+      default:
+        backgroundColor = '#F0F0F0'; // Default color
+    }
+    return {backgroundColor};
+  },
+  unselectedTab: {
+    backgroundColor: '#F0F0F0',
+  },
+  tabText: {
+    textAlign: 'center',
+    color: '#ffffff',
+  },
+  unselectedText: {
+    color: '#000000',
+  },
+});
+
+const renderScene = SceneMap({
+  first: OrdersAggregates,
+  second: OrdersBricks,
+  third: DashAggregates,
+});
+
+const AllOrdersTab = () => {
+  const [index, setIndex] = useState(0);
+
+  const routes = [
+    {key: 'first', title: 'Aggregates'},
+    {key: 'second', title: 'Bricks'},
+    {key: 'third', title: 'RMC'},
+  ];
+
+  const renderTabBar = props => {
+    const inputRange = props.navigationState.routes.map((_, i) => i);
+
+    return (
+      <View style={styles.tabBar}>
+        {props.navigationState.routes.map((route, i) => {
+          const opacity = props.position.interpolate({
+            inputRange,
+            outputRange: inputRange.map(inputIndex =>
+              inputIndex === i ? 1 : 0.5,
+            ),
+          });
+
+          const isActive = i === props.navigationState.index;
+         
+
+          return (
+            <TouchableOpacity
+              key={route.key}
+              style={[
+                styles.tabItem,
+                isActive ? styles.selectedTab(i) : styles.unselectedTab,
+              ]}
+              onPress={() => setIndex(i)}>
+              <Animated.Text
+                style={[
+                  styles.tabText,
+                  !isActive && styles.unselectedText,
+                  {opacity},
+                ]}>
+                {route.title}
+              </Animated.Text>
+              {route.key === 'first' && (
+                <Image
+                  source={{uri: 'aggerator'}}
+                  resizeMode="contain"
+                  style={{height: 22, width: 22}}
+                  tintColor={isActive ? 'white' : 'black'}
+                />
+              )}
+
+              {route.key === 'second' && (
+                <Image
+                  source={{uri: 'bricks'}}
+                  resizeMode="contain"
+                  style={{height: 22, width: 22}}
+                  tintColor={isActive ? 'white' : 'black'}
+                />
+              )}
+              {route.key === 'third' && (
+                <Image
+                  source={{uri: 'rmc'}}
+                  resizeMode="contain"
+                  style={{height: 22, width: 22}}
+                  tintColor={isActive ? 'white' : 'black'}
+                />
+              )}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    );
+  };
+
+  return (
+    <TabView
+      navigationState={{index, routes}}
+      renderScene={renderScene}
+      renderTabBar={renderTabBar}
+      onIndexChange={setIndex}
+    />
+  );
+};
+
+export default AllOrdersTab;

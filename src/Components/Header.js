@@ -1,0 +1,113 @@
+import {
+  View,
+  Text,
+  StyleSheet,
+  StatusBar,
+  Image,
+  Pressable,
+} from 'react-native';
+import React from 'react';
+import {BRANDCOLOR, COLORS} from '../Utils/Colors';
+import {SCREEN_WIDTH} from '../Utils/Dimensions';
+import {useNavigation} from '@react-navigation/native';
+
+const Header = props => {
+  const {route} = props;
+  const navigation = useNavigation();
+  const getHeaderTitle = () => {
+    switch (route?.name) {
+      default:
+        return '';
+    }
+  };
+
+  const styles = StyleSheet.create({
+    headerContainer: {
+      flexDirection: 'row',
+      paddingHorizontal: 10,
+      justifyContent: 'space-between',
+      height: 70,
+      width: SCREEN_WIDTH,
+      alignItems: 'center',
+
+      backgroundColor: '#FFFFFF',
+    },
+
+    headerText: {
+      fontSize: 22,
+      color: '#000000',
+      textTransform: 'capitalize',
+      fontWeight: 'bold',
+      textAlign: 'center',
+    },
+    SmallText: {
+      fontSize: 14,
+      color: '#999999',
+      textTransform: 'capitalize',
+      fontWeight: '500',
+      textAlign: 'center',
+    },
+    largeText: {
+      fontSize: 18,
+      color: '#333333',
+      textTransform: 'capitalize',
+      fontWeight: '500',
+    },
+  });
+
+  return (
+    <>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.headerContainer}>
+        {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
+          route?.name,
+        ) && (
+          <View style={{paddingHorizontal: 10}}>
+            <Text style={styles.SmallText}>Welcome Back</Text>
+            <Text style={styles.largeText}>Rupendra</Text>
+          </View>
+        )}
+        {!['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
+          route?.name,
+        ) && (
+          <View style={{flexDirection: 'row', gap: 10}}>
+            <Pressable>
+              <Image
+                source={{uri: 'calender'}}
+                style={{width: 24, height: 24}}
+                resizeMode="contain"
+              />
+            </Pressable>
+            <Text style={styles.largeText}>{getHeaderTitle(route)}</Text>
+          </View>
+        )}
+
+        <View style={{flexDirection: 'row', gap: 25}}>
+          <Pressable>
+            <Image
+              source={{uri: 'calender'}}
+              style={{width: 24, height: 24}}
+              resizeMode="contain"
+            />
+          </Pressable>
+          <Pressable>
+            <Image
+              source={{uri: 'notification'}}
+              style={{width: 26, height: 26}}
+              resizeMode="contain"
+            />
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('profile')}>
+            <Image
+              source={{uri: 'threedot'}}
+              style={{width: 24, height: 24}}
+              resizeMode="contain"
+            />
+          </Pressable>
+        </View>
+      </View>
+    </>
+  );
+};
+
+export default Header;

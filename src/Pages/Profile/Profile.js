@@ -1,0 +1,252 @@
+import {
+  View,
+  Text,
+  StatusBar,
+  Image,
+  StyleSheet,
+  Pressable,
+} from 'react-native';
+import React from 'react';
+import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
+import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
+import { useNavigation } from '@react-navigation/native';
+
+const Profile = () => {
+  const navigation=useNavigation();
+  return (
+    <>
+      <StatusBar
+        backgroundColor={BRANDCOLOR}
+        barStyle={'light-content'}
+        animated
+      />
+      <Pressable style={styles.container} onPress={()=>navigation.navigate('footer')}>
+        <Image source={{uri: 'back'}} style={styles.icon} resizeMode='contain'/>
+      </Pressable>
+      <View style={styles.bottomsSheet}>
+        <View style={styles.profile}>
+          <View style={styles.profileImage}></View>
+        </View>
+        <View style={styles.namePlate}>
+          <Text style={styles.nametext}>Rupendra</Text>
+          <View style={styles.boxcontainer}>
+            <Text style={styles.gamiltext}>Rupendhra@gmail.com</Text>
+          </View>
+        </View>
+        <View style={styles.rewardsContainer}>
+          <View style={styles.rewardBox}>
+            <Text
+              style={{
+                fontSize: 20,
+                color: '#181818',
+                fontWeight: '600',
+                textAlign: 'center',
+              }}>
+              100
+            </Text>
+
+            <Text style={styles.rewardstext}>Total Rewards</Text>
+          </View>
+          <View style={styles.rewardBox}>
+            <Text
+              style={{
+                fontSize: 20,
+                color: '#181818',
+                fontWeight: '600',
+                textAlign: 'center',
+              }}>
+              23
+            </Text>
+
+            <Text style={styles.rewardstext}>Total Orders</Text>
+          </View>
+        </View>
+        <View style={[styles.mpinContainer, {marginTop: 20}]}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <View
+              style={{
+                height: 60,
+                width: 60,
+                borderWidth: 1,
+                borderRadius: 30,
+                borderColor: '#D6FA84',
+              }}></View>
+            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
+              Change MPIN
+            </Text>
+          </View>
+          <Pressable>
+            <Image
+              source={{uri: 'rightarrow'}}
+              style={{height: 24, width: 24}}
+              resizeMode="contain"
+            />
+          </Pressable>
+        </View>
+        <View style={[styles.mpinContainer]}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <View
+              style={{
+                height: 60,
+                width: 60,
+                borderWidth: 1,
+                borderRadius: 30,
+                borderColor: '#D6FA84',
+              }}></View>
+            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
+              Master Settings
+            </Text>
+          </View>
+          <Pressable>
+            <Image
+              source={{uri: 'rightarrow'}}
+              style={{height: 24, width: 24}}
+              resizeMode="contain"
+            />
+          </Pressable>
+        </View>
+        <View style={[styles.mpinContainer]}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <View
+              style={{
+                height: 60,
+                width: 60,
+                borderWidth: 1,
+                borderRadius: 30,
+                borderColor: '#F3DDDC',
+              }}></View>
+            <Text style={{fontSize: 16, color: '#D67976', fontWeight: '600'}}>
+              LogOut
+            </Text>
+          </View>
+          <Pressable>
+            <Image
+              source={{uri: 'rightarrow'}}
+              style={{height: 24, width: 24}}
+              resizeMode="contain"
+              tintColor={'#D67976'}
+            />
+          </Pressable>
+        </View>
+      </View>
+    </>
+  );
+};
+const styles = StyleSheet.create({
+  container: {
+    marginHorizontal: 20,
+    marginVertical: 20,
+  },
+  icon: {
+    width: 24,
+    height: 24,
+    tintColor: '#ffffff',
+  },
+  bottomsSheet: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: SCREEN_HEIGHT / 1.3,
+    backgroundColor: '#ffffff',
+    borderTopStartRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  profile: {
+    position: 'absolute',
+    top: '-12%',
+    width: 144,
+    height: 144,
+    borderRadius: 72,
+    backgroundColor: '#FFFFFF',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 10,
+    shadowColor: 'gray',
+    // shadowColor: '#88888821',
+  },
+  profileImage: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#D1DFC3',
+    alignSelf: 'center',
+  },
+  namePlate: {
+    marginTop: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nametext: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#064E3A',
+    marginBottom: 8,
+  },
+  boxcontainer: {
+    height: 40,
+    paddingHorizontal: 25,
+    borderRadius: 20,
+    backgroundColor: '#EAFDC0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gamiltext: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#181818',
+  },
+  rewardsContainer: {
+    paddingHorizontal: 16,
+    width: SCREEN_WIDTH / 1.12,
+    backgroundColor: '#ffffff',
+    borderRadius: 20,
+
+    marginTop: 20,
+    elevation: 2,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignSelf: 'center',
+    alignItems: 'center',
+    gap: 10,
+  },
+  rewardstext: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#2C4364',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  mpinContainer: {
+    paddingHorizontal: 5,
+    width: SCREEN_WIDTH / 1.12,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignSelf: 'center',
+    alignItems: 'center',
+    gap: 10,
+  },
+});
+
+export default Profile;
