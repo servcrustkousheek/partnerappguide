@@ -8,6 +8,7 @@ import {store, persistor} from './src/Redux/store';
 import {addEventListener} from '@react-native-community/netinfo';
 import {StatusBar} from 'react-native';
 
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {PersistGate} from 'redux-persist/integration/react';
 
 const App = () => {
@@ -29,11 +30,13 @@ const App = () => {
         <Provider store={store}>
           <PersistGate loading={null} persistor={persistor}>
             <SafeAreaProvider>
-              {isConnected ? (
-                <PermissionStack />
-              ) : (
-                <NoInternet setIsConnected={setIsConnected} />
-              )}
+              <GestureHandlerRootView style={{flex: 1}}>
+                {isConnected ? (
+                  <PermissionStack />
+                ) : (
+                  <NoInternet setIsConnected={setIsConnected} />
+                )}
+              </GestureHandlerRootView>
             </SafeAreaProvider>
           </PersistGate>
         </Provider>
