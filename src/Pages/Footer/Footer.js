@@ -17,19 +17,27 @@ const Footer = () => {
         initialRouteName="dashboard"
         screenOptions={({navigation, route}) => ({
           header: () => <Header route={route} navigation={navigation} />,
-          tabBarInactiveTintColor: 'gray',
           tabBarActiveTintColor: '#fff',
+          tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
+          tabBarShowLabel: true,
           tabBarStyle: {
-            height: 80,
+            height: 75,
             backgroundColor: '#282A37',
-            borderTopRightRadius: 20,
-            borderTopLeftRadius: 20,
+            borderTopWidth: 0,
+            borderTopEndRadius:30,
+            borderTopStartRadius:30,
             position: 'absolute',
             bottom: 0,
+
             left: 0,
             right: 0,
+            elevation: 0,
+            paddingBottom: 10,
           },
-          tabBarShowLabel: false,
+          tabBarLabelStyle: {
+            fontSize: 12,
+            marginTop: 3,
+          },
         })}>
         <Tab.Screen
           name="myOrders"
@@ -37,14 +45,18 @@ const Footer = () => {
           options={{
             title: 'My Orders',
             tabBarIcon: ({focused}) => (
-              <View style={styles.tabContainer}>
+           
                 <Image
-                  source={{uri: 'myorders'}}
-                  style={[styles.icon(focused)]}
-                  resizeMode="contain"
-                />
-                <Text style={[styles.label(focused)]}>My Orders</Text>
-              </View>
+              source={{ uri: 'myorders' }}
+              style={{
+                width: 24,
+                height: 24,
+                tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+              }}
+              resizeMode="contain"
+            />
+                
+            
             ),
           }}
         />
@@ -54,14 +66,16 @@ const Footer = () => {
           options={{
             title: 'Sales',
             tabBarIcon: ({focused}) => (
-              <View style={styles.tabContainer}>
+              
                 <Image
-                  source={{uri: 'sale'}}
-                  style={[styles.icon(focused)]}
-                  resizeMode="contain"
-                />
-                <Text style={[styles.label(focused)]}>Sales</Text>
-              </View>
+              source={{ uri: 'sale' }}
+              style={{
+                width: 24,
+                height: 24,
+                tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+              }}
+              resizeMode="contain"
+            />
             ),
           }}
         />
@@ -85,14 +99,16 @@ const Footer = () => {
           options={{
             title: 'Vehicles',
             tabBarIcon: ({focused}) => (
-              <View style={styles.tabContainer}>
+            
                 <Image
                   source={{uri: 'vehicle'}}
-                  style={[styles.icon(focused)]}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+                  }}
                   resizeMode="contain"
                 />
-                <Text style={[styles.label(focused)]}>Vehicles</Text>
-              </View>
             ),
           }}
         />
@@ -102,14 +118,16 @@ const Footer = () => {
           options={{
             title: 'Stock',
             tabBarIcon: ({focused}) => (
-              <View style={styles.tabContainer}>
                 <Image
                   source={{uri: 'stock'}}
-                  style={[styles.icon(focused)]}
+                  style={{
+                    width: 24,
+                    height: 24,
+                    tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+                  }}
                   resizeMode="contain"
                 />
-                <Text style={[styles.label(focused)]}>Stock</Text>
-              </View>
+                
             ),
           }}
         />
