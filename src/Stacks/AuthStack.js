@@ -2,7 +2,8 @@ import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {BRANDCOLOR} from '../Utils/Colors';
-import {Login} from '.';
+import  {Login}  from '.';
+
 
 const Stack = createNativeStackNavigator();
 const AuthStack = () => {

@@ -6,7 +6,7 @@ export {default as MainStack} from './MainStack';
 export {default as Header} from '../Components/Header';
 
 // Authorization Screens
-export {default as Login} from '../Pages/LoginScreens/Login';
+export {default as Login} from '../Pages/LoginScreens/LoginScreen';
 
 // Vehicle Dashboard Screens
 export {default as Footer} from '../Pages/Footer/Footer';

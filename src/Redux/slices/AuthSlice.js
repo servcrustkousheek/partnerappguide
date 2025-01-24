@@ -8,7 +8,8 @@ const slice = createSlice({
     error: null,
     token: false,
     AuthUser: null,
-    userData: [],
+   BranchesCount:{},
+   userDetails:{}
   },
   reducers: {
     startLoading(state) {
@@ -29,10 +30,19 @@ const slice = createSlice({
       state.token = true;
     },
     logoutSuccess(state, action) {
-      state.token = false;
+      state.AuthUser=null;
+state.BranchesCount={};
+state.userDetails={};
+
     },
     storeAuthUser(state, action) {
       state.AuthUser = action.payload;
+    },
+    storeBranchesCount(state, action) {
+      state.BranchesCount = action.payload;
+    },
+    storeUserDetails(state, action) {
+      state.userDetails = action.payload;
     },
   },
 });
@@ -44,6 +54,8 @@ export const {
   setToken,
   logoutSuccess,
   storeAuthUser,
+  storeBranchesCount,
+  storeUserDetails
 } = slice.actions;
 
 // export const fetchData = (path, params = {}, service = null) => (dispatch) => {

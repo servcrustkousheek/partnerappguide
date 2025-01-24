@@ -5,14 +5,19 @@ import {
   Image,
   StyleSheet,
   Pressable,
+  TouchableOpacity,
 } from 'react-native';
 import React from 'react';
-import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
-import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
+import { BRANDCOLOR, COLORS } from '../../Utils/Colors';
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
 import { useNavigation } from '@react-navigation/native';
+import { cognitoPool } from '../../Utils/cognito-pool';
+import { useDispatch } from 'react-redux';
+import { logoutSuccess } from '../../Redux/slices/AuthSlice';
 
 const Profile = () => {
-  const navigation=useNavigation();
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
   return (
     <>
       <StatusBar
@@ -20,8 +25,8 @@ const Profile = () => {
         barStyle={'light-content'}
         animated
       />
-      <Pressable style={styles.container} onPress={()=>navigation.navigate('footer')}>
-        <Image source={{uri: 'back'}} style={styles.icon} resizeMode='contain'/>
+      <Pressable style={styles.container} onPress={() => navigation.navigate('footer')}>
+        <Image source={{ uri: 'back' }} style={styles.icon} resizeMode='contain' />
       </Pressable>
       <View style={styles.bottomsSheet}>
         <View style={styles.profile}>
@@ -61,7 +66,7 @@ const Profile = () => {
             <Text style={styles.rewardstext}>Total Orders</Text>
           </View>
         </View>
-        <View style={[styles.mpinContainer, {marginTop: 20}]}>
+        <View style={[styles.mpinContainer, { marginTop: 20 }]}>
           <View
             style={{
               flexDirection: 'row',
@@ -77,14 +82,14 @@ const Profile = () => {
                 borderRadius: 30,
                 borderColor: '#D6FA84',
               }}></View>
-            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
+            <Text style={{ fontSize: 16, color: '#181818', fontWeight: '600' }}>
               Change MPIN
             </Text>
           </View>
           <Pressable>
             <Image
-              source={{uri: 'rightarrow'}}
-              style={{height: 24, width: 24}}
+              source={{ uri: 'rightarrow' }}
+              style={{ height: 24, width: 24 }}
               resizeMode="contain"
             />
           </Pressable>
@@ -105,14 +110,14 @@ const Profile = () => {
                 borderRadius: 30,
                 borderColor: '#D6FA84',
               }}></View>
-            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
+            <Text style={{ fontSize: 16, color: '#181818', fontWeight: '600' }}>
               Master Settings
             </Text>
           </View>
           <Pressable>
             <Image
-              source={{uri: 'rightarrow'}}
-              style={{height: 24, width: 24}}
+              source={{ uri: 'rightarrow' }}
+              style={{ height: 24, width: 24 }}
               resizeMode="contain"
             />
           </Pressable>
@@ -133,18 +138,22 @@ const Profile = () => {
                 borderRadius: 30,
                 borderColor: '#F3DDDC',
               }}></View>
-            <Text style={{fontSize: 16, color: '#D67976', fontWeight: '600'}}>
+            <Text style={{ fontSize: 16, color: '#D67976', fontWeight: '600' }}>
               LogOut
             </Text>
           </View>
-          <Pressable>
+          <TouchableOpacity onPress={() => {
+            cognitoPool.getCurrentUser().signOut();
+            dispatch(logoutSuccess())
+
+          }}>
             <Image
-              source={{uri: 'rightarrow'}}
-              style={{height: 24, width: 24}}
+              source={{ uri: 'rightarrow' }}
+              style={{ height: 24, width: 24 }}
               resizeMode="contain"
               tintColor={'#D67976'}
             />
-          </Pressable>
+          </TouchableOpacity>
         </View>
       </View>
     </>

@@ -146,9 +146,9 @@
 
 // APIKit.js
 import axios from 'axios';
-import {getCredentials} from './utils/RefreshToken';
+import {getCredentials} from './RefreshToken';
 import Toast from 'react-native-toast-message';
-import {URI, ONBOARDING_AUTH_URL, OMS_NOAUTH_URL} from '../env-vars';
+import {URI, ONBOARDING_AUTH_URL, OMS_NOAUTH_URL} from '../../env-var';
 
 // Debug log available URLs
 console.log('Available URLs:', {
@@ -236,6 +236,7 @@ const onFailure = error => {
 const getAuthHeaders = async () => {
   try {
     const cred = await getCredentials();
+    console.log("data : token :: ",cred)
     console.log('Retrieved credentials:', cred ? 'Found' : 'Not found');
 
     if (!cred) {

@@ -6,12 +6,59 @@ import PermissionStack from './src/Stacks/PermissionStack';
 import NoInternet from './src/ErrorScreens/NoInternet';
 import {store, persistor} from './src/Redux/store';
 import NetInfo from '@react-native-community/netinfo';
-import {StatusBar} from 'react-native';
+import {StatusBar,AppState} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {PersistGate} from 'redux-persist/integration/react';
+import {
+  requestUserPermission,
+  notificationListner,
+  getFCMToken,
+} from "./src/Notifications/NotificationServices";
 
 const App = () => {
   const [isConnected, setIsConnected] = useState(false);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", handleAppStateChange);
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  const handleAppStateChange = async (nextAppState) => {
+    if (nextAppState === "background") {
+      // console.warn("App is in Background Mode.");
+    }
+
+    if (nextAppState === "active") {
+      await requestUserPermission();
+      await notificationListner();
+    }
+
+    if (nextAppState === "inactive") {
+      console.warn("App is in inactive Mode.");
+    }
+  };
+
+  useEffect(() => {
+    let mounted = true;
+
+    if (mounted) {
+      getToken();
+    }
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const getToken = async () => {
+    try {
+      // const to = await getFCMToken();
+    } catch (e) {
+      console.log("notification error")
+      console.error(e);
+    }
+  };
 
   useEffect(() => {
     const checkConnection = async () => {
@@ -38,11 +85,12 @@ const App = () => {
           <PersistGate loading={null} persistor={persistor}>
             <SafeAreaProvider>
               <GestureHandlerRootView style={{flex: 1}}>
-                {isConnected ? (
+                {/* {isConnected ? (
                   <PermissionStack />
                 ) : (
                   <NoInternet setIsConnected={setIsConnected} />
-                )}
+                )} */}
+                <PermissionStack/>
               </GestureHandlerRootView>
             </SafeAreaProvider>
           </PersistGate>
