@@ -45,37 +45,37 @@ const BottomSheet = ({setOpenModal, children, title, edit, navigationPage}) => {
   return (
     <Pressable onPress={closeModal} style={styles.backdrop}>
       <Pressable>
-      <Animated.View
-        style={[styles.bottomSheet, {transform: [{translateY: slide}]}]}>
-        {/* Header UI */}
-        <View style={styles.container}>
-          <Text style={styles.titletext}>{title}</Text>
-          <View style={styles.iconRow}>
-            {edit && (
-              <TouchableOpacity
-                onPress={() => navigation.navigate(navigationPage)}>
+        <Animated.View
+          style={[styles.bottomSheet, {transform: [{translateY: slide}]}]}>
+          {/* Header UI */}
+          <View style={styles.container}>
+            <Text style={styles.titletext}>{title}</Text>
+            <View style={styles.iconRow}>
+              {edit && (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate(navigationPage)}>
+                  <Image
+                    source={{uri: 'edit'}}
+                    style={styles.icon}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity onPress={closeModal}>
                 <Image
-                  source={{uri: 'edit'}}
+                  source={{uri: 'close'}}
                   style={styles.icon}
                   resizeMode="contain"
                 />
               </TouchableOpacity>
-            )}
-            <TouchableOpacity onPress={closeModal}>
-              <Image
-                source={{uri: 'close'}}
-                style={styles.icon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
+            </View>
           </View>
-        </View>
-        <View
-          style={{borderWidth: 0.3, marginTop: 8, borderColor: '#000000'}}
-        />
+          <View
+            style={{borderWidth: 0.3, marginTop: 8, borderColor: '#000000'}}
+          />
 
-        {children}
-      </Animated.View>
+          {children}
+        </Animated.View>
       </Pressable>
     </Pressable>
   );

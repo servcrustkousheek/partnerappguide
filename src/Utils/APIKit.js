@@ -146,9 +146,9 @@
 
 // APIKit.js
 import axios from 'axios';
-import {getCredentials} from './utils/RefreshToken';
-import Toast from 'react-native-toast-message';
-import {URI, ONBOARDING_AUTH_URL, OMS_NOAUTH_URL} from '../env-vars';
+import {getCredentials} from './RefreshToken';
+
+import {URI, ONBOARDING_AUTH_URL, OMS_NOAUTH_URL} from '../../env-var';
 
 // Debug log available URLs
 console.log('Available URLs:', {
@@ -237,10 +237,12 @@ const getAuthHeaders = async () => {
   try {
     const cred = await getCredentials();
     console.log('Retrieved credentials:', cred ? 'Found' : 'Not found');
+    console.log(cred, 'accessToken');
 
-    if (!cred) {
-      throw new Error('APIKIT GET CREDENTIALS ERROR OCCURRED');
-    }
+    // if (!cred) {
+    //   throw new Error('APIKIT GET CREDENTIALS ERROR OCCURRED');
+    // }
+    // console.log(cred,"accessToken")
 
     const headers = {
       Accept: 'application/json',
@@ -250,11 +252,11 @@ const getAuthHeaders = async () => {
       Parameter1: `Partner_${cred?.id}`,
     };
 
-    console.log('*********************************** :: ', cred?.Accesstoken);
+    console.log('*********************************** :: ', cred?.token);
 
     console.log('Generated headers:', {
       ...headers,
-      Authorization: headers.Authorization ? 'Bearer [TOKEN]' : undefined,
+      Authorization: headers.Authorization ?`Bearer ${cred?.token}` : undefined,
     });
 
     return headers;

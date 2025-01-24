@@ -5,29 +5,21 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import PermissionStack from './src/Stacks/PermissionStack';
 import NoInternet from './src/ErrorScreens/NoInternet';
 import {store, persistor} from './src/Redux/store';
-import NetInfo from '@react-native-community/netinfo';
+import {addEventListener} from '@react-native-community/netinfo';
 import {StatusBar} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {PersistGate} from 'redux-persist/integration/react';
+import Toast from 'react-native-toast-message';
 
 const App = () => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const checkConnection = async () => {
-      const state = await NetInfo.fetch({useCache: false});
-      setIsConnected(state.isConnected);
-    };
-
-    checkConnection();
-
-    const unsubscribe = NetInfo.addEventListener(state => {
+    console.log('App is connected');
+    const unsubscribe = addEventListener(state => {
       setIsConnected(state.isConnected);
     });
-
-    return () => {
-      unsubscribe();
-    };
+    unsubscribe();
   }, []);
 
   return (
@@ -38,11 +30,14 @@ const App = () => {
           <PersistGate loading={null} persistor={persistor}>
             <SafeAreaProvider>
               <GestureHandlerRootView style={{flex: 1}}>
-                {isConnected ? (
+                {/* {isConnected ? (
                   <PermissionStack />
                 ) : (
                   <NoInternet setIsConnected={setIsConnected} />
-                )}
+                )} */}
+                <PermissionStack />
+
+                <Toast />
               </GestureHandlerRootView>
             </SafeAreaProvider>
           </PersistGate>

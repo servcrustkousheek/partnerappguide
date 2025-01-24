@@ -42,7 +42,6 @@ const LoginScreen = () => {
         .required('Password is required'),
     }),
     onSubmit: values => {
-      console.log(values);
       const authenticationDetails = new AuthenticationDetails({
         Username: values?.username,
         Password: values?.password,
@@ -55,6 +54,9 @@ const LoginScreen = () => {
       user.authenticateUser(authenticationDetails, {
         onSuccess: async result => {
           var token = result.getAccessToken().getJwtToken();
+          var Accesstoken = result.getAccessToken().getJwtToken();
+          var userdetails = result.getIdToken().payload;
+          console.log(Accesstoken, userdetails, 'jkllkjlkjlk');
           dispatch(storeAuthUser(user));
           await AsyncStorage.setItem(
             'REFRESH_TOKEN',
@@ -63,7 +65,6 @@ const LoginScreen = () => {
               id: UuidV4(),
             }),
           );
-         
         },
         onFailure: err => {
           console.error('Error logging in!', err);

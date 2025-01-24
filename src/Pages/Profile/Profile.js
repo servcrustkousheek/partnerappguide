@@ -9,10 +9,10 @@ import {
 import React from 'react';
 import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
 import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
-import { useNavigation } from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 
 const Profile = () => {
-  const navigation=useNavigation();
+  const navigation = useNavigation();
   return (
     <>
       <StatusBar
@@ -20,8 +20,14 @@ const Profile = () => {
         barStyle={'light-content'}
         animated
       />
-      <Pressable style={styles.container} onPress={()=>navigation.navigate('footer')}>
-        <Image source={{uri: 'back'}} style={styles.icon} resizeMode='contain'/>
+      <Pressable
+        style={styles.container}
+        onPress={() => navigation.navigate('footer')}>
+        <Image
+          source={{uri: 'back'}}
+          style={styles.icon}
+          resizeMode="contain"
+        />
       </Pressable>
       <View style={styles.bottomsSheet}>
         <View style={styles.profile}>
@@ -180,7 +186,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 10,
+
     shadowColor: 'gray',
     // shadowColor: '#88888821',
   },
@@ -222,7 +228,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
 
     marginTop: 20,
-    elevation: 2,
+    borderWidth: 0.5,
+    borderColor: '#D9D9D9',
+
     paddingVertical: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
