@@ -174,10 +174,15 @@ const uuidv4 = () => {
               }
              // await AsyncStorage.setItem('LOGIN_RESPONSE', JSON.stringify(userdetails));
               //await AsyncStorage.setItem("branchesCount",JSON.stringify(res))
-              dispatch(storeBranchesCount(res))
-              dispatch(storeUserDetails(userdetails))
-
-              console.log("$$$$ branches :: ",JSON.stringify(userdetails))
+              if(userdetails?.["custom:role"]=== "manager"){
+                dispatch(storeUserDetails(userdetails))
+              }
+              else if((userdetails?.["custom:role"].toLowerCase()=== "admin") && res?.data[0]?.branchesCount>1){
+                dispatch(storeUserDetails(userdetails))
+                dispatch(storeBranchesCount(res?.data))
+              }else{
+                dispatch(storeUserDetails(userdetails))
+              }
                // Store the username
               await AsyncStorage.setItem('USER_USERNAME', user.username);
               setTimeout(() => {

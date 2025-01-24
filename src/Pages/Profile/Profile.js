@@ -14,6 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import { cognitoPool } from '../../Utils/cognito-pool';
 import { useDispatch } from 'react-redux';
 import { logoutSuccess } from '../../Redux/slices/AuthSlice';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Profile = () => {
   const navigation = useNavigation();
@@ -142,9 +143,10 @@ const Profile = () => {
               LogOut
             </Text>
           </View>
-          <TouchableOpacity onPress={() => {
+          <TouchableOpacity onPress={async() => {
             cognitoPool.getCurrentUser().signOut();
             dispatch(logoutSuccess())
+            await AsyncStorage.clear()
 
           }}>
             <Image

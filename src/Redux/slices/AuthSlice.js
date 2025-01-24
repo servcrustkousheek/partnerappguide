@@ -8,7 +8,7 @@ const slice = createSlice({
     error: null,
     token: false,
     AuthUser: null,
-   BranchesCount:{},
+   BranchesCount:null,
    userDetails:{}
   },
   reducers: {
@@ -31,7 +31,7 @@ const slice = createSlice({
     },
     logoutSuccess(state, action) {
       state.AuthUser=null;
-state.BranchesCount={};
+state.BranchesCount=null;
 state.userDetails={};
 
     },

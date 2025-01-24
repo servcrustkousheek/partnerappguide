@@ -1,34 +1,31 @@
-import {View, Text, ImageBackground} from 'react-native';
+import { View, Text, ImageBackground } from 'react-native';
 import React, { useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { GetDataRequest } from '../../Utils/APIKit';
+import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
+
 
 const DashAggregates = () => {
-const {userDetails} = useSelector((state)=>state.Auth)
-  const getBranches = async() => {
-  
-    try {
-      const res = await GetDataRequest(`companybranches/getBranches/${userDetails?.["custom:companyId"]}`, null, 'onboard');
-      if (res && (res.status === 200 || res.status === 201)) {
-        console.log("braches data :: ",res.data);
-      } else {
-        throw new Error("Unexpected response from server");
-      }
-    } catch (err) {
-      console.error(err?.status);
-      //handleApiError(err,err.response.data.error)
+  const { userDetails,BranchesCount } = useSelector((state) => state.Auth)
+  const {branchesList} = useSelector((state)=>state.Dash)
+
+  const dispatch = useDispatch()
+ 
+  useEffect(() => {
+    console.log("userdetails data :: ",userDetails,"Braches cout: ",BranchesCount)
+   
+    if(BranchesCount !== null){
+      dispatch(GetBranchesList(`companybranches/getBranches/${userDetails?.["custom:companyId"]}`, null, 'onboard'))
+      console.log("getbranches res :: ", branchesList);
     }
-  }
-  useEffect(()=>{
-    console.log("getbranches res :: ",userDetails?.["custom:companyId"]);
-    getBranches();
-  },[])
+   
+  }, [])
 
   return (
     <>
       <ImageBackground
-        source={{uri: 'aggregates'}}
-        style={{width: '100%', height: '100%'}}
+        source={{ uri: 'aggregates' }}
+        style={{ width: '100%', height: '100%' }}
         resizeMode="stretch">
         <Text>Dashboard</Text>
       </ImageBackground>

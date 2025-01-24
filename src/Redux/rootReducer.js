@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import authReducer from './slices/AuthSlice';
 import { store } from './store';
 import { persistReducer } from 'redux-persist';
+import dashReducer from './slices/DashboardSlice'; 
 
 // ----------------------------------------------------------------------
 export const rootPersistConfig = {
@@ -22,7 +23,9 @@ export const AuthPersistConfig = {
 
 
 const rootReducer = combineReducers({
-  Auth: persistReducer(AuthPersistConfig, authReducer)
+  Auth: persistReducer(AuthPersistConfig, authReducer),
+  Dash: dashReducer
+
 
 });
 

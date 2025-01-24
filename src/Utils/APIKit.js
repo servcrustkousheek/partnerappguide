@@ -253,7 +253,7 @@ const getAuthHeaders = async () => {
       Parameter1: `Partner_${cred?.id}`,
     };
 
-    console.log('*********************************** :: ', cred?.token);
+    console.log('*********************************** :: ', headers);
 
     console.log('Generated headers:', {
       ...headers,
