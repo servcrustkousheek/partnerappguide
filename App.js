@@ -71,10 +71,7 @@ const App = () => {
     const unsubscribe = NetInfo.addEventListener(state => {
       setIsConnected(state.isConnected);
     });
-
-    return () => {
-      unsubscribe();
-    };
+    unsubscribe();
   }, []);
 
   return (

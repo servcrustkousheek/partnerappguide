@@ -238,10 +238,12 @@ const getAuthHeaders = async () => {
     const cred = await getCredentials();
     console.log("data : token :: ",cred)
     console.log('Retrieved credentials:', cred ? 'Found' : 'Not found');
+    console.log(cred, 'accessToken');
 
-    if (!cred) {
-      throw new Error('APIKIT GET CREDENTIALS ERROR OCCURRED');
-    }
+    // if (!cred) {
+    //   throw new Error('APIKIT GET CREDENTIALS ERROR OCCURRED');
+    // }
+    // console.log(cred,"accessToken")
 
     const headers = {
       Accept: 'application/json',
@@ -251,11 +253,11 @@ const getAuthHeaders = async () => {
       Parameter1: `Partner_${cred?.id}`,
     };
 
-    console.log('*********************************** :: ', cred?.Accesstoken);
+    console.log('*********************************** :: ', cred?.token);
 
     console.log('Generated headers:', {
       ...headers,
-      Authorization: headers.Authorization ? 'Bearer [TOKEN]' : undefined,
+      Authorization: headers.Authorization ?`Bearer ${cred?.token}` : undefined,
     });
 
     return headers;
