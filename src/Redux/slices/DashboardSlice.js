@@ -44,7 +44,7 @@ export const GetBranchesList = (path, params = {}, service = null) => (dispatch)
   return GetDataRequest(path, params, service)
     .then((response) => {
         if (response && (response.status === 200 || response.status === 201)) {
-                  console.log("braches data :: ",response.data);
+                  console.log("Dashboard braches data :: ",response.data);
                   dispatch(getBranchesListSuccess(response.data));
                   dispatch(stopLoading())
                   return { status: 'SUCCESS', data: response.data }; // Return success with data
