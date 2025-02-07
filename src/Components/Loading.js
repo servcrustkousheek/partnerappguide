@@ -27,7 +27,7 @@ export default function Loading(props) {
     </Modal>
   );
 }
- 
+
 const styles = StyleSheet.create({
   viewWrapper: {
     flex: 1,

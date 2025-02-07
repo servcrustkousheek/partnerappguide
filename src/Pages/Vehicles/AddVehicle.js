@@ -16,6 +16,7 @@ import {
 } from '../../Redux/slices/VehicleSlice';
 import Toast from 'react-native-toast-message';
 import BottomSheet from '../../Components/BottomSheet';
+import Loading from '../../Components/Loading';
 
 const {width} = Dimensions.get('window');
 
@@ -27,23 +28,14 @@ const VEHICLES = [
   {label: '12 Wheel', value: 'WHEEL_12'},
 ];
 
-
-
-const VEHICLECATEGORY = [{ label: "Shipping", value: "SHIPPING" }];
+const VEHICLECATEGORY = [{label: 'Shipping', value: 'SHIPPING'}];
 
 const STATUS = [
   {label: 'Active', value: 'ACTIVE'},
   {label: 'Inactive', value: 'INACTIVE'},
 ];
 
-const AddVehicle = ({
-  setOpenModal,
-  editMode,
-  onSuccess,
-  selectedBranch,
-  branches,
-  isAdmin,
-}) => {
+const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
   const dispatch = useDispatch();
   const {selectedVehicle, cftOptions, isLoading} = useSelector(
     state => state.Vehicle,
@@ -52,11 +44,11 @@ const AddVehicle = ({
 
   // Check if admin has single branch
   const [hasSingleBranch] = useState(
-    Array.isArray(branches) && branches.length === 1
+    Array.isArray(branches) && branches.length === 1,
   );
 
   const isManager = userDetails?.['custom:role'] !== 'admin';
-const defaultBranchId = userDetails?.['custom:branchId'];
+  const defaultBranchId = userDetails?.['custom:branchId'];
 
   // Form State
   const [formData, setFormData] = useState({
@@ -68,7 +60,11 @@ const defaultBranchId = userDetails?.['custom:branchId'];
     vehicleCapacityCft: null,
     vehicleCategory: '',
     vehicleStatusBranch: '',
-    branchId: isManager ? defaultBranchId : (hasSingleBranch ? branches[0]?.value : selectedBranch || ''),
+    branchId: isManager
+      ? defaultBranchId
+      : hasSingleBranch
+      ? branches[0]?.value
+      : '',
     companyId: userDetails?.['custom:companyId'],
   });
 
@@ -77,13 +73,15 @@ const defaultBranchId = userDetails?.['custom:branchId'];
   const [hasChanges, setHasChanges] = useState(false);
   const [isCftLoading, setIsCftLoading] = useState(false);
 
-
   // Initialize CFT data for single branch admin
   useEffect(() => {
     const initializeData = async () => {
-      const branchToUse = isManager ? defaultBranchId : 
-        (hasSingleBranch ? branches[0]?.value : selectedBranch);
-        
+      const branchToUse = isManager
+        ? defaultBranchId
+        : hasSingleBranch
+        ? branches[0]?.value
+        : selectedBranch;
+
       if (branchToUse) {
         try {
           await dispatch(fetchCftData(branchToUse));
@@ -97,7 +95,7 @@ const defaultBranchId = userDetails?.['custom:branchId'];
         }
       }
     };
-  
+
     initializeData();
   }, [hasSingleBranch, branches, dispatch, isManager, defaultBranchId]);
 
@@ -158,7 +156,10 @@ const defaultBranchId = userDetails?.['custom:branchId'];
 
   // Get CFT options based on vehicle type
   const getCftOptions = useCallback(() => {
-    if (!formData.vehicleType || !cftOptions[formData.vehicleType.toLowerCase()]) {
+    if (
+      !formData.vehicleType ||
+      !cftOptions[formData.vehicleType.toLowerCase()]
+    ) {
       if (editMode && formData.vehicleCapacityCft) {
         return [
           {
@@ -181,10 +182,6 @@ const defaultBranchId = userDetails?.['custom:branchId'];
 
     try {
       await dispatch(createUpdateVehicle(formData, editMode));
-      Toast.show({
-        type: 'success',
-        text1: `Vehicle ${editMode ? 'Updated' : 'Added'} Successfully`,
-      });
       onSuccess();
     } catch (error) {
       Toast.show({
@@ -194,7 +191,6 @@ const defaultBranchId = userDetails?.['custom:branchId'];
       });
     }
   };
-
 
   return (
     <BottomSheet
@@ -251,7 +247,9 @@ const defaultBranchId = userDetails?.['custom:branchId'];
                 editMode && styles.disabledInput,
               ]}
               value={formData.vehicleNo}
-              onChangeText={text => handleInputChange('vehicleNo', text.toUpperCase())}
+              onChangeText={text =>
+                handleInputChange('vehicleNo', text.toUpperCase())
+              }
               editable={!editMode}
               placeholder="Enter vehicle number"
               maxLength={10}
@@ -311,7 +309,10 @@ const defaultBranchId = userDetails?.['custom:branchId'];
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Vehicle Type*</Text>
             <Dropdown
-              style={[styles.dropdown, errors?.vehicleType && styles.inputError]}
+              style={[
+                styles.dropdown,
+                errors?.vehicleType && styles.inputError,
+              ]}
               data={VEHICLES}
               labelField="label"
               valueField="value"
@@ -338,14 +339,19 @@ const defaultBranchId = userDetails?.['custom:branchId'];
           <View style={styles.inputContainer}>
             <Text style={styles.label}>CFT*</Text>
             <Dropdown
-              style={[styles.dropdown, errors?.vehicleCapacityCft && styles.inputError]}
+              style={[
+                styles.dropdown,
+                errors?.vehicleCapacityCft && styles.inputError,
+              ]}
               data={getCftOptions()}
               labelField="label"
               valueField="value"
-              placeholder={isCftLoading ? "Loading CFT data..." : "Select CFT"}
+              placeholder={isCftLoading ? 'Loading CFT data...' : 'Select CFT'}
               searchPlaceholder="Search..."
               value={formData.vehicleCapacityCft}
-              onChange={item => handleInputChange('vehicleCapacityCft', item.value)}
+              onChange={item =>
+                handleInputChange('vehicleCapacityCft', item.value)
+              }
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -358,19 +364,23 @@ const defaultBranchId = userDetails?.['custom:branchId'];
             )}
           </View>
 
-
-           {/* Vehicle Category */}
-           <View style={styles.inputContainer}>
+          {/* Vehicle Category */}
+          <View style={styles.inputContainer}>
             <Text style={styles.label}>Vehicle Category*</Text>
             <Dropdown
-              style={[styles.dropdown, errors?.vehicleCategory && styles.inputError]}
+              style={[
+                styles.dropdown,
+                errors?.vehicleCategory && styles.inputError,
+              ]}
               data={VEHICLECATEGORY}
               labelField="label"
               valueField="value"
               placeholder="Select Vehicle Category"
               searchPlaceholder="Search..."
               value={formData.vehicleCategory}
-              onChange={item => handleInputChange('vehicleCategory', item.value)}
+              onChange={item =>
+                handleInputChange('vehicleCategory', item.value)
+              }
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               inputSearchStyle={styles.inputSearchStyle}
@@ -382,10 +392,6 @@ const defaultBranchId = userDetails?.['custom:branchId'];
             )}
           </View>
 
-
-
-
-
           {/* Status */}
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Status*</Text>
@@ -396,7 +402,9 @@ const defaultBranchId = userDetails?.['custom:branchId'];
               valueField="value"
               placeholder="Select status"
               value={formData.vehicleStatusBranch}
-              onChange={item => handleInputChange('vehicleStatusBranch', item.value)}
+              onChange={item =>
+                handleInputChange('vehicleStatusBranch', item.value)
+              }
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
               maxHeight={300}
@@ -408,7 +416,8 @@ const defaultBranchId = userDetails?.['custom:branchId'];
             <TouchableOpacity
               style={[
                 styles.submitButton,
-                (isLoading || (editMode && !hasChanges)) && styles.disabledButton,
+                (isLoading || (editMode && !hasChanges)) &&
+                  styles.disabledButton,
               ]}
               onPress={handleSubmit}
               disabled={isLoading || (editMode && !hasChanges)}>

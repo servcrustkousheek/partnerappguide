@@ -1,3 +1,4 @@
+
 import React, {
   useState,
   useEffect,
@@ -20,17 +21,17 @@ import {
   KeyboardAvoidingView,
   ScrollView
 } from "react-native";
-
+ 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CognitoUser, AuthenticationDetails } from "amazon-cognito-identity-js";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-
-
+ 
+ 
 import { cognitoPool } from "../../Utils/cognito-pool";
-
+ 
 import { GetDataRequest, PostDataRequest } from "../../Utils/APIKit";
 import { getFCMToken } from "../../Notifications/NotificationServices";
 import DeviceInfo from "react-native-device-info";
@@ -38,9 +39,9 @@ import { SCREEN_WIDTH } from "../../Utils/Dimensions";
 import { useDispatch } from "react-redux";
 import { store } from "../../Redux/store";
 import { storeAuthUser, storeBranchesCount, storeUserDetails } from "../../Redux/slices/AuthSlice";
-
-
-
+ 
+ 
+ 
 const uuidv4 = () => {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
     const r = Math.floor(Math.random() * 16);
@@ -48,19 +49,19 @@ const uuidv4 = () => {
     return v.toString(16);
   });
 };
-
-
-
- const LoginScreen = ({ navigation }) => {
- // const { setUser } = useGlobal();
+ 
+ 
+ 
+const LoginScreen = ({ navigation }) => {
+// const { setUser } = useGlobal();
   //const { setLoading } = useLoading();
   const [toggleCheckBox, setToggleCheckBox] = useState(true);
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const scrollViewRef = useRef();
   const dispatch=useDispatch()
-
-
+ 
+ 
   const [loginData, setLoginData] = useState({
     nameRef: true,
     passwordRef: false,
@@ -71,25 +72,25 @@ const uuidv4 = () => {
     password: "",
     showPass: false,
   });
-
+ 
   useEffect(() => {
     getDetails();
-
+ 
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
       () => {
         scrollViewRef.current.scrollToEnd({ animated: true });
       }
     );
-
+ 
     return () => {
       keyboardDidShowListener.remove();
     };
   }, []);
-
+ 
   const getDetails = async () => {
     let details = JSON.parse(await AsyncStorage.getItem("CREDENTIALS"));
-
+ 
     if (details) {
       setLoginData({
         ...loginData,
@@ -98,7 +99,7 @@ const uuidv4 = () => {
       });
     }
   };
-
+ 
   const onPressLogin = async () => {
     if (loginData.username.length === 0 || loginData.password.length === 0) {
       setErrorMessage("Please enter both username and password.");
@@ -111,7 +112,7 @@ const uuidv4 = () => {
       });
       return;
     }
-
+ 
     if (loginData?.password?.length < 7) {
       setLoginData({
         ...loginData,
@@ -121,18 +122,18 @@ const uuidv4 = () => {
     }
     setErrorMessage("");
     //setLoading(true);
-
+ 
     const authenticationDetails = new AuthenticationDetails({
       Username: loginData?.username,
       Password: loginData?.password,
     });
-
+ 
     const user = new CognitoUser({
       Username: loginData?.username,
       Pool: cognitoPool,
     });
-
-
+ 
+ 
     user.authenticateUser(authenticationDetails, {
       onSuccess: async (res) => {
         var token = res.getIdToken().getJwtToken();
@@ -140,7 +141,7 @@ const uuidv4 = () => {
       var Accesstoken = res.getAccessToken().getJwtToken();
        var userdetails = res.getIdToken().payload
        console.log("tokens data :: ",token," ","next :: "," ",userdetails)
-
+ 
        await AsyncStorage.setItem(
         "REFRESH_TOKEN",
         JSON.stringify({
@@ -157,7 +158,7 @@ const uuidv4 = () => {
           mobileNotifyToken: notifToken,
           imeiNo: id,
         })
-
+ 
           .then(async (res) => {
             if (res?.status === 200 || res?.status === 201) {
               console.log("login response :: ",res)
@@ -176,12 +177,14 @@ const uuidv4 = () => {
               //await AsyncStorage.setItem("branchesCount",JSON.stringify(res))
               if(userdetails?.["custom:role"]=== "manager"){
                 dispatch(storeUserDetails(userdetails))
+                dispatch(storeBranchesCount(res?.data))
               }
               else if((userdetails?.["custom:role"].toLowerCase()=== "admin") && res?.data[0]?.branchesCount>1){
                 dispatch(storeUserDetails(userdetails))
                 dispatch(storeBranchesCount(res?.data))
               }else{
                 dispatch(storeUserDetails(userdetails))
+                dispatch(storeBranchesCount(res?.data))
               }
                // Store the username
               await AsyncStorage.setItem('USER_USERNAME', user.username);
@@ -190,7 +193,7 @@ const uuidv4 = () => {
              dispatch(storeAuthUser(user))
                
               }, 350);
-
+ 
             } else {
               setTimeout(() => {
                // console.log("saibaba log :: ",res)
@@ -203,11 +206,11 @@ const uuidv4 = () => {
             //setLoading(false);
           });
       },
-
+ 
       // onFailure: (err) => {
       //   console.error(err);
       //   setLoading(false);
-
+ 
       //   switch (err.name) {
       //     case "UserNotConfirmedException":
       //       setLoginData({
@@ -235,21 +238,21 @@ const uuidv4 = () => {
       //   // Get the code from user and call
       //   user.sendMFACode(mfaCode, this);
       // },
-
+ 
       // newPasswordRequired: function (userAttributes, requiredAttributes) {
       //   setLoading(false);
       //   // User was signed up by an admin and must provide new
       //   // password and required attributes, if any, to complete
       //   // authentication.
-
+ 
       //   // the api doesn't accept this field back
       //   delete userAttributes.email_verified;
       // },
-
+ 
       onFailure: (err) => {
         console.error(err);
        // setLoading(false);
-
+ 
         switch (err.name) {
           case "UserNotConfirmedException":
             setErrorMessage("Please confirm your email address.");
@@ -262,10 +265,10 @@ const uuidv4 = () => {
             break;
         }
       },
-
+ 
     });
   };
-
+ 
   const resetForm = () => {
     setLoginData({
       ...loginData,
@@ -273,35 +276,35 @@ const uuidv4 = () => {
       password: "",
     });
   };
-
+ 
   const onFocusName = () => {
     setLoginData({
       ...loginData,
       nameRef: true,
     });
   };
-
+ 
   const onFocusPass = () => {
     setLoginData({
       ...loginData,
       passwordRef: true,
     });
   };
-
+ 
   const onBlurName = () => {
     setLoginData({
       ...loginData,
       nameRef: false,
     });
   };
-
+ 
   const onBlurPass = () => {
     setLoginData({
       ...loginData,
       passwordRef: false,
     });
   };
-
+ 
   return (
     <SafeAreaView style={styles.container}>
       <View style={{flex: 1,
@@ -323,22 +326,22 @@ const uuidv4 = () => {
           resizeMode="contain"
         />
          <Text style={styles.head}>PARTNER</Text>
-
+ 
          <Image
           source={{ uri: "main_logo" }}
           style={styles.mainlogo}
           resizeMode="contain"
          />
       </View>
-
+ 
       {/* <Text style={styles.subHead}>Sign in to continue to ServCrust</Text> */}
-
+ 
       {/* Title */}
       <Text style={styles.title}>Sign in</Text>
-
+ 
       {/* Sub Title */}
       {/* <Text style={styles.subTitle}>Sign up for continue explore!</Text> */}
-
+ 
       <View style={styles.inputContainer}>
         <Text style={styles.inpText}>Username</Text>
         <View style={[styles.inputWrapper, loginData.nameRef && styles.inputWrapperFocused]}>
@@ -379,7 +382,7 @@ const uuidv4 = () => {
             )}
       </View>
       {/* Username */}
-
+ 
       {/* Password */}
       <View style={styles.inputContainer}>
         <Text style={styles.inpText}>Password</Text>
@@ -410,7 +413,7 @@ const uuidv4 = () => {
                 }}
                 style={{marginTop:10}}
               >
-
+ 
                 <Image
                   source={{ uri: loginData.showPass ? "visibility" : "visibility_off" }}
                   style={[styles.inputIcon, { tintColor: "white" }]}
@@ -441,7 +444,7 @@ const uuidv4 = () => {
       </Text> */}
       {/* Login button */}
       <View style={styles.rememberMeContainer}>
-      <TouchableOpacity 
+      <TouchableOpacity
             onPress={() => setRememberMe(!rememberMe)}
           >
             <Image
@@ -466,7 +469,7 @@ const uuidv4 = () => {
     </SafeAreaView>
   );
 };
-
+ 
 const styles = StyleSheet.create({
   container: {
     flex: 1,

@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, memo} from 'react';
 import {
   View,
   Text,
@@ -6,16 +6,17 @@ import {
   TouchableOpacity,
   RefreshControl,
   TextInput,
-  FlatList,
   Dimensions,
   ActivityIndicator,
   Platform,
   Image,
 } from 'react-native';
+import {FlashList} from '@shopify/flash-list';
 import {Dropdown} from 'react-native-element-dropdown';
 import CustomModal from '../../Components/CustomModal';
 import {useDispatch, useSelector} from 'react-redux';
 import AddVehicle from './AddVehicle';
+import Loading from '../../Components/Loading';
 import {
   getVehicles,
   getBranches,
@@ -27,6 +28,65 @@ import {ScrollView} from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 
 const {width} = Dimensions.get('window');
+
+// Memoized Detail Row Component
+const DetailRow = memo(({label, value}) => (
+  <View style={styles.detailRow}>
+    <Text style={styles.detailLabel}>{label}:</Text>
+    <Text style={styles.detailValue}>{value}</Text>
+  </View>
+));
+
+// Memoized Vehicle Card Component
+const VehicleCard = memo(({type, details, count, onPress, isSelected}) => (
+  <TouchableOpacity
+    style={[
+      styles.vehicleCard,
+      {backgroundColor: details.bgColor},
+      isSelected && styles.selectedCard,
+    ]}
+    onPress={() => onPress(type)}>
+    <View style={styles.countBadge}>
+      <Text style={styles.countText}>{count}</Text>
+    </View>
+    <View style={styles.cardContent}>
+      <Image
+        source={details.icon || {uri: 'vehicle'}}
+        style={styles.vehicleIcon}
+      />
+      <Text style={[styles.vehicleTypeName, {color: details.textColor}]}>
+        {details.displayName}
+      </Text>
+    </View>
+  </TouchableOpacity>
+));
+// Memoized Vehicle Item Component
+const VehicleItem = memo(({item, index, onPress}) => {
+  const getStatusColor = status => {
+    switch (status) {
+      case 'ACTIVE':
+        return '#B0EDB0'; // Light green background
+      case 'INACTIVE':
+        return '#C6B6AB'; // Light red background
+      case 'ASSIGNED':
+        return '#E3E3E3'; // Light pink background
+      default:
+        return index % 2 === 0 ? '#FFEFD6' : '#E8F8E8';
+    }
+  };
+
+  return (
+    <TouchableOpacity
+      onPress={() => onPress(item)}
+      style={[
+        styles.vehicleItem,
+        {backgroundColor: getStatusColor(item.vehicleStatusBranch)},
+      ]}>
+      <Text style={styles.vehicleNumber}>{item.vehicleNo}</Text>
+      <Text style={styles.vehicleCapacity}>{item.vehicleCapacityCft} CFT</Text>
+    </TouchableOpacity>
+  );
+});
 
 const Vehicles = () => {
   const dispatch = useDispatch();
@@ -54,47 +114,69 @@ const Vehicles = () => {
 
   // Vehicle Type Constants
   const vehicleTypeMapping = {
-    TRACTOR: {displayName: 'Tractor', bgColor: '#08776E', textColor: '#FFFFFF',image:"vehicle"},
-    WHEEL_6: {displayName: '6 Wheel', bgColor: '#E6E6E6', textColor: '#333333',image:"vehicle"},
-    WHEEL_10: {displayName: '10 Wheel', bgColor: '#E6E6E6', textColor: '#333333',image:"vehicle"},
-    WHEEL_12: {displayName: '12 Wheel', bgColor: '#E6E6E6', textColor: '#333333',image:"vehicle"},
+    TRACTOR: {
+      displayName: 'Tractor',
+      bgColor: '#E6E6E6',
+      textColor: '#333333',
+      image: 'vehicle',
+    },
+    WHEEL_6: {
+      displayName: '6 Wheel',
+      bgColor: '#E6E6E6',
+      textColor: '#333333',
+      image: 'vehicle',
+    },
+    WHEEL_10: {
+      displayName: '10 Wheel',
+      bgColor: '#E6E6E6',
+      textColor: '#333333',
+      image: 'vehicle',
+    },
+    WHEEL_12: {
+      displayName: '12 Wheel',
+      bgColor: '#E6E6E6',
+      textColor: '#333333',
+      image: 'vehicle',
+    },
   };
 
-  // Initialize branches for admin
+  // Initialize branches and set default branch
   useEffect(() => {
     const initializeBranches = async () => {
       if (userDetails?.['custom:companyId'] && isAdmin) {
         try {
           await dispatch(getBranches(userDetails['custom:companyId']));
         } catch (error) {
-          console.error('Error fetching branches:', error);
-          Toast.show({
-            type: 'error',
-            text1: 'Error',
-            text2: 'Failed to fetch branches',
-          });
+          console.error('Failed to fetch branches');
         }
       }
     };
 
     initializeBranches();
-  }, [dispatch, userDetails, isAdmin]);
 
-  // Set default branch for non-admin users
-  useEffect(() => {
     if (isManager || (!isAdmin && userDetails?.['custom:branchId'])) {
       setSelectedBranch(userDetails['custom:branchId']);
     }
-  }, [isManager, isAdmin, userDetails]);
+
+    // Load initial vehicles regardless of branch
+    if (userDetails?.['custom:companyId']) {
+      dispatch(getVehicles(userDetails['custom:companyId'], null));
+    }
+  }, [dispatch, userDetails, isAdmin, isManager]);
 
   // Fetch vehicles when branch selection changes
   useEffect(() => {
     const fetchVehicles = async () => {
       if (userDetails?.['custom:companyId']) {
         try {
-          await dispatch(getVehicles(userDetails['custom:companyId'], selectedBranch));
+          // Only show loading if not refreshing
+          if (!refreshing) {
+            dispatch(startLoading());
+          }
+          await dispatch(
+            getVehicles(userDetails['custom:companyId'], selectedBranch),
+          );
         } catch (error) {
-          console.error('Error fetching vehicles:', error);
           Toast.show({
             type: 'error',
             text1: 'Error',
@@ -105,25 +187,39 @@ const Vehicles = () => {
     };
 
     fetchVehicles();
-  }, [selectedBranch, dispatch, userDetails]);
+  }, [selectedBranch, dispatch, userDetails, refreshing]);
 
-  // Handle refresh
+  // Memoized callbacks
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await dispatch(getVehicles(userDetails['custom:companyId'], selectedBranch));
-    } catch (error) {
-      console.error('Error refreshing data:', error);
+      // Don't show loading component during refresh
+      await dispatch(
+        getVehicles(userDetails['custom:companyId'], selectedBranch),
+      );
     } finally {
       setRefreshing(false);
     }
   }, [dispatch, userDetails, selectedBranch]);
 
-  // Get vehicle type count
-  const getVehicleTypeCount = useCallback(
+  const handleVehicleTypePress = useCallback(
     type => {
-      return vehicles.filter(vehicle => vehicle.vehicleType === type).length;
+      if (selectedVehicleType === type) {
+        dispatch(clearVehicleType());
+      } else {
+        dispatch(setSelectedVehicleType(type));
+      }
     },
+    [dispatch, selectedVehicleType],
+  );
+
+  const handleVehiclePress = useCallback(item => {
+    setSelectedVehicleItem(item);
+    setShowDetailsModal(true);
+  }, []);
+
+  const getVehicleTypeCount = useCallback(
+    type => vehicles.filter(vehicle => vehicle.vehicleType === type).length,
     [vehicles],
   );
 
@@ -132,141 +228,124 @@ const Vehicles = () => {
     vehicle.vehicleNo.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  // Render vehicle type card
-  const renderVehicleTypeCard = ({item}) => {
-    const [type, details] = item;
-    const count = getVehicleTypeCount(type);
-
-    return (
-      <TouchableOpacity
-        style={[styles.vehicleCard, {backgroundColor: details.bgColor}]}
-        onPress={() => {
-          if (selectedVehicleType === type) {
-            dispatch(clearVehicleType());
-          } else {
-            dispatch(setSelectedVehicleType(type));
-          }
-        }}>
-        <View style={styles.countBadge}>
-          <Text style={styles.countText}>{count}</Text>
-        </View>
-
-        <View style={styles.cardContent}>
-        <Image source={details.icon || {uri:'vehicle'}}
-        style={styles.vehicleIcon} />
-          <Text style={[styles.vehicleTypeName, {color: details.textColor}]}>
-            {details.displayName}
-          </Text>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
-  const renderVehicleItem = ({item, index}) => (
-    <TouchableOpacity
-      onPress={() => {
-        setSelectedVehicleItem(item);
-        setShowDetailsModal(true);
-      }}
-      style={[
-        styles.vehicleItem,
-        {backgroundColor: index % 2 === 0 ? '#FFEFD6' : '#E8F8E8'},
-      ]}>
-      <Text style={styles.vehicleNumber}>{item.vehicleNo}</Text>
-      <Text style={styles.vehicleCapacity}>{item.vehicleCapacityCft} CFT</Text>
-    </TouchableOpacity>
+  const renderEmptyComponent = useCallback(
+    () => (
+      <View style={styles.emptyContainer}>
+        {refreshing ? (
+          <ActivityIndicator size="large" color="green" />
+        ) : (
+          <Text style={styles.emptyText}>No vehicles found</Text>
+        )}
+      </View>
+    ),
+    [refreshing],
   );
 
-  const DetailRow = ({label, value}) => (
-    <View style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}:</Text>
-      <Text style={styles.detailValue}>{value}</Text>
-    </View>
+  // Memoized renderers
+  const renderVehicleItem = useCallback(
+    ({item, index}) => (
+      <VehicleItem item={item} index={index} onPress={handleVehiclePress} />
+    ),
+    [handleVehiclePress],
   );
 
-  const ListHeaderComponent = () => (
-    <View style={styles.headerContainer}>
-      {/* Branch Selection for Admin */}
-      {isAdmin && branches.length > 1 && (
-        <View style={styles.branchSelectionContainer}>
-          <Dropdown
-            style={styles.dropdown}
-            data={[{label: 'All', value: null}, ...branches]}
-            labelField="label"
-            valueField="value"
-            placeholder="Select Branch"
-            value={selectedBranch}
-            onChange={item => setSelectedBranch(item.value)}
-            placeholderStyle={styles.placeholderStyle}
-            selectedTextStyle={styles.selectedTextStyle}
+  const renderHeader = useCallback(
+    () => (
+      <View style={styles.headerContainer}>
+        {isAdmin && branches.length > 1 && (
+          <View style={styles.branchSelectionContainer}>
+            <Dropdown
+              style={styles.dropdown}
+              data={[{label: 'All', value: null}, ...branches]}
+              labelField="label"
+              valueField="value"
+              placeholder="Select Branch"
+              value={selectedBranch}
+              onChange={item => {
+                setSelectedBranch(item.value);
+                dispatch(
+                  getVehicles(userDetails['custom:companyId'], item.value),
+                );
+              }}
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+            />
+          </View>
+        )}
+
+        <View style={styles.header}>
+          <Text style={styles.headerText}>All Vehicles - {totalVehicles}</Text>
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={() => {
+              setEditMode(false);
+              setOpenModal(true);
+            }}>
+            <Text style={styles.addButtonText}>+</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.vehicleTypeGrid}>
+          <FlashList
+            data={Object.entries(vehicleTypeMapping)}
+            renderItem={({item: [type, details]}) => (
+              <VehicleCard
+                type={type}
+                details={details}
+                count={getVehicleTypeCount(type)}
+                onPress={handleVehicleTypePress}
+                isSelected={selectedVehicleType === type}
+              />
+            )}
+            numColumns={2}
+            estimatedItemSize={120}
+            keyExtractor={([type]) => type}
+            scrollEnabled={false}
           />
         </View>
-      )}
 
-      {/* Search Bar */}
-      {/* <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search vehicles..."
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View> */}
-
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerText}>All Vehicles - {totalVehicles}</Text>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => {
-            setEditMode(false);
-            setOpenModal(true);
-          }}>
-          <Text style={styles.addButtonText}>+</Text>
-        </TouchableOpacity>
+        <View style={styles.columnHeaders}>
+          <Text style={styles.columnHeader}>Vehicle No</Text>
+          <Text style={styles.columnHeader}>Capacity</Text>
+        </View>
       </View>
-
-      {/* Vehicle Type Grid */}
-      <View style={styles.vehicleTypeGrid}>
-        <FlatList
-          data={Object.entries(vehicleTypeMapping)}
-          renderItem={renderVehicleTypeCard}
-          numColumns={2}
-          keyExtractor={([type]) => type}
-          scrollEnabled={false}
-          columnWrapperStyle={styles.gridRow}
-        />
-      </View>
-
-      {/* Column Headers */}
-      <View style={styles.columnHeaders}>
-        <Text style={styles.columnHeader}>Vehicle No</Text>
-        <Text style={styles.columnHeader}>Capacity</Text>
-      </View>
-    </View>
+    ),
+    [
+      isAdmin,
+      branches,
+      selectedBranch,
+      totalVehicles,
+      vehicleTypeMapping,
+      getVehicleTypeCount,
+      handleVehicleTypePress,
+      selectedVehicleType,
+    ],
   );
 
   return (
     <View style={styles.container}>
-      {isLoading ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#08776E" />
+      <Loading loading={isLoading && !refreshing} />
+      <FlashList
+        data={searchFilteredVehicles}
+        renderItem={renderVehicleItem}
+        estimatedItemSize={56}
+        keyExtractor={item => item.id.toString()}
+        ListHeaderComponent={renderHeader}
+        ListFooterComponent={() => <View style={{height: 100}} />}
+        initialScrollIndex={0}
+        refreshControl={
+          <RefreshControl
+            refreshing={false} // Set to false to hide the pull-to-refresh indicator
+            onRefresh={handleRefresh}
+          />
+        }
+        ListEmptyComponent={renderEmptyComponent}
+      />
+      {/* Add centered loading indicator when refreshing */}
+      {refreshing && (
+        <View style={styles.centeredLoading}>
+          <Loading loading={refreshing} />
         </View>
-      ) : (
-        <FlatList
-          data={searchFilteredVehicles}
-          keyExtractor={item => item.id.toString()}
-          ListHeaderComponent={ListHeaderComponent}
-          renderItem={renderVehicleItem}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-          }
-          ListEmptyComponent={() => (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No vehicles found</Text>
-            </View>
-          )}
-        />
       )}
 
       {/* Vehicle Details Modal */}
@@ -310,9 +389,9 @@ const Vehicles = () => {
                 label="Capacity"
                 value={`${selectedVehicleItem.vehicleCapacityCft} CFT`}
               />
-              
-              {selectedVehicleItem.vehicleStatusBranch === 'ACTIVE' ||
-              selectedVehicleItem.vehicleStatusBranch === 'INACTIVE' ? (
+
+              {(selectedVehicleItem.vehicleStatusBranch === 'ACTIVE' ||
+                selectedVehicleItem.vehicleStatusBranch === 'INACTIVE') && (
                 <TouchableOpacity
                   style={styles.editButton}
                   onPress={() => {
@@ -323,13 +402,17 @@ const Vehicles = () => {
                   }}>
                   <Text style={styles.editButtonText}>Edit</Text>
                 </TouchableOpacity>
-              ) : (
-                <View style={styles.statusMessage}>
-                  <Text style={styles.statusMessageText}>
-                    *Vehicle is already {selectedVehicleItem.vehicleStatusBranch}
-                  </Text>
-                </View>
               )}
+
+              {selectedVehicleItem.vehicleStatusBranch !== 'ACTIVE' &&
+                selectedVehicleItem.vehicleStatusBranch !== 'INACTIVE' && (
+                  <View style={styles.statusMessage}>
+                    <Text style={styles.statusMessageText}>
+                      *Vehicle is already{' '}
+                      {selectedVehicleItem.vehicleStatusBranch}
+                    </Text>
+                  </View>
+                )}
             </ScrollView>
           </View>
         )}
@@ -337,24 +420,31 @@ const Vehicles = () => {
 
       {/* Add/Edit Vehicle Modal */}
       {openModal && (
-  <AddVehicle
-    visible={openModal}
-    setOpenModal={setOpenModal}
-    editMode={editMode}
-    selectedBranch={selectedBranch}
-    branches={branches}
-    isAdmin={isAdmin} // Pass isAdmin prop
-    onSuccess={() => {
-      dispatch(getVehicles(userDetails['custom:companyId'], selectedBranch));
-      setOpenModal(false);
-      setEditMode(false);
-    }}
-  />
-)}
+        <AddVehicle
+          visible={openModal}
+          setOpenModal={setOpenModal}
+          editMode={editMode}
+          branches={branches}
+          isAdmin={isAdmin}
+          onSuccess={() => {
+            dispatch(
+              getVehicles(userDetails['custom:companyId'], selectedBranch),
+            );
+            Toast.show({
+              type: 'success',
+              text1: editMode
+                ? 'Vehicle Updated Successfully'
+                : 'Vehicle Added Successfully',
+              position: 'bottom',
+            });
+            setOpenModal(false);
+            setEditMode(false);
+          }}
+        />
+      )}
     </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
@@ -366,16 +456,6 @@ const styles = StyleSheet.create({
   },
   branchSelectionContainer: {
     marginBottom: 16,
-  },
-  searchContainer: {
-    marginBottom: 16,
-  },
-  searchInput: {
-    height: 40,
-    borderWidth: 1,
-    borderColor: '#CCCCCC',
-    borderRadius: 8,
-    paddingHorizontal: 12,
   },
   dropdown: {
     height: 50,
@@ -419,16 +499,19 @@ const styles = StyleSheet.create({
   vehicleTypeGrid: {
     marginBottom: 16,
   },
-  gridRow: {
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
   vehicleCard: {
     width: (width - 40) / 2,
     height: 120,
     borderRadius: 12,
     padding: 12,
     position: 'relative',
+    marginHorizontal: 4,
+    marginBottom: 8,
+  },
+  selectedCard: {
+    borderWidth: 2,
+    borderColor: '#08776E',
+    backgroundColor: '#08776E',
   },
   countBadge: {
     position: 'absolute',
@@ -451,10 +534,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  vehicleIcon:{
-width:40,
-height:40,
-marginBottom:8,  },
+  vehicleIcon: {
+    width: 40,
+    height: 40,
+    marginBottom: 8,
+  },
   vehicleTypeName: {
     fontSize: 14,
     fontWeight: '700',
@@ -473,8 +557,7 @@ marginBottom:8,  },
   vehicleItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    horizontalPadding: 18,
-    padding:5,
+    padding: 5,
     borderRadius: 8,
     marginHorizontal: 16,
     marginBottom: 8,
@@ -483,21 +566,15 @@ marginBottom:8,  },
     fontSize: 14,
     fontWeight: '500',
     color: '#333333',
-    // backgroundColor:"white",
-    padding:15
+    padding: 15,
   },
   vehicleCapacity: {
     fontSize: 14,
     fontWeight: '500',
     color: '#333333',
-    backgroundColor:"white",
-    padding:15,
-    borderRadius:15
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: 'white',
+    padding: 15,
+    borderRadius: 15,
   },
   emptyContainer: {
     padding: 40,
@@ -586,4 +663,4 @@ marginBottom:8,  },
   },
 });
 
-export default Vehicles;
+export default memo(Vehicles);
