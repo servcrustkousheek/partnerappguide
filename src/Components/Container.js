@@ -11,6 +11,7 @@ const Container = props => {
       backgroundColor: bgColor,
       height: height,
       borderRadius: 12,
+      marginVertical:5,
     },
   });
 

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -9,8 +9,8 @@ import {
   Image,
 } from 'react-native';
 
-import {useNavigation} from '@react-navigation/native';
-const BottomSheet = ({setOpenModal, children, title, edit, navigationPage}) => {
+import { useNavigation } from '@react-navigation/native';
+const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, close }) => {
   const slide = React.useRef(new Animated.Value(600)).current;
   const navigation = useNavigation();
 
@@ -36,7 +36,6 @@ const BottomSheet = ({setOpenModal, children, title, edit, navigationPage}) => {
 
   const closeModal = () => {
     slideDown();
-
     setTimeout(() => {
       setOpenModal(false);
     }, 800);
@@ -46,7 +45,22 @@ const BottomSheet = ({setOpenModal, children, title, edit, navigationPage}) => {
     <Pressable onPress={closeModal} style={styles.backdrop}>
       <Pressable>
         <Animated.View
-          style={[styles.bottomSheet, {transform: [{translateY: slide}]}]}>
+          style={[styles.bottomSheet, { transform: [{ translateY: slide }] }]}>
+
+          {/* -------------------------------------------added code---------------------------- */}
+          {/* close button code  */}
+          {close && (
+            <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
+              <View style={styles.closeIconWrapper}>
+                <Text style={styles.closeIcon}>X</Text>
+                {/* <Image
+                  source={{ uri: 'close' }}
+                  style={styles.icon}
+                  resizeMode="contain"
+                /> */}
+              </View>
+            </TouchableOpacity>
+          )}
           {/* Header UI */}
           <View style={styles.container}>
             <Text style={styles.titletext}>{title}</Text>
@@ -55,24 +69,17 @@ const BottomSheet = ({setOpenModal, children, title, edit, navigationPage}) => {
                 <TouchableOpacity
                   onPress={() => navigation.navigate(navigationPage)}>
                   <Image
-                    source={{uri: 'edit'}}
+                    source={{ uri: 'edit' }}
                     style={styles.icon}
                     resizeMode="contain"
                   />
                 </TouchableOpacity>
               )}
-              <TouchableOpacity onPress={closeModal}>
-                <Image
-                  source={{uri: 'close'}}
-                  style={styles.icon}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
             </View>
           </View>
-          <View
-            style={{borderWidth: 0.3, marginTop: 8, borderColor: '#000000'}}
-          />
+          {/* <View
+            style={{ borderWidth: 0.3, marginTop: 8, borderColor: '#000000' }}
+          /> */}
 
           {children}
         </Animated.View>
@@ -96,8 +103,9 @@ const styles = StyleSheet.create({
   },
   bottomSheet: {
     width: '100%',
-    maxHeight: '100%',
+    maxHeight: '93%',
     backgroundColor: 'white',
+
     borderTopWidth: 1,
     borderTopRightRadius: 20,
     borderTopLeftRadius: 20,
@@ -108,14 +116,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+
   },
   iconRow: {
     flexDirection: 'row',
     gap: 25,
   },
   titletext: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: 'bold',
+    marginTop: 20,
+    marginVertical: 10,
+    paddingHorizontal: 15,
   },
   textRow: {
     flexDirection: 'row',
@@ -154,9 +166,41 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 50,
   },
+
+  // -------------------------------------------added code---------------------------- 
   icon: {
-    width: 24,
-    height: 24,
+    width: 30,
+    height: 30,
+    justifyContent: "center",
+    alignContent: "center",
+    backgroundColor: "white"
+
+  },
+  closeButton: {
+    position: 'absolute',
+    top: -25,
+    left: '50%',
+    transform: [{ translateX: -15 }],
+    zIndex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  closeIconWrapper: {
+    width: 50,
+    height: 50,
+    // backgroundColor: 'white',
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    // borderWidth: 1,
+    // borderColor: '#ccc',
+    // elevation: 3,
+    backgroundColor: "black",
+  },
+  closeIcon: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: 'white',
   },
   // vehicleDetailsForm: {
 });

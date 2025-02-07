@@ -2,11 +2,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { cognitoPool } from "../Utils/cognito-pool";
 import { dispatch } from "../Redux/store";
 import { logoutSuccess } from "../Redux/slices/AuthSlice";
+import Toast from "react-native-toast-message";
 
 export const handleApiError = async (error, customErrorMessage) => {
     if (error.response) {
-      console.log("Error Response:", error.response.data);
-      console.log("Status Code:", error.response.status);
+      console.log("Status Code:", error);
+      console.log("Error Response:", error.response.data );
+      
       
      // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
      if  (error.response.data.message || error.response.data.errorMessage === "Not Authorized" || "NotAuthorized" || "Unauthorized") {
@@ -41,8 +43,17 @@ export const handleApiError = async (error, customErrorMessage) => {
     }
   };
 
+
+
   const logoutUser = async () => {
-    cognitoPool.getCurrentUser().signOut(); 
-     dispatch(logoutSuccess())
-    await AsyncStorage.clear();
+    try {
+      await AsyncStorage.clear();
+      const currentUser = cognitoPool.getCurrentUser();
+      if (currentUser) {
+        await currentUser.signOut();
+      }
+      dispatch(logoutSuccess());
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };

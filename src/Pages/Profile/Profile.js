@@ -115,7 +115,7 @@ const Profile = () => {
               Master Settings
             </Text>
           </View>
-          <Pressable>
+          <Pressable onPress={() => navigation.navigate('master')}>
             <Image
               source={{ uri: 'rightarrow' }}
               style={{ height: 24, width: 24 }}

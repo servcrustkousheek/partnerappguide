@@ -10,12 +10,23 @@ import React from 'react';
 import {BRANDCOLOR, COLORS} from '../Utils/Colors';
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 import {useNavigation} from '@react-navigation/native';
+import {SvgUri} from 'react-native-svg';
 
 const Header = props => {
   const {route} = props;
   const navigation = useNavigation();
   const getHeaderTitle = () => {
     switch (route?.name) {
+      case 'placedorders':
+        return 'Place Orders';
+      case 'confirmedorders':
+        return 'Confirmed';
+      case 'dispatchorders':
+        return 'Dispatch';
+      case 'deliveredorders':
+        return 'Delivered';
+      case 'cancelledorders':
+        return 'Cancelled';
       default:
         return '';
     }
@@ -29,7 +40,6 @@ const Header = props => {
       height: 70,
       width: SCREEN_WIDTH,
       alignItems: 'center',
-
       backgroundColor: '#FFFFFF',
     },
 
@@ -59,7 +69,7 @@ const Header = props => {
     <>
       <StatusBar barStyle="dark-content" />
       <View style={styles.headerContainer}>
-        {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
+        {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks','master'].includes(
           route?.name,
         ) && (
           <View style={{paddingHorizontal: 10}}>
@@ -70,10 +80,12 @@ const Header = props => {
         {!['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
           route?.name,
         ) && (
-          <View style={{flexDirection: 'row', gap: 10}}>
+          <View style={{flexDirection: 'row', gap: 5}}>
             <Pressable>
-              <Image
-                source={{uri: 'calender'}}
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Right%20Arroq.svg'
+                }
                 style={{width: 24, height: 24}}
                 resizeMode="contain"
               />
@@ -82,24 +94,40 @@ const Header = props => {
           </View>
         )}
 
-        <View style={{flexDirection: 'row', gap: 25}}>
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 25,
+            paddingHorizontal: 10,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
           <Pressable>
-            <Image
-              source={{uri: 'calender'}}
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
+              }
               style={{width: 24, height: 24}}
               resizeMode="contain"
             />
           </Pressable>
           <Pressable>
-            <Image
-              source={{uri: 'notification'}}
-              style={{width: 26, height: 26}}
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Notification.svg'
+              }
+              // source={{
+              //   uri: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Notification.svg',
+              // }}
+              style={{width: 26, height: 26, borderWidth: 1}}
               resizeMode="contain"
             />
           </Pressable>
           <Pressable onPress={() => navigation.navigate('profile')}>
-            <Image
-              source={{uri: 'threedot'}}
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/3%20Dots.svg'
+              }
               style={{width: 24, height: 24}}
               resizeMode="contain"
             />

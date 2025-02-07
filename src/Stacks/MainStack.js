@@ -10,6 +10,7 @@ import {
   Footer,
   Header,
   Profile,
+  Master,
   TripDetails,
   Vehicles,
   ViewDocuments,
@@ -36,6 +37,13 @@ const MainStack = () => {
           component={Profile}
           options={{
             headerShown: false,
+            contentStyle: {backgroundColor: BRANDCOLOR},
+          }}
+        />
+           <Stack.Screen
+          name="master"
+          component={Master}
+          options={{
             contentStyle: {backgroundColor: BRANDCOLOR},
           }}
         />

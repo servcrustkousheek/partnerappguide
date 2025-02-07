@@ -9,6 +9,7 @@ import NetInfo from '@react-native-community/netinfo';
 import {StatusBar,AppState} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {PersistGate} from 'redux-persist/integration/react';
+import Toast from 'react-native-toast-message';
 import {
   requestUserPermission,
   notificationListner,
@@ -82,12 +83,8 @@ const App = () => {
           <PersistGate loading={null} persistor={persistor}>
             <SafeAreaProvider>
               <GestureHandlerRootView style={{flex: 1}}>
-                {/* {isConnected ? (
-                  <PermissionStack />
-                ) : (
-                  <NoInternet setIsConnected={setIsConnected} />
-                )} */}
                 <PermissionStack/>
+                <Toast/>
               </GestureHandlerRootView>
             </SafeAreaProvider>
           </PersistGate>

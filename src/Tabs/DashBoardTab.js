@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   },
   tabItem: {
     height: 40,
-    width: SCREEN_WIDTH / 3.4,
+    width: SCREEN_WIDTH / 2.3,
     alignItems: 'center',
     flexDirection: 'row',
     borderRadius: 10,
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
 const renderScene = SceneMap({
   first: DashAggregates,
   second: DashBricks,
-  third: DashAggregates,
+  // third: DashAggregates,
 });
 
 const DashBoardTab = () => {
@@ -76,7 +76,7 @@ const DashBoardTab = () => {
   const routes = [
     {key: 'first', title: 'Aggregates'},
     {key: 'second', title: 'Bricks'},
-    {key: 'third', title: 'RMC'},
+    // {key: 'third', title: 'RMC'},
   ];
 
   const renderTabBar = props => {
@@ -123,18 +123,18 @@ const DashBoardTab = () => {
                 <Image
                   source={{uri: 'bricks'}}
                   resizeMode="contain"
-                  style={{height: 22, width: 22}}
+                  style={{height: 22, width: 42}}
                   tintColor={isActive ? 'white' : 'black'}
                 />
               )}
-              {route.key === 'third' && (
+              {/* {route.key === 'third' && (
                 <Image
                   source={{uri: 'rmc'}}
                   resizeMode="contain"
                   style={{height: 22, width: 22}}
                   tintColor={isActive ? 'white' : 'black'}
                 />
-              )}
+              )} */}
             </TouchableOpacity>
           );
         })}

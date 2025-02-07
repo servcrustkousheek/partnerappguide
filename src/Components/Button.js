@@ -17,6 +17,7 @@ const Button = props => {
     width = SCREEN_WIDTH / 2.5,
     borderColor = 'transparent',
     borderWidth = 0,
+    borderRadius =12,
   } = props;
   const styles = StyleSheet.create({
     button: {
@@ -28,6 +29,7 @@ const Button = props => {
       borderRadius: 12,
       borderColor: borderColor,
       borderWidth: borderWidth,
+      borderRadius : borderRadius,
     },
   });
   return (

@@ -1,67 +1,225 @@
-import {createSlice} from '@reduxjs/toolkit';
-import {GetDataRequest} from '../../Utils/APIKit';
+// import {createSlice} from '@reduxjs/toolkit';
+// import {GetDataRequest} from '../../Utils/APIKit';
+// import { handleApiError } from '../../ErrorScreens/HandleErrors';
+
+// const slice = createSlice({
+//   name: 'Dash',
+//   initialState: {
+//     isLoading: false,
+//     error: null,
+//     branchesList:[]
+//   },
+//   reducers: {
+//     startLoading(state) {
+//       state.isLoading = true;
+//     },
+//     // Stop LOADING
+//     stopLoading(state) {
+//       state.isLoading = false;
+//     },
+
+//     // HAS ERROR
+//     hasError(state, action) {
+//       state.isLoading = false;
+//       state.error = action.payload;
+//     },
+//    getBranchesListSuccess(state,action){
+//     state.isLoading = false;
+//     state.error = false;
+//     state.branchesList=action.payload
+//    }
+//   },
+// });
+
+// export const {
+//   startLoading,
+//   stopLoading,
+//   hasError,
+//  getBranchesListSuccess,
+// } = slice.actions;
+
+// export const GetBranchesList = (path, params = {}, service = null) => (dispatch) => {
+//   dispatch(startLoading());
+
+//   return GetDataRequest(path, params, service)
+//     .then((response) => {
+//         if (response && (response.status === 200 || response.status === 201)) {
+//                   console.log("braches data :: ",response.data);
+//                   dispatch(getBranchesListSuccess(response.data));
+//                   dispatch(stopLoading())
+//                   return { status: 'SUCCESS', data: response.data }; // Return success with data
+//                 } else {
+//                     dispatch(stopLoading())
+//                   throw new Error("Unexpected response from server");
+
+//                 }
+   
+//     })
+//     .catch((error) => {  
+//       const errorMessage = error;
+//       dispatch(stopLoading())
+//       handleApiError(errorMessage);
+//       //dispatch(fetchDataFailure(errorMessage,"Error fetching dashboard data"));
+//       return {error: errorMessage }; // Return error with message
+//     });
+// };
+
+// export default slice.reducer;
+// import {createSlice} from '@reduxjs/toolkit';
+// import {GetDataRequest} from '../../Utils/APIKit';
+// import { handleApiError } from '../../ErrorScreens/HandleErrors';
+
+// const slice = createSlice({
+//   name: 'Dash',
+//   initialState: {
+//     isLoading: false,
+//     error: null,
+//     branchesList: []
+//   },
+//   reducers: {
+//     startLoading: (state) => {
+//       state.isLoading = true;
+//     },
+//     stopLoading: (state) => {
+//       state.isLoading = false;
+//     },
+//     hasError: (state, action) => {
+//       state.isLoading = false;
+//       state.error = action.payload;
+//     },
+//     getBranchesListSuccess: (state, action) => {
+//       state.isLoading = false;
+//       state.error = null;
+//       state.branchesList = action.payload;
+//     }
+//   }
+// });
+
+// export const {
+//   startLoading,
+//   stopLoading,
+//   hasError,
+//   getBranchesListSuccess,
+// } = slice.actions;
+
+// export const GetBranchesList = (path, params = {}, service = null) => async (dispatch) => {
+//   dispatch(startLoading());
+//   try {
+//     const response = await GetDataRequest(path, params, service);
+//     if (response && (response.status === 200 || response.status === 201)) {
+//       dispatch(getBranchesListSuccess(response.data));
+//       return { status: 'SUCCESS', data: response.data };
+//     } else {
+//       throw new Error("Unexpected response from server");
+//     }
+//   } catch (error) {
+//     dispatch(hasError(error.message));
+//     handleApiError(error);
+//     return { status: 'ERROR', error: error.message };
+//   } finally {
+//     dispatch(stopLoading());
+//   }
+// };
+
+// export default slice.reducer;
+
+
+
+// DashboardSlice.js
+import { createSlice } from '@reduxjs/toolkit';
+import { GetDataRequest } from '../../Utils/APIKit';
 import { handleApiError } from '../../ErrorScreens/HandleErrors';
 
-const slice = createSlice({
+const initialState = {
+  isLoading: false,
+  error: null,
+  branchesList: [],
+  lastUpdated: null,
+  selectedBranch: null,
+  filters: {
+    dateRange: {
+      startDate: null,
+      endDate: null
+    }
+  }
+};
+
+const dashboardSlice = createSlice({
   name: 'Dash',
-  initialState: {
-    isLoading: false,
-    error: null,
-    branchesList:[]
-  },
+  initialState,
   reducers: {
-    startLoading(state) {
+    startLoading: (state) => {
       state.isLoading = true;
+      state.error = null;
     },
-    // Stop LOADING
-    stopLoading(state) {
+    stopLoading: (state) => {
       state.isLoading = false;
     },
-
-    // HAS ERROR
-    hasError(state, action) {
+    hasError: (state, action) => {
       state.isLoading = false;
       state.error = action.payload;
     },
-   getBranchesListSuccess(state,action){
-    state.isLoading = false;
-    state.error = false;
-    state.branchesList=action.payload
-   }
-  },
+    getBranchesListSuccess: (state, action) => {
+      state.isLoading = false;
+      state.error = null;
+      state.branchesList = action.payload;
+      state.lastUpdated = new Date().toISOString();
+    },
+    setSelectedBranch: (state, action) => {
+      state.selectedBranch = action.payload;
+    },
+    setDateRange: (state, action) => {
+      state.filters.dateRange = action.payload;
+    },
+    resetDashboard: () => initialState,
+    clearError: (state) => {
+      state.error = null;
+    }
+  }
 });
 
 export const {
   startLoading,
   stopLoading,
   hasError,
- getBranchesListSuccess,
-} = slice.actions;
+  getBranchesListSuccess,
+  setSelectedBranch,
+  setDateRange,
+  resetDashboard,
+  clearError
+} = dashboardSlice.actions;
 
-export const GetBranchesList = (path, params = {}, service = null) => (dispatch) => {
+// Enhanced thunk with better error handling
+export const GetBranchesList = (path, params = {}, service = null) => async (dispatch) => {
   dispatch(startLoading());
+  try {
+    const response = await GetDataRequest(path, params, service);
+    if (!response) {
+      throw new Error('No response received from server');
+    }
 
-  return GetDataRequest(path, params, service)
-    .then((response) => {
-        if (response && (response.status === 200 || response.status === 201)) {
-                  console.log("braches data :: ",response.data);
-                  dispatch(getBranchesListSuccess(response.data));
-                  dispatch(stopLoading())
-                  return { status: 'SUCCESS', data: response.data }; // Return success with data
-                } else {
-                    dispatch(stopLoading())
-                  throw new Error("Unexpected response from server");
-
-                }
-   
-    })
-    .catch((error) => {  
-      const errorMessage = error;
-      dispatch(stopLoading())
-      handleApiError(errorMessage);
-      dispatch(fetchDataFailure(errorMessage,"Error fetching dashboard data"));
-      return { status: 'ERROR', error: errorMessage }; // Return error with message
-    });
+    if (response.status === 200 || response.status === 201) {
+      if (!Array.isArray(response.data)) {
+        throw new Error('Invalid data format received');
+      }
+      
+      dispatch(getBranchesListSuccess(response.data));
+      return { status: 'SUCCESS', data: response.data };
+    } else {
+      throw new Error(response.data?.message || "Unexpected response from server");
+    }
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.message || 'An error occurred';
+    dispatch(hasError(errorMessage));
+    handleApiError(error);
+    return { status: 'ERROR', error: errorMessage };
+  }
 };
 
-export default slice.reducer;
+// Selectors
+export const selectBranchesList = (state) => state.Dash.branchesList;
+export const selectSelectedBranch = (state) => state.Dash.selectedBranch;
+export const selectDateRange = (state) => state.Dash.filters.dateRange;
+export const selectDashboardError = (state) => state.Dash.error;
+
+export default dashboardSlice.reducer;

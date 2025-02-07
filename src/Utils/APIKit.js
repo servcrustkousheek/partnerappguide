@@ -310,12 +310,7 @@ export async function GetDataRequest(path, params, service = null) {
     const response = await instance.get(path, {headers, params});
     return response;
   } catch (err) {
-    console.error('GetDataRequest error:', {
-      path,
-      service,
-      error: err.message,
-      response: err.response?.data,
-    });
+    console.error('GetDataRequest error:', err);
     return Promise.reject(err);
   }
 }

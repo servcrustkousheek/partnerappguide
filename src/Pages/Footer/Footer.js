@@ -10,6 +10,7 @@ import Sales from '../Sales/Sales.js';
 import Vehicles from '../Vehicles/Vehicles.js';
 import Stocks from '../Stocks/Stocks.js';
 
+
 const Footer = () => {
   return (
     <>
