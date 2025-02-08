@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // import {View, Text, StatusBar} from 'react-native';
 // import React, {useEffect} from 'react';
 // import {DashBoardTab} from '../../Stacks';
@@ -179,16 +178,6 @@ const DashBoard = () => {
     }
   };
 
-=======
-import {View, Text, StatusBar} from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
-import {DashBoardTab} from '../../Stacks';
-import {useDispatch, useSelector} from 'react-redux';
-import {useFocusEffect} from '@react-navigation/native';
-import {GetPlacedOrders} from '../../Redux/slices/SalesSlice';
-
-const DashBoard = () => {
->>>>>>> 5c0d78d (updates on partner app design and functionalities)
   return (
     <>
       <StatusBar backgroundColor={'#fff'} barStyle="dark-content" />
