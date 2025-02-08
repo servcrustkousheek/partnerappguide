@@ -72,6 +72,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
   const [errors, setErrors] = useState({});
   const [hasChanges, setHasChanges] = useState(false);
   const [isCftLoading, setIsCftLoading] = useState(false);
+  const [selectedBranchType, setSelectedBranchType] = useState(null);
 
   // Initialize CFT data for single branch admin
   useEffect(() => {
@@ -99,16 +100,46 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
     initializeData();
   }, [hasSingleBranch, branches, dispatch, isManager, defaultBranchId]);
 
-  // Initialize edit mode data
-  useEffect(() => {
-    if (editMode && selectedVehicle) {
-      setFormData({
-        ...selectedVehicle,
-        vehicleCapacityCft: selectedVehicle.vehicleCapacityCft.toString(),
-      });
+  
+ // Initialize edit mode data
+useEffect(() => {
+  if (editMode && selectedVehicle) {
+    // Check if vehicleCapacityCft exists before converting to string
+    const vehicleCapacityCftString = selectedVehicle.vehicleCapacityCft 
+      ? selectedVehicle.vehicleCapacityCft.toString() 
+      : null;
+
+    setFormData({
+      ...selectedVehicle,
+      vehicleCapacityCft: vehicleCapacityCftString,
+    });
+
+    // Also check branch type when initializing edit mode
+    const selectedBranch = branches.find(branch => branch.value === selectedVehicle.branchId);
+    setSelectedBranchType(selectedBranch?.categoryType);
+
+    // Only fetch CFT data if not a bricks branch
+    if (selectedBranch?.categoryType !== 'bricks') {
       dispatch(fetchCftData(selectedVehicle.branchId));
     }
-  }, [editMode, selectedVehicle, dispatch]);
+  }
+}, [editMode, selectedVehicle, dispatch, branches]);
+
+// Initialize branch type right after initializing formData
+useEffect(() => {
+  if (isManager || (isAdmin && hasSingleBranch)) {
+    const branchId = isManager ? defaultBranchId : branches[0]?.value;
+    const branchDetails = branches.find(branch => branch.value === branchId);
+    setSelectedBranchType(branchDetails?.categoryType);
+    
+    // Only fetch CFT data if not a bricks branch
+    if (branchDetails?.categoryType !== 'bricks') {
+      dispatch(fetchCftData(branchId));
+    }
+  }
+}, [isManager, isAdmin, hasSingleBranch, defaultBranchId, branches]);
+
+
 
   // Handle form input changes
   const handleInputChange = (field, value) => {
@@ -146,12 +177,29 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
       newErrors.vehicleType = 'Select vehicle type';
     }
 
-    if (!formData.vehicleCapacityCft) {
+    if (selectedBranchType !== 'bricks' && !formData.vehicleCapacityCft) {
       newErrors.vehicleCapacityCft = 'Select CFT';
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+
+
+  const handleBranchSelection = (branchId) => {
+    const selectedBranch = branches.find(branch => branch.value === branchId);
+    setSelectedBranchType(selectedBranch?.categoryType);
+    
+    handleInputChange('branchId', branchId);
+    
+    // Only fetch CFT data if it's not a bricks branch
+    if (selectedBranch?.categoryType !== 'bricks') {
+      dispatch(fetchCftData(branchId));
+    } else {
+      // For bricks branch, reset CFT value to null
+      handleInputChange('vehicleCapacityCft', null);
+    }
   };
 
   // Get CFT options based on vehicle type
@@ -181,7 +229,13 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
     if (!validateForm()) return;
 
     try {
-      await dispatch(createUpdateVehicle(formData, editMode));
+      const submissionData = {
+        ...formData,
+        // Set vehicleCapacityCft to null for bricks branches
+        vehicleCapacityCft: selectedBranchType === 'bricks' ? null : formData.vehicleCapacityCft
+      };
+
+      await dispatch(createUpdateVehicle(submissionData, editMode));
       onSuccess();
     } catch (error) {
       Toast.show({
@@ -222,10 +276,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
                 valueField="value"
                 placeholder="Select Branch"
                 value={formData.branchId}
-                onChange={item => {
-                  handleInputChange('branchId', item.value);
-                  dispatch(fetchCftData(item.value));
-                }}
+                onChange={item => handleBranchSelection(item.value)}
                 placeholderStyle={styles.placeholderStyle}
                 selectedTextStyle={styles.selectedTextStyle}
                 search
@@ -336,7 +387,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
           </View>
 
           {/* CFT Selection */}
-          <View style={styles.inputContainer}>
+          {/* <View style={styles.inputContainer}>
             <Text style={styles.label}>CFT*</Text>
             <Dropdown
               style={[
@@ -362,7 +413,39 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
             {errors?.vehicleCapacityCft && (
               <Text style={styles.errorText}>{errors.vehicleCapacityCft}</Text>
             )}
-          </View>
+          </View> */}
+
+
+          {/* CFT Selection */}
+{selectedBranchType !== 'bricks' && (
+  <View style={styles.inputContainer}>
+    <Text style={styles.label}>CFT*</Text>
+    <Dropdown
+      style={[
+        styles.dropdown,
+        errors?.vehicleCapacityCft && styles.inputError,
+      ]}
+      data={getCftOptions()}
+      labelField="label"
+      valueField="value"
+      placeholder={isCftLoading ? 'Loading CFT data...' : 'Select CFT'}
+      searchPlaceholder="Search..."
+      value={formData.vehicleCapacityCft}
+      onChange={item =>
+        handleInputChange('vehicleCapacityCft', item.value)
+      }
+      placeholderStyle={styles.placeholderStyle}
+      selectedTextStyle={styles.selectedTextStyle}
+      inputSearchStyle={styles.inputSearchStyle}
+      search
+      maxHeight={300}
+      disable={!formData.vehicleType || isCftLoading}
+    />
+    {errors?.vehicleCapacityCft && (
+      <Text style={styles.errorText}>{errors.vehicleCapacityCft}</Text>
+    )}
+  </View>
+)}
 
           {/* Vehicle Category */}
           <View style={styles.inputContainer}>

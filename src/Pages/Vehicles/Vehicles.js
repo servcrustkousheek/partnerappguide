@@ -61,7 +61,11 @@ const VehicleCard = memo(({type, details, count, onPress, isSelected}) => (
   </TouchableOpacity>
 ));
 // Memoized Vehicle Item Component
-const VehicleItem = memo(({item, index, onPress}) => {
+const VehicleItem = memo(({item, index, onPress ,branches}) => {
+
+  const branch = branches.find(branch => branch.value === item.branchId);
+  const isBricksBranch = branch?.categoryType === 'bricks';
+
   const getStatusColor = status => {
     switch (status) {
       case 'ACTIVE':
@@ -83,7 +87,9 @@ const VehicleItem = memo(({item, index, onPress}) => {
         {backgroundColor: getStatusColor(item.vehicleStatusBranch)},
       ]}>
       <Text style={styles.vehicleNumber}>{item.vehicleNo}</Text>
-      <Text style={styles.vehicleCapacity}>{item.vehicleCapacityCft} CFT</Text>
+      {!isBricksBranch && (
+        <Text style={styles.vehicleCapacity}>{item.vehicleCapacityCft} CFT</Text>
+      )}
     </TouchableOpacity>
   );
 });
@@ -244,9 +250,9 @@ const Vehicles = () => {
   // Memoized renderers
   const renderVehicleItem = useCallback(
     ({item, index}) => (
-      <VehicleItem item={item} index={index} onPress={handleVehiclePress} />
+      <VehicleItem item={item} index={index} onPress={handleVehiclePress}  branches={branches} />
     ),
-    [handleVehiclePress],
+    [handleVehiclePress ,branches],
   );
 
   const renderHeader = useCallback(
@@ -256,7 +262,20 @@ const Vehicles = () => {
           <View style={styles.branchSelectionContainer}>
             <Dropdown
               style={styles.dropdown}
-              data={[{label: 'All', value: null}, ...branches]}
+              // data={[{label: 'All', value: null}, ...branches]}
+
+              data={[
+        {label: 'All', value: null},
+        ...branches.map(branch => ({
+          ...branch,
+          containerStyle: {
+            backgroundColor: branch.categoryType === 'bricks' ? '#FFB6C1' : '#87CEEB',
+            borderRadius: 8,
+            marginVertical: 2,
+            paddingHorizontal: 8
+          }
+        }))
+      ]}
               labelField="label"
               valueField="value"
               placeholder="Select Branch"
@@ -268,10 +287,16 @@ const Vehicles = () => {
                 );
               }}
               placeholderStyle={styles.placeholderStyle}
-              selectedTextStyle={styles.selectedTextStyle}
-            />
-          </View>
-        )}
+      selectedTextStyle={styles.selectedTextStyle}
+      itemContainerStyle={item => item.containerStyle} // Apply color to dropdown items
+      renderItem={item => (
+        <View style={[styles.dropdownItem, item.containerStyle]}>
+          <Text style={styles.dropdownItemText}>{item.label}</Text>
+        </View>
+      )}
+    />
+  </View>
+)}
 
         <View style={styles.header}>
           <Text style={styles.headerText}>All Vehicles - {totalVehicles}</Text>
@@ -305,20 +330,23 @@ const Vehicles = () => {
         </View>
 
         <View style={styles.columnHeaders}>
-          <Text style={styles.columnHeader}>Vehicle No</Text>
+        <Text style={styles.columnHeader}>Vehicle No</Text>
+        {/* Only show capacity column if not bricks branch */}
+          {(!selectedBranch || branches.find(b => b.value === selectedBranch)?.categoryType !== 'bricks') && (
           <Text style={styles.columnHeader}>Capacity</Text>
+        )}
         </View>
       </View>
     ),
     [
       isAdmin,
-      branches,
-      selectedBranch,
-      totalVehicles,
-      vehicleTypeMapping,
-      getVehicleTypeCount,
-      handleVehicleTypePress,
-      selectedVehicleType,
+    branches,
+    selectedBranch,
+    totalVehicles,
+    vehicleTypeMapping,
+    getVehicleTypeCount,
+    handleVehicleTypePress,
+    selectedVehicleType,
     ],
   );
 
@@ -385,10 +413,13 @@ const Vehicles = () => {
                 label="Created On"
                 value={selectedVehicleItem.createdAt}
               />
-              <DetailRow
-                label="Capacity"
-                value={`${selectedVehicleItem.vehicleCapacityCft} CFT`}
-              />
+              {(!selectedVehicleItem.branchId || 
+          !branches.find(b => b.value === selectedVehicleItem.branchId)?.categoryType === 'bricks') && (
+          <DetailRow
+            label="Capacity"
+            value={`${selectedVehicleItem.vehicleCapacityCft} CFT`}
+          />
+        )}
 
               {(selectedVehicleItem.vehicleStatusBranch === 'ACTIVE' ||
                 selectedVehicleItem.vehicleStatusBranch === 'INACTIVE') && (
@@ -661,6 +692,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: 'red',
   },
+  dropdownItem: {
+  padding: 12,
+  marginVertical: 2,
+},
+dropdownItemText: {
+  fontSize: 14,
+  color: '#333333',
+},
 });
 
 export default memo(Vehicles);
