@@ -6,7 +6,7 @@ import Toast from 'react-native-toast-message';
 
 export const handleApiError = async (error, customErrorMessage) => {
   if (error.response) {
-    console.log('Error Response:', error.response.data.message);
+    console.log('Error Response:', error.response);
     console.log('Status Code:', error.response.status);
 
     // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
