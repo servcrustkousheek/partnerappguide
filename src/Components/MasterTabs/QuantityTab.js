@@ -29,11 +29,13 @@
 
 // QuantityTab.js
 // QuantityTab.js
-import { View, Text, StyleSheet, FlatList, RefreshControl, Modal, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, StyleSheet, FlatList, RefreshControl, Modal, TouchableOpacity, Pressable, ScrollView } from 'react-native';
 import React, { useState, useEffect, useCallback } from 'react';
 import { PostDataRequest } from '../../Utils/APIKit';
 import Loading from '../Loading';
 import EditQuantity from '../EditQuantity';
+import BottomSheet from '../CustomBottomSheet';
+import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 
 
 const QuantityTab = ({ branchId, companyId }) => {
@@ -44,6 +46,12 @@ const QuantityTab = ({ branchId, companyId }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
+
+  // const [modalVisible, setModalVisible] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
+
+  // const [editModalVisible, setEditModalVisible] = useState(false);
+
   const handleEditSuccess = () => {
     setEditModalVisible(false);
     setEditItem(null);
@@ -62,8 +70,8 @@ const QuantityTab = ({ branchId, companyId }) => {
       categoryType: "stoneaggregate",
       branchId: branchId
     };
-  
-  
+
+
 
     PostDataRequest("quantity/allQuantitiesBasedOnBranch", body, 'default')
       .then(res => {
@@ -112,67 +120,6 @@ const QuantityTab = ({ branchId, companyId }) => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
-  const DetailsModal = ({ visible, item, onClose }) => {
-    if (!item) return null;
-    
-    return (
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={visible}
-        onRequestClose={onClose}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-              <Text style={styles.closeButtonText}>×</Text>
-            </TouchableOpacity>
-            
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Status</Text>
-              <Text style={styles.detailValue}>{item.quantityStatus}</Text>
-            </View>
-            
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Quantity</Text>
-              <Text style={styles.detailValue}>{item.quantityValue}</Text>
-            </View>
-            
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Last Modified Date</Text>
-              <Text style={styles.detailValue}>{formatDate(item.updatedAt)}</Text>
-            </View>
-            
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Time</Text>
-              <Text style={styles.detailValue}>{formatTime(item.updatedAt)}</Text>
-            </View>
-            
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Modified By</Text>
-              <Text style={styles.detailValue}>{item.updatedBy}</Text>
-            </View>
-            
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Created on</Text>
-              <Text style={styles.detailValue}>{formatDate(item.createdAt)}</Text>
-            </View>
-            <TouchableOpacity 
-              style={styles.editButton}
-              onPress={() => {
-                onClose();
-                setEditItem(item);
-                setEditModalVisible(true);
-              }}
-            >
-              <Text style={styles.editButtonText}>Edit</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    );
-  };
-
   const QuantityCard = ({ item }) => {
     const isActive = item.quantityStatus === 'ACTIVE';
     return (
@@ -180,10 +127,12 @@ const QuantityTab = ({ branchId, companyId }) => {
         onPress={() => {
           setSelectedItem(item);
           setModalVisible(true);
+          setOpenModal(true);
         }}
         style={[
           styles.card,
-          !isActive && styles.inactiveCard
+          !isActive && styles.inactiveCard,
+          { backgroundColor: item.quantityStatus === 'ACTIVE' ? '#64C882' : '#F4694C' }
         ]}
       >
         <Text style={[
@@ -207,30 +156,81 @@ const QuantityTab = ({ branchId, companyId }) => {
   }
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={quantities}
-        renderItem={({ item }) => <QuantityCard item={item} />}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        contentContainerStyle={styles.listContainer}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={['#0000FF']}
-          />
-        }
-      />
-      
-      <DetailsModal
-        visible={modalVisible}
-        item={selectedItem}
-        onClose={() => {
-          setModalVisible(false);
-          setSelectedItem(null);
-        }}
-      />
+    <>
+
+      <View style={styles.container}>
+        <FlatList
+          data={quantities}
+          renderItem={({ item }) => <QuantityCard item={item} />}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          contentContainerStyle={styles.listContainer}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#0000FF']}
+            />
+          }
+        />
+
+      </View>
+
+      {openModal && (<BottomSheet setOpenModal={setOpenModal} close={true} closeOnBackdropPress={true}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={{ height: SCREEN_HEIGHT * 0.45, paddingHorizontal: 15, backgroundColor: "transparent" }}>
+
+
+            <View>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Status</Text>
+                <Text style={styles.detailValue}>{selectedItem.quantityStatus}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Quantity</Text>
+                <Text style={styles.detailValue}>{selectedItem.quantityValue}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Last Modified Date</Text>
+                <Text style={styles.detailValue}>{formatDate(selectedItem.updatedAt)}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Time</Text>
+                <Text style={styles.detailValue}>{formatTime(selectedItem.updatedAt)}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Modified By</Text>
+                <Text style={styles.detailValue}>{selectedItem.updatedBy}</Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Created on</Text>
+                <Text style={styles.detailValue}>{formatDate(selectedItem.createdAt)}</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.editButton}
+                onPress={() => {
+                  setEditItem(selectedItem);
+                  setEditModalVisible(true);
+                  setOpenModal(false);
+                }}
+              >
+                <Text style={styles.editButtonText}>Edit</Text>
+              </TouchableOpacity>
+            </View>
+
+
+          </View>
+
+        </ScrollView >
+      </BottomSheet>
+      )}
+
+
 
       <EditQuantity
         visible={editModalVisible}
@@ -241,7 +241,7 @@ const QuantityTab = ({ branchId, companyId }) => {
         }}
         onSave={handleEditSuccess}
       />
-    </View>
+    </>
   );
 };
 
@@ -255,17 +255,14 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    backgroundColor: 'white',
     margin: 8,
-    padding: 16,
+    padding: 20,
+    // backgroundColor: '#008080',
+    backgroundColor: "green",
     borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    minHeight: 80,
+    maxWidth: SCREEN_WIDTH / 2.3,
+    // paddingBottom:50
   },
   inactiveCard: {
     backgroundColor: '#F5F5F5',

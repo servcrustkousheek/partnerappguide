@@ -18,12 +18,12 @@ import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { PostDataRequest } from '../../Utils/APIKit';
+import { GetDataRequest, PostDataRequest } from '../../Utils/APIKit';
 import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
 import { Dropdown } from 'react-native-element-dropdown';
 import { StyleSheet } from 'react-native';
 import { handleApiError } from '../../ErrorScreens/HandleErrors';
-import BottomSheet from '../../Components/BottomSheet';
+import BottomSheet from '../../Components/CustomBottomSheet';
 import { SCREEN_HEIGHT } from '../../Utils/Dimensions';
 import { Alert } from 'react-native';
 import Loading from '../../Components/Loading';
@@ -51,6 +51,7 @@ const StcoksBricks = () => {
   const [dimensions, setDimensions] = useState([]);
   const [selectedSubcategory, setSelectedSubcategory] = useState(null);
   const [selectedDimension, setSelectedDimension] = useState(null);
+  const [hasSubcategories, setHasSubcategories] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -196,11 +197,17 @@ const StcoksBricks = () => {
       setOpenModal(true);
       return;
     }
-    if (!selectedSubcategory) {
-      setError("Please select a subcategory");
-      setOpenModal(true);
-      return;
-    }
+    // Get the selected product data
+  const selectedProductData = products.find(p => p.productMasterId === selectedProduct);
+  const requiresSubcategories = selectedProductData?.subCategoryExists === 'yes';
+
+  // Validate subcategory only if required
+  if (requiresSubcategories && !selectedSubcategory) {
+    setError("Please select a subcategory");
+    setOpenModal(true);
+    return;
+  }
+
 
     if (!selectedDimension) {
       setError("Please select dimensions");
@@ -245,18 +252,33 @@ const StcoksBricks = () => {
     setOpenModal(false);
     setLoading(true);
           // {loading && <Loading />}
+          const requestBody = {
+            companyId: userDetails?.["custom:companyId"],
+            branchId: isAdmin ? selectedBranch : defaultBranchId,
+            productId: selectedProduct,
+            categoryType: "bricks",
+            productionStock: Number(quantity).toFixed(2),
+            productionType: "MANUALPRODUCTION",
+            dimensionMasterId: selectedDimension, // Always include dimension
+          };
+        
+          // Only add subcategory if required
+          if (requiresSubcategories) {
+            requestBody.subcategoryMasterId = selectedSubcategory;
+          }
 
+          // {
+          //   companyId: userDetails?.["custom:companyId"],
+          //   branchId: isAdmin ? selectedBranch : defaultBranchId,
+          //   productId: selectedProduct,
+          //   categoryType: "bricks",
+          //   productionStock: Number(quantity).toFixed(2),
+          //   productionType: "MANUALPRODUCTION",
+          //   subcategoryMasterId: selectedSubcategory,
+          //   dimensionMasterId: selectedDimension,
+          // }
 
-    PostDataRequest("production/create", {
-      companyId: userDetails?.["custom:companyId"],
-      branchId: isAdmin ? selectedBranch : defaultBranchId,
-      productId: selectedProduct,
-      categoryType: "bricks",
-      productionStock: Number(quantity).toFixed(2),
-      productionType: "MANUALPRODUCTION",
-      subcategoryMasterId: selectedSubcategory,
-      dimensionMasterId: selectedDimension,
-    }, 'default')
+    PostDataRequest("production/create",requestBody, 'default')
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           //           // added popup message
@@ -350,7 +372,7 @@ const StcoksBricks = () => {
               style={styles.addButton}
               onPress={() => {
                 getProducts();
-                Subcategories();
+                //Subcategories();
                 Dimensions();
 
                 // setShowModal(true);
@@ -522,19 +544,38 @@ const StcoksBricks = () => {
                 value={selectedProduct}
                 onChange={item => {
                   setSelectedProduct(item.value);
-                  setError('');
+                  const selectedProductData = products.find(p => p.productMasterId === item.value);
+    setHasSubcategories(selectedProductData?.subCategoryExists === 'yes');
+    if (selectedProductData?.subCategoryExists === 'yes') {
+      // Only call Subcategories API if subCategoryExists is 'yes'
+      GetDataRequest(`productSubcategoryMaster/allProductSubcategoryMasters/${item.value}`, null, 'default')
+        .then(async (res) => {
+          if (res?.status === 200 || res?.status === 201) {
+            console.log("Subcategories brick", res.data);
+            setSubcategories(res.data);
+          }
+        })
+        .catch((err) => {
+          handleApiError(err);
+          console.error(err);
+        });
+    } else {
+      // Reset only subcategory selection if subCategoryExists is 'no'
+      setSelectedSubcategory(null);
+    }
+    setError('');
                 }}
               />
 
-
+{/* Conditionally render only the subcategory dropdown */}
+{hasSubcategories && (
+  <>
 <Text style={modalStyles.label}>Select Subcategory *</Text>
               <Dropdown
                 style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-                data={subcategories
-                  .filter(sub => sub.subcategoryStatus === 'ACTIVE')
-                  .map(sub => ({
+                data={subcategories.map(sub => ({
                     label: sub.subcategoryName,
-                    value: sub.subcategoryMasterId
+                    value: sub.id
                   }))}
                 labelField="label"
                 valueField="value"
@@ -545,6 +586,8 @@ const StcoksBricks = () => {
                   setError('');
                 }}
               />
+ </>
+            )}
 
               <Text style={modalStyles.label}>Select Dimensions *</Text>
               <Dropdown
@@ -565,7 +608,7 @@ const StcoksBricks = () => {
                   setError('');
                 }}
               />
-
+             
               <Text style={modalStyles.label}>Quantity (In BUNDLE) *</Text>
               <TextInput
                 style={[modalStyles.input, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}

@@ -582,7 +582,7 @@ import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
 import { Dropdown } from 'react-native-element-dropdown';
 import { StyleSheet } from 'react-native';
 import { handleApiError } from '../../ErrorScreens/HandleErrors';
-import BottomSheet from '../../Components/BottomSheet';
+import BottomSheet from '../../Components/CustomBottomSheet';
 import { SCREEN_HEIGHT } from '../../Utils/Dimensions';
 import { Alert } from 'react-native';
 import Loading from '../../Components/Loading';

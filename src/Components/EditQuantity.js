@@ -5,13 +5,15 @@ import {
   Text,
   StyleSheet,
   Modal,
+  ScrollView,
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import Toast from 'react-native-toast-message';
 import { PutDataRequest } from '../Utils/APIKit';
-
+import BottomSheet from './CustomBottomSheet';
+import { SCREEN_HEIGHT,SCREEN_WIDTH } from '../Utils/Dimensions';
 const { width } = Dimensions.get('window');
 
 const STATUS = [
@@ -21,6 +23,7 @@ const STATUS = [
 
 const EditQuantity = ({ visible, item, onClose, onSave }) => {
   const [status, setStatus] = useState('');
+  const [openModal, setOpenModal] = useState(false);
 
   // Reset status when item changes
   useEffect(() => {
@@ -63,48 +66,47 @@ const EditQuantity = ({ visible, item, onClose, onSave }) => {
   if (!item) return null;
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>Edit Product</Text>
-          
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Status *</Text>
-            <Dropdown
-              style={styles.dropdown}
-              data={STATUS}
-              maxHeight={300}
-              labelField="label"
-              valueField="value"
-              placeholder="Select Status"
-              value={status}
-              onChange={item => setStatus(item.value)}
-              placeholderStyle={styles.dropdownPlaceholder}
-              selectedTextStyle={styles.dropdownSelectedText}
-            />
+
+    <BottomSheet setOpenModal={setOpenModal} title="Edit" closeOnBackdropPress={false}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={{ height: SCREEN_HEIGHT * 0.4, paddingHorizontal: 15, backgroundColor: "transparent" }}>
+
+          <View style={styles.modalContent}>
+  
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Status *</Text>
+              <Dropdown
+                style={styles.dropdown}
+                data={STATUS}
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder="Select Status"
+                value={status}
+                onChange={item => setStatus(item.value)}
+                placeholderStyle={styles.dropdownPlaceholder}
+                selectedTextStyle={styles.dropdownSelectedText}
+              />
+            </View>
+
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={handleSave}
+            >
+              <Text style={styles.saveButtonText}>Save</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={onClose}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={handleSave}
-          >
-            <Text style={styles.saveButtonText}>Save</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={onClose}
-          >
-            <Text style={styles.cancelButtonText}>Cancel</Text>
-          </TouchableOpacity>
         </View>
-      </View>
-    </Modal>
+      </ScrollView>
+    </BottomSheet>
   );
 };
 
@@ -116,11 +118,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 20,
-    width: width * 0.9,
-    alignItems: 'center',
+    // backgroundColor: 'white',
+    // borderRadius: 20,
+    // padding: 20,
+    // width: width * 0.9,
+    // alignItems: 'center',
   },
   modalTitle: {
     fontSize: 20,
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#008080',
     width: '100%',
     padding: 15,
-    borderRadius: 8,
+    borderRadius: 28,
     alignItems: 'center',
     marginBottom: 12,
   },
@@ -167,13 +169,13 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   cancelButton: {
-    backgroundColor: 'white',
+  
     width: '100%',
     padding: 15,
-    borderRadius: 8,
+    borderRadius: 28,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E5E5E5',
+    borderColor: '#7E8AAD',
   },
   cancelButtonText: {
     color: '#666',

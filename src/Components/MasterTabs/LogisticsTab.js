@@ -41,7 +41,8 @@ import {
   SafeAreaView
 } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
-
+import BottomSheet from '../CustomBottomSheet';
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
 const { width, height } = Dimensions.get('window');
 const BRANDCOLOR = '#00695C';
 
@@ -60,6 +61,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [selected, setSelected] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
   const [logisticsData, setLogisticsData] = useState({
     bool: false,
     value: []
@@ -134,16 +136,17 @@ const LogisticsTab = ({ branchId, companyId }) => {
   const renderVehicleCard = ({ item, index }) => {
     const data = JSON.parse(item?.preferenceValue || '{}');
     const isFirstItem = index === 0;
-    
+
     return (
       <TouchableOpacity
         style={[
           styles.vehicleCard,
-          isFirstItem ? { backgroundColor: BRANDCOLOR } : { backgroundColor: '#FFFFFF' }
+          isFirstItem ? { backgroundColor: BRANDCOLOR } : { backgroundColor: '#D9D9D9' }
         ]}
         onPress={() => {
           setSelected({ ...item, preferenceValue: data });
           setModalVisible(true);
+          setOpenModal(true);
         }}
       >
         <Text style={[
@@ -164,6 +167,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
 
   return (
     <View style={styles.container}>
+   
       <FlatList
         data={logisticsData.value}
         renderItem={renderVehicleCard}
@@ -180,48 +184,49 @@ const LogisticsTab = ({ branchId, companyId }) => {
         }
       />
 
-      <Modal
+      {/* <Modal
         animationType="slide"
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
-      >
-        <SafeAreaView style={styles.modalContainer}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Logistic Details</Text>
-              <TouchableOpacity
-                style={styles.closeButton}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={styles.closeButtonText}>✕</Text>
-              </TouchableOpacity>
-            </View>
-            
-            <ScrollView style={styles.modalScrollContent}>
-              {selected && (
-                <>
-                  <ItemRow head="Vehicle Type" value={selected.preferenceName?.toUpperCase()} index={0} />
-                  <ItemRow head="Base Kms Upto" value={selected.preferenceValue?.base_kms} index={1} />
-                  <ItemRow head="Base Charge" value={`₹${selected.preferenceValue?.base_charge}`} index={2} />
-                  <ItemRow head="Slab1 Kms Upto" value={selected.preferenceValue?.slab1_kms} index={3} />
-                  <ItemRow head="Slab1 Charges/Km" value={`₹${selected.preferenceValue?.slab1_charge}`} index={4} />
-                  <ItemRow head="Slab2 Kms Upto" value={selected.preferenceValue?.slab2_kms} index={5} />
-                  <ItemRow head="Slab2 Charges/Km" value={`₹${selected.preferenceValue?.slab2_charge}`} index={6} />
-                  <ItemRow 
-                    head="Last Modified Date" 
-                    value={selected.updatedAt ? formatDate(selected.updatedAt) : '-'} 
-                    index={7}
-                  />
-                  <ItemRow head="Modified By" value={selected.updatedBy || '-'} index={8} />
-                  <ItemRow head="Round Trip" value={selected.preferenceValue?.round_trip_kms} index={9} />
-                </>
-              )}
-            </ScrollView>
+      > */}
+
+
+      {openModal && (<BottomSheet setOpenModal={setOpenModal} close={true} closeOnBackdropPress={true}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={{ height: SCREEN_HEIGHT * 0.45, paddingHorizontal: 15, backgroundColor: "transparent" }}>
+
+
+            <SafeAreaView style={styles.modalContainer}>
+              <View style={styles.modalContent}>
+                <ScrollView style={styles.modalScrollContent}>
+                  {selected && (
+                    <>
+                      <ItemRow head="Vehicle Type" value={selected.preferenceName?.toUpperCase()} index={0} />
+                      <ItemRow head="Base Kms Upto" value={selected.preferenceValue?.base_kms} index={1} />
+                      <ItemRow head="Base Charge" value={`₹${selected.preferenceValue?.base_charge}`} index={2} />
+                      <ItemRow head="Slab1 Kms Upto" value={selected.preferenceValue?.slab1_kms} index={3} />
+                      <ItemRow head="Slab1 Charges/Km" value={`₹${selected.preferenceValue?.slab1_charge}`} index={4} />
+                      <ItemRow head="Slab2 Kms Upto" value={selected.preferenceValue?.slab2_kms} index={5} />
+                      <ItemRow head="Slab2 Charges/Km" value={`₹${selected.preferenceValue?.slab2_charge}`} index={6} />
+                      <ItemRow
+                        head="Last Modified Date"
+                        value={selected.updatedAt ? formatDate(selected.updatedAt) : '-'}
+                        index={7}
+                      />
+                      <ItemRow head="Modified By" value={selected.updatedBy || '-'} index={8} />
+                      <ItemRow head="Round Trip" value={selected.preferenceValue?.round_trip_kms} index={9} />
+                    </>
+                  )}
+                </ScrollView>
+              </View>
+            </SafeAreaView>
           </View>
-        </SafeAreaView>
-      </Modal>
-    </View>
+        </ScrollView>
+      </BottomSheet>
+      )}
+
+    </View >
   );
 };
 
@@ -229,24 +234,23 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F5F5F5',
-    padding: 16
+    // padding: 5,
+    // backgroundColor:"red",
   },
   columnWrapper: {
     justifyContent: 'space-between',
     marginBottom: 16
   },
   vehicleCard: {
-    width: '48%',
-    aspectRatio: 2,
+    flex: 1,
+    margin: 8,
+    padding: 20,
+    // backgroundColor: '#008080',
     borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4
+    minHeight: 80,
+    maxWidth: SCREEN_WIDTH / 2.3,
+    // paddingBottom:50,
+    marginHorizontal:15
   },
   vehicleIcon: {
     fontSize: 24,
@@ -258,14 +262,15 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end'
+    // backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    // justifyContent: 'flex-end'
   },
   modalContent: {
     backgroundColor: '#FFF',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    height: height * 0.7
+    height: height * 0.9,
+    // backgroundColor:"red"
   },
   modalHeader: {
     flexDirection: 'row',

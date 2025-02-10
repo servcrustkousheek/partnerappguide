@@ -42,14 +42,15 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
+  ScrollView,
   TouchableWithoutFeedback
 } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import Toast from 'react-native-toast-message';
 import { PutDataRequest } from '../Utils/APIKit';
-
+import BottomSheet from './CustomBottomSheet';
 const { width } = Dimensions.get('window');
-
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../Utils/Dimensions';
 const STATUS = [
   { label: 'ACTIVE', value: 'ACTIVE' },
   { label: 'INACTIVE', value: 'INACTIVE' }
@@ -57,7 +58,7 @@ const STATUS = [
 
 const EditProduct = ({ changes, setChanges, onClose, onConfirm, setLoading }) => {
   const [error, setError] = useState(false);
-
+  const [openModal, setOpenModal] = useState(false);
   const handleUpdate = async () => {
     if (!changes?.productStatus) {
       setError(true);
@@ -67,13 +68,15 @@ const EditProduct = ({ changes, setChanges, onClose, onConfirm, setLoading }) =>
     setLoading(true);
     try {
       const response = await PutDataRequest(`/products/${changes?.id}`, changes, 'default');
-      
+      console.log("res12345",response)
+
       if (response?.status === 200 || response?.status === 201) {
         Toast.show({
           type: 'success',
           text1: 'Status Updated Successfully'
         });
         onConfirm();
+        
       } else {
         throw new Error('Update failed');
       }
@@ -91,28 +94,16 @@ const EditProduct = ({ changes, setChanges, onClose, onConfirm, setLoading }) =>
   const handleClose = () => {
     setError(false);
     onClose();
+    // setOpenModal(false)
   };
 
   return (
-    <Modal
-      visible={changes?.visibility}
-      transparent
-      animationType="slide"
-      onRequestClose={handleClose}
-    >
-      <TouchableOpacity
-        style={styles.overlay}
-        activeOpacity={1}
-        onPress={handleClose}
-      >
-        <TouchableWithoutFeedback>
+
+    <BottomSheet setOpenModal={setOpenModal} title="Edit" closeOnBackdropPress={false}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={{ height: SCREEN_HEIGHT * 0.4, paddingHorizontal: 15, backgroundColor: "transparent" }}>
+
           <View style={styles.modalContent}>
-            <View style={styles.header}>
-              <Text style={styles.title}>Edit Product</Text>
-              <TouchableOpacity onPress={handleClose}>
-                <Text style={styles.closeButton}>✕</Text>
-              </TouchableOpacity>
-            </View>
 
             <View style={styles.form}>
               <Text style={[styles.label, error && styles.errorLabel]}>
@@ -143,14 +134,14 @@ const EditProduct = ({ changes, setChanges, onClose, onConfirm, setLoading }) =>
             </View>
 
             <View style={styles.buttonContainer}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.saveButton}
                 onPress={handleUpdate}
               >
                 <Text style={styles.saveButtonText}>Save</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.cancelButton}
                 onPress={handleClose}
               >
@@ -158,9 +149,10 @@ const EditProduct = ({ changes, setChanges, onClose, onConfirm, setLoading }) =>
               </TouchableOpacity>
             </View>
           </View>
-        </TouchableWithoutFeedback>
-      </TouchableOpacity>
-    </Modal>
+        </View>
+      </ScrollView>
+    </BottomSheet>
+
   );
 };
 
@@ -205,12 +197,13 @@ const styles = StyleSheet.create({
     color: 'red'
   },
   dropdown: {
-    height: 50,
-    borderColor: '#E8E8E8',
+    height: 48,
+    backgroundColor: '#F5F5F5',
+    borderRadius: 40,
+    borderColor: "#4E4B6659",
     borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    marginBottom: 4
+    padding: 12,
+    marginBottom: 16,
   },
   errorDropdown: {
     borderColor: 'red'

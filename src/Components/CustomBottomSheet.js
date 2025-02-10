@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
-const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, close }) => {
+const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, close, closeOnBackdropPress = false }) => {
   const slide = React.useRef(new Animated.Value(600)).current;
   const navigation = useNavigation();
 
@@ -32,6 +32,7 @@ const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, clos
 
   React.useEffect(() => {
     slideUp();
+    // slideDown();
   }, []);
 
   const closeModal = () => {
@@ -42,7 +43,10 @@ const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, clos
   };
 
   return (
-    <Pressable onPress={closeModal} style={styles.backdrop}>
+    <Pressable
+      onPress={closeOnBackdropPress ? closeModal : undefined}
+
+      style={styles.backdrop}>
       <Pressable>
         <Animated.View
           style={[styles.bottomSheet, { transform: [{ translateY: slide }] }]}>
@@ -53,14 +57,11 @@ const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, clos
             <TouchableOpacity style={styles.closeButton} onPress={closeModal}>
               <View style={styles.closeIconWrapper}>
                 <Text style={styles.closeIcon}>X</Text>
-                {/* <Image
-                  source={{ uri: 'close' }}
-                  style={styles.icon}
-                  resizeMode="contain"
-                /> */}
               </View>
             </TouchableOpacity>
           )}
+
+
           {/* Header UI */}
           <View style={styles.container}>
             <Text style={styles.titletext}>{title}</Text>
@@ -103,9 +104,8 @@ const styles = StyleSheet.create({
   },
   bottomSheet: {
     width: '100%',
-    maxHeight: '93%',
+    maxHeight: '100%',
     backgroundColor: 'white',
-
     borderTopWidth: 1,
     borderTopRightRadius: 20,
     borderTopLeftRadius: 20,
