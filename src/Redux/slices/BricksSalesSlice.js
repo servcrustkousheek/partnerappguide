@@ -236,7 +236,7 @@ export const GetConfirmedOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -260,7 +260,7 @@ export const ConfirmOrder =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -286,7 +286,7 @@ export const GetDispatchOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 export const GetDeliveredOrders =
@@ -311,7 +311,7 @@ export const GetDeliveredOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 export const GetCancelledOrders =
@@ -363,7 +363,7 @@ export const CancelOrder =
         dispatch(stopLoading());
         const errorMessage = error;
 
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -386,7 +386,7 @@ export const GetVehiclesByBranchId =
         dispatch(stopLoading());
         const errorMessage = error;
 
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -407,6 +407,7 @@ export const AddTripDetails =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 export const UpdateTripDetails =
@@ -426,6 +427,7 @@ export const UpdateTripDetails =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 
@@ -436,6 +438,7 @@ export const AddManualDcNumber =
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
+          console.log(response.data, 'add manual dc number');
 
           return {status: 'SUCCESS', data: response.data}; // Return success with data
         } else {
@@ -446,6 +449,7 @@ export const AddManualDcNumber =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 export const GetChallan =
@@ -465,6 +469,7 @@ export const GetChallan =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 
@@ -485,7 +490,7 @@ export const UpadateDispactchOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -506,7 +511,7 @@ export const UpdatePaymentStatus =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -527,6 +532,7 @@ export const GetAllPDF =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 

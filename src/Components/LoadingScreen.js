@@ -1,15 +1,8 @@
 import React from 'react';
-import {
-  StyleSheet,
-  View,
-  Modal,
-  ActivityIndicator,
-  Image,
-  Dimensions,
-  Text,
-} from 'react-native';
+import {StyleSheet, View, Modal, ActivityIndicator} from 'react-native';
 export default function Loading(props) {
   const {loading} = props;
+
   return (
     <Modal
       animationType="fade"

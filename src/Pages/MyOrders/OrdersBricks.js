@@ -259,7 +259,7 @@ const OrdersBricks = props => {
                 color: '#FFF',
                 fontWeight: '500',
               }}>
-              No More Data found
+              No Data found
             </Text>
           </View>
         )}

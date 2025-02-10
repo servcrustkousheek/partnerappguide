@@ -1,13 +1,6 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  StatusBar,
-  Image,
-  Pressable,
-} from 'react-native';
+import {View, Text, StyleSheet, StatusBar, Pressable} from 'react-native';
 import React from 'react';
-import {BRANDCOLOR, COLORS} from '../Utils/Colors';
+
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 import {useNavigation} from '@react-navigation/native';
 import {SvgUri} from 'react-native-svg';
@@ -39,6 +32,27 @@ const Header = props => {
         return 'Cancelled';
       default:
         return '';
+    }
+  };
+
+  const handleNavigate = () => {
+    if (
+      [
+        'placedorders',
+        'confirmedorders',
+        'dispatchorders',
+        'deliveredorders',
+        'cancelledorders',
+        'placedbricksorders',
+        'confirmedbricksorders',
+        'dispatchbricksorders',
+        'deliveredbricksorders',
+        'cancelledbricksorders',
+      ].includes(route?.name)
+    ) {
+      navigation.navigate('footer');
+    } else {
+      navigation.goBack();
     }
   };
 
@@ -90,13 +104,14 @@ const Header = props => {
         {!['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
           route?.name,
         ) && (
-          <View style={{flexDirection: 'row', gap: 5}}>
-            <Pressable>
+          <View style={{flexDirection: 'row', gap: 10}}>
+            <Pressable onPress={handleNavigate}>
               <SvgUri
                 uri={
-                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Right%20Arroq.svg'
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
                 }
-                style={{width: 24, height: 24}}
+                height={26}
+                width={26}
                 resizeMode="contain"
               />
             </Pressable>

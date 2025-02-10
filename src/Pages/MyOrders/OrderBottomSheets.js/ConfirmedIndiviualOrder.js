@@ -4,11 +4,10 @@ import {useDispatch, useSelector} from 'react-redux';
 import Card from '../../../Components/Card';
 import {SvgUri} from 'react-native-svg';
 import BottomSheet from '../../../Components/BottomSheet';
-import DateSelector from '../../Sales/OnlineSales/OrdersBottomsSheets/DaySelectionBottomSheet';
+
 import {SCREEN_WIDTH} from '../../../Utils/Dimensions';
 import Button from '../../../Components/Button';
 import AddTrip from '../../Sales/OnlineSales/OrdersBottomsSheets/AddTrip';
-;
 import {GetVehiclesByBranchId} from '../../../Redux/slices/SalesSlice';
 import {TouchableOpacity} from 'react-native-gesture-handler';
 import ManualDCNumberAllOrders from '../RenderItems/ManualDCNumberAllOrders';
@@ -151,7 +150,8 @@ const ConfirmedIndiviualOrder = props => {
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Net%20banking.svg'
                 }
-                style={{height: 24, width: 24}}
+                height={24}
+          width={24}
               />
               <Text style={styles.bankText}>Net Banking</Text>
             </View>
@@ -168,7 +168,8 @@ const ConfirmedIndiviualOrder = props => {
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
                 }
-                style={{height: 26, width: 26}}
+                height={24}
+          width={24}
               />
               <Text style={styles.bankText}>Pay on Delivery</Text>
             </View>
@@ -176,7 +177,7 @@ const ConfirmedIndiviualOrder = props => {
         </>
       )}
       <View style={styles.buttons}>
-        <CallButtons/>
+        <CallButtons />
         <Card
           bgColor={'#5372E7'}
           height={72}
@@ -204,36 +205,37 @@ const ConfirmedIndiviualOrder = props => {
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirm.svg'
                 }
-                style={{height: 20, width: 20}}
+                height={24}
+                width={24}
               />
             </View>
           )}
         </Card>
       </View>
       {SingleOrderDetails.paymentStatus === 'PENDING' &&
-        SingleOrderDetails?.paymentMode === 'OTHERS' ? (
-          <View style={{marginTop: 40, alignSelf: 'center'}}>
-            <Button
-              bgColor={'gray'}
-              height={38}
-              borderColor="#575757"
-              borderWidth={1}
-              disabled={true}>
-              <Text style={styles.cancelText}>Cancel Order</Text>
-            </Button>
-          </View>
-        ) : (
-          <View style={{marginTop: 40, alignSelf: 'center'}}>
-            <Button
-              bgColor={'#FFC5C5'}
-              height={38}
-              borderColor="#575757"
-              borderWidth={1}
-              onPress={() => setModalVisible(true)}>
-              <Text style={styles.cancelText}>Cancel Order</Text>
-            </Button>
-          </View>
-        )}
+      SingleOrderDetails?.paymentMode === 'OTHERS' ? (
+        <View style={{marginTop: 40, alignSelf: 'center'}}>
+          <Button
+            bgColor={'gray'}
+            height={38}
+            borderColor="#575757"
+            borderWidth={1}
+            disabled={true}>
+            <Text style={styles.cancelText}>Cancel Order</Text>
+          </Button>
+        </View>
+      ) : (
+        <View style={{marginTop: 40, alignSelf: 'center'}}>
+          <Button
+            bgColor={'#FFC5C5'}
+            height={38}
+            borderColor="#575757"
+            borderWidth={1}
+            onPress={() => setModalVisible(true)}>
+            <Text style={styles.cancelText}>Cancel Order</Text>
+          </Button>
+        </View>
+      )}
 
       <BottomSheet ref={OpenAddTripBottomSheetModalRef}>
         <AddTrip

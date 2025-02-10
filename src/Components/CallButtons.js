@@ -62,9 +62,10 @@ const CallButtons = () => {
           <Text style={styles.buttonText}>Call</Text>
           <SvgUri
             uri={
-              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Call%201.svg'
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/call%20white.svg'
             }
-            style={{height: 20, width: 20}}
+            height={24}
+            width={24}
           />
         </View>
       )}

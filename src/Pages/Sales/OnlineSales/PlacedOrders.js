@@ -283,7 +283,6 @@ const PlacedOrders = ({route}) => {
             uri={
               'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Filter%20Black.svg'
             }
-            style={{height: 24, width: 24}}
           />
           <Text>Filter</Text>
         </View>
@@ -291,7 +290,6 @@ const PlacedOrders = ({route}) => {
           uri={
             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Drop%20Down.svg'
           }
-          style={{height: 24, width: 24}}
         />
       </TouchableOpacity>
       <View>
@@ -385,7 +383,8 @@ const PlacedOrders = ({route}) => {
                     uri={
                       'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirm.svg'
                     }
-                    style={{height: 20, width: 20}}
+                    height={24}
+                    width={24}
                   />
                 </View>
               </Card>
@@ -407,8 +406,8 @@ const PlacedOrders = ({route}) => {
                   uri={
                     'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirm.svg'
                   }
-                  height={20}
-                  width={20}
+                  height={24}
+                  width={24}
                 />
               </View>
             </Card>

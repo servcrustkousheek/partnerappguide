@@ -261,7 +261,7 @@ const OrdersAggregates = props => {
                 color: '#FFF',
                 fontWeight: '500',
               }}>
-              No More Data found
+              No Data found
             </Text>
           </View>
         )}
@@ -357,7 +357,6 @@ const OrdersAggregates = props => {
               uri={
                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Filter%20Black.svg'
               }
-              style={{height: 24, width: 24}}
             />
             <Text>Filter</Text>
           </View>
@@ -365,7 +364,6 @@ const OrdersAggregates = props => {
             uri={
               'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Drop%20Down.svg'
             }
-            style={{height: 24, width: 24}}
           />
         </TouchableOpacity>
       </View>

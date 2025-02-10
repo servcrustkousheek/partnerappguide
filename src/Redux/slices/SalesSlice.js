@@ -6,7 +6,6 @@ import {
 } from '../../Utils/APIKit';
 import {handleApiError} from '../../ErrorScreens/HandleErrors';
 import Toast from 'react-native-toast-message';
-import {Linking} from 'react-native';
 
 const slice = createSlice({
   name: 'Sale',
@@ -192,7 +191,9 @@ export const {
 export const GetPlacedOrders =
   (path, params = {}, service = null, page) =>
   dispatch => {
-    dispatch(startLoading());
+    if (page === 1) {
+      dispatch(startLoading());
+    }
     return PostDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -218,7 +219,10 @@ export const GetPlacedOrders =
 export const GetConfirmedOrders =
   (path, params = {}, service = null, page) =>
   dispatch => {
-    dispatch(startLoading());
+    if (page === 1) {
+      dispatch(startLoading());
+    }
+
     return PostDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -237,15 +241,13 @@ export const GetConfirmedOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
 export const ConfirmOrder =
   (path, params = {}, service = null) =>
   dispatch => {
-    console.log(params, 'params');
-
     return PutDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -261,14 +263,17 @@ export const ConfirmOrder =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
 export const GetDispatchOrders =
   (path, params = {}, service = null, page) =>
   dispatch => {
-    dispatch(startLoading());
+    if (page === 1) {
+      dispatch(startLoading());
+    }
+
     return PostDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -287,13 +292,16 @@ export const GetDispatchOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 export const GetDeliveredOrders =
   (path, params = {}, service = null, page) =>
   dispatch => {
-    dispatch(startLoading());
+    if (page === 1) {
+      dispatch(startLoading());
+    }
+
     return PostDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -312,13 +320,16 @@ export const GetDeliveredOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 export const GetCancelledOrders =
   (path, params = {}, service = null, page) =>
   dispatch => {
-    dispatch(startLoading());
+    if (page === 1) {
+      dispatch(startLoading());
+    }
+
     return PostDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -344,7 +355,6 @@ export const GetCancelledOrders =
 export const CancelOrder =
   (path, params = {}, service = null) =>
   dispatch => {
-    dispatch(startLoading());
     return PutDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
@@ -364,7 +374,7 @@ export const CancelOrder =
         dispatch(stopLoading());
         const errorMessage = error;
 
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -387,7 +397,7 @@ export const GetVehiclesByBranchId =
         dispatch(stopLoading());
         const errorMessage = error;
 
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -408,6 +418,7 @@ export const AddTripDetails =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 export const UpdateTripDetails =
@@ -427,6 +438,7 @@ export const UpdateTripDetails =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 
@@ -437,6 +449,7 @@ export const AddManualDcNumber =
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
+          console.log(response.data, 'Add Manual Dc Number');
 
           return {status: 'SUCCESS', data: response.data}; // Return success with data
         } else {
@@ -447,6 +460,7 @@ export const AddManualDcNumber =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 export const GetChallan =
@@ -466,6 +480,7 @@ export const GetChallan =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 
@@ -486,7 +501,7 @@ export const UpadateDispactchOrders =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -507,7 +522,7 @@ export const UpdatePaymentStatus =
       .catch(error => {
         const errorMessage = error;
         dispatch(stopLoading());
-        // handleApiError(errorMessage);
+        handleApiError(errorMessage);
       });
   };
 
@@ -528,6 +543,7 @@ export const GetAllPDF =
       .catch(error => {
         dispatch(stopLoading());
         const errorMessage = error;
+        handleApiError(errorMessage);
       });
   };
 

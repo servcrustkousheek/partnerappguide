@@ -27,10 +27,33 @@ const DispatchIndiviualOrder = () => {
 
   const dispatch = useDispatch();
 
- 
+  const handleGetChallan = async () => {
+    setLoad(true);
+    try {
+      const response = await dispatch(
+        GetChallan(
+          `orders/getPreSignedUrl/${SingleOrderDetails?.dcUrl}`,
+          null,
+          'default',
+        ),
+      );
 
-  
-  
+      if (response?.status === 'SUCCESS') {
+        setLoad(false);
+        if (Linking.canOpenURL(response?.data?.url)) {
+          await Linking.openURL(response?.data?.url);
+        }
+      } else {
+        console.log('Failed to confirm order');
+        setLoad(false);
+      }
+    } catch (error) {
+      setLoad(false);
+    } finally {
+      setLoad(false);
+    }
+  };
+
   const handleUpdateOrder = async () => {
     setDeliveryLoad(true);
     try {
@@ -161,14 +184,15 @@ const DispatchIndiviualOrder = () => {
             uri={
               'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
             }
-            style={{height: 26, width: 26}}
+            height={24}
+            width={24}
           />
           <Text style={styles.bankText}>Pay on Delivery</Text>
         </View>
       )}
 
       <View style={styles.buttons}>
-        <CallButtons/>
+        <CallButtons />
         <Card bgColor={'#FF9F24'} height={72} onPress={handleUpdateOrder}>
           {deliveryLoad ? (
             <ActivityIndicator size={24} color={'#fff'} />
@@ -185,7 +209,8 @@ const DispatchIndiviualOrder = () => {
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirm.svg'
                 }
-                style={{height: 20, width: 20}}
+                height={24}
+                width={24}
               />
             </View>
           )}
