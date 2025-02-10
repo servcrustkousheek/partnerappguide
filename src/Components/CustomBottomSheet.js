@@ -104,8 +104,9 @@ const styles = StyleSheet.create({
   },
   bottomSheet: {
     width: '100%',
-    maxHeight: '100%',
+    maxHeight: '93%',
     backgroundColor: 'white',
+
     borderTopWidth: 1,
     borderTopRightRadius: 20,
     borderTopLeftRadius: 20,

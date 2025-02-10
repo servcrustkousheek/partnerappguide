@@ -20,6 +20,7 @@
     "@react-navigation/native": "^6.1.9",
     "@react-navigation/native-stack": "^6.9.17",
     "@reduxjs/toolkit": "^2.0.1",
+    "@shopify/flash-list": "^1.7.3",
     "amazon-cognito-identity-js": "^6.3.7",
     "axios": "^1.6.2",
     "formik": "^2.4.5",

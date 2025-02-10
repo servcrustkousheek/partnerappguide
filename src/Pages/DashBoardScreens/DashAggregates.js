@@ -837,8 +837,8 @@ const DashAggregates = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={{ uri: 'aggregates' }}
-        style={{ width: '100%', height: '100%' }}
+        source={{uri: 'aggregates'}}
+        style={{width: '100%', height: '100%'}}
         resizeMode="stretch">
 
 

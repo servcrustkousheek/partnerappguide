@@ -6,6 +6,9 @@ import authReducer from './slices/AuthSlice';
 import { store } from './store';
 import { persistReducer } from 'redux-persist';
 import dashReducer from './slices/DashboardSlice'; 
+import vehicleReducer from './slices/VehicleSlice';
+
+
 
 // ----------------------------------------------------------------------
 export const rootPersistConfig = {
@@ -24,7 +27,12 @@ export const AuthPersistConfig = {
 
 const rootReducer = combineReducers({
   Auth: persistReducer(AuthPersistConfig, authReducer),
-  Dash: dashReducer
+  Dash: dashReducer,
+  Vehicle:vehicleReducer,
+
+
+  
+
 
 
 });

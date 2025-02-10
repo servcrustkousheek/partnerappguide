@@ -26,3 +26,6 @@ const useSelector = useAppSelector;
 const useDispatch = () => useAppDispatch();
 
 export {store, persistor, dispatch, useSelector, useDispatch};
+
+
+
