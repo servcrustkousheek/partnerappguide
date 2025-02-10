@@ -9,8 +9,16 @@ import {
   Image,
 } from 'react-native';
 
-import { useNavigation } from '@react-navigation/native';
-const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, close, closeOnBackdropPress = false }) => {
+import {useNavigation} from '@react-navigation/native';
+const BottomSheet = ({
+  setOpenModal,
+  children,
+  title,
+  edit,
+  navigationPage,
+  close,
+  closeOnBackdropPress = false,
+}) => {
   const slide = React.useRef(new Animated.Value(600)).current;
   const navigation = useNavigation();
 
@@ -45,12 +53,10 @@ const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, clos
   return (
     <Pressable
       onPress={closeOnBackdropPress ? closeModal : undefined}
-
       style={styles.backdrop}>
       <Pressable>
         <Animated.View
-          style={[styles.bottomSheet, { transform: [{ translateY: slide }] }]}>
-
+          style={[styles.bottomSheet, {transform: [{translateY: slide}]}]}>
           {/* -------------------------------------------added code---------------------------- */}
           {/* close button code  */}
           {close && (
@@ -61,7 +67,6 @@ const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, clos
             </TouchableOpacity>
           )}
 
-
           {/* Header UI */}
           <View style={styles.container}>
             <Text style={styles.titletext}>{title}</Text>
@@ -70,7 +75,7 @@ const BottomSheet = ({ setOpenModal, children, title, edit, navigationPage, clos
                 <TouchableOpacity
                   onPress={() => navigation.navigate(navigationPage)}>
                   <Image
-                    source={{ uri: 'edit' }}
+                    source={{uri: 'edit'}}
                     style={styles.icon}
                     resizeMode="contain"
                   />
@@ -116,7 +121,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-
   },
   iconRow: {
     flexDirection: 'row',
@@ -167,23 +171,22 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
 
-  // -------------------------------------------added code---------------------------- 
+  // -------------------------------------------added code----------------------------
   icon: {
     width: 30,
     height: 30,
-    justifyContent: "center",
-    alignContent: "center",
-    backgroundColor: "white"
-
+    justifyContent: 'center',
+    alignContent: 'center',
+    backgroundColor: 'white',
   },
   closeButton: {
     position: 'absolute',
     top: -25,
     left: '50%',
-    transform: [{ translateX: -15 }],
+    transform: [{translateX: -15}],
     zIndex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   closeIconWrapper: {
     width: 50,
@@ -195,7 +198,7 @@ const styles = StyleSheet.create({
     // borderWidth: 1,
     // borderColor: '#ccc',
     // elevation: 3,
-    backgroundColor: "black",
+    backgroundColor: 'black',
   },
   closeIcon: {
     fontSize: 25,

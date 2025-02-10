@@ -1,24 +1,17 @@
-<<<<<<< HEAD
-import { View, Text, StatusBar } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import { useDispatch,useSelector } from 'react-redux';
-import { AllOrdersTab } from '../../Stacks';
+import {View, Text, StatusBar} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
+import {AllOrdersTab} from '../../Stacks';
 import OrdersAggregates from './OrdersAggregates';
 import OrdersBricks from './OrdersBricks';
 
-=======
-import {View, Text} from 'react-native';
-import React from 'react';
-import {AllOrdersTab} from '../../Stacks';
->>>>>>> 5c0d78d (updates on partner app design and functionalities)
-
 const MyOrders = () => {
   const dispatch = useDispatch();
-  const { BranchesCount } = useSelector((state) => state.Auth);
+  const {BranchesCount} = useSelector(state => state.Auth);
   const [renderComponent, setRenderComponent] = useState(null);
 
   useEffect(() => {
-    console.log("Dashboard :: ", BranchesCount);
+    console.log('Dashboard :: ', BranchesCount);
     const categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
 
     if (!categoriesString) {
@@ -59,15 +52,10 @@ const MyOrders = () => {
 
   return (
     <>
-<<<<<<< HEAD
       <StatusBar backgroundColor={'#fff'} barStyle="dark-content" />
       {renderContent()}
-=======
-      <AllOrdersTab />
->>>>>>> 5c0d78d (updates on partner app design and functionalities)
     </>
   );
 };
-
 
 export default MyOrders;

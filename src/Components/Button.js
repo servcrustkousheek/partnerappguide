@@ -18,6 +18,7 @@ const Button = props => {
     borderColor = 'transparent',
     borderWidth = 0,
     disabled = false,
+    borderRadius = 20,
   } = props;
   const styles = StyleSheet.create({
     button: {
@@ -29,7 +30,7 @@ const Button = props => {
       borderRadius: 12,
       borderColor: borderColor,
       borderWidth: borderWidth,
-      borderRadius : borderRadius,
+      borderRadius: borderRadius,
     },
   });
   return (

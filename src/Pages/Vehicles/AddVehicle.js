@@ -15,8 +15,9 @@ import {
   fetchCftData,
 } from '../../Redux/slices/VehicleSlice';
 import Toast from 'react-native-toast-message';
-import BottomSheet from '../../Components/BottomSheet';
+
 import Loading from '../../Components/Loading';
+import VehicleBottomSheet from '../../Components/VehicleBottomSheet';
 
 const {width} = Dimensions.get('window');
 
@@ -100,46 +101,45 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
     initializeData();
   }, [hasSingleBranch, branches, dispatch, isManager, defaultBranchId]);
 
-  
- // Initialize edit mode data
-useEffect(() => {
-  if (editMode && selectedVehicle) {
-    // Check if vehicleCapacityCft exists before converting to string
-    const vehicleCapacityCftString = selectedVehicle.vehicleCapacityCft 
-      ? selectedVehicle.vehicleCapacityCft.toString() 
-      : null;
+  // Initialize edit mode data
+  useEffect(() => {
+    if (editMode && selectedVehicle) {
+      // Check if vehicleCapacityCft exists before converting to string
+      const vehicleCapacityCftString = selectedVehicle.vehicleCapacityCft
+        ? selectedVehicle.vehicleCapacityCft.toString()
+        : null;
 
-    setFormData({
-      ...selectedVehicle,
-      vehicleCapacityCft: vehicleCapacityCftString,
-    });
+      setFormData({
+        ...selectedVehicle,
+        vehicleCapacityCft: vehicleCapacityCftString,
+      });
 
-    // Also check branch type when initializing edit mode
-    const selectedBranch = branches.find(branch => branch.value === selectedVehicle.branchId);
-    setSelectedBranchType(selectedBranch?.categoryType);
+      // Also check branch type when initializing edit mode
+      const selectedBranch = branches.find(
+        branch => branch.value === selectedVehicle.branchId,
+      );
+      setSelectedBranchType(selectedBranch?.categoryType);
 
-    // Only fetch CFT data if not a bricks branch
-    if (selectedBranch?.categoryType !== 'bricks') {
-      dispatch(fetchCftData(selectedVehicle.branchId));
+      // Only fetch CFT data if not a bricks branch
+      if (selectedBranch?.categoryType !== 'bricks') {
+        dispatch(fetchCftData(selectedVehicle.branchId));
+      }
     }
-  }
-}, [editMode, selectedVehicle, dispatch, branches]);
+  }, [editMode, selectedVehicle, dispatch, branches]);
 
-// Initialize branch type right after initializing formData
-useEffect(() => {
-  if (isManager || (isAdmin && hasSingleBranch)) {
-    const branchId = isManager ? defaultBranchId : branches[0]?.value;
-    const branchDetails = branches.find(branch => branch.value === branchId);
-    setSelectedBranchType(branchDetails?.categoryType);
-    
-    // Only fetch CFT data if not a bricks branch
-    if (branchDetails?.categoryType !== 'bricks') {
-      dispatch(fetchCftData(branchId));
+  // Initialize branch type right after initializing formData
+  useEffect(() => {
+    if (isManager || (isAdmin && hasSingleBranch)) {
+      const branchId = isManager ? defaultBranchId : branches[0]?.value;
+      const branchDetails = branches.find(branch => branch.value === branchId);
+      setSelectedBranchType(branchDetails?.categoryType);
+
+      // Only fetch CFT data if not a bricks branch
+      if (branchDetails?.categoryType !== 'bricks') {
+        dispatch(fetchCftData(branchId));
+      }
     }
-  }
-}, [isManager, isAdmin, hasSingleBranch, defaultBranchId, branches]);
-
-
+  }, [isManager, isAdmin, hasSingleBranch, defaultBranchId, branches]);
 
   // Handle form input changes
   const handleInputChange = (field, value) => {
@@ -185,14 +185,12 @@ useEffect(() => {
     return Object.keys(newErrors).length === 0;
   };
 
-
-
-  const handleBranchSelection = (branchId) => {
+  const handleBranchSelection = branchId => {
     const selectedBranch = branches.find(branch => branch.value === branchId);
     setSelectedBranchType(selectedBranch?.categoryType);
-    
+
     handleInputChange('branchId', branchId);
-    
+
     // Only fetch CFT data if it's not a bricks branch
     if (selectedBranch?.categoryType !== 'bricks') {
       dispatch(fetchCftData(branchId));
@@ -232,7 +230,8 @@ useEffect(() => {
       const submissionData = {
         ...formData,
         // Set vehicleCapacityCft to null for bricks branches
-        vehicleCapacityCft: selectedBranchType === 'bricks' ? null : formData.vehicleCapacityCft
+        vehicleCapacityCft:
+          selectedBranchType === 'bricks' ? null : formData.vehicleCapacityCft,
       };
 
       await dispatch(createUpdateVehicle(submissionData, editMode));
@@ -247,7 +246,7 @@ useEffect(() => {
   };
 
   return (
-    <BottomSheet
+    <VehicleBottomSheet
       setOpenModal={setOpenModal}
       title={editMode ? 'Update Vehicle' : 'Add New Vehicle'}
       close={true}>
@@ -415,37 +414,40 @@ useEffect(() => {
             )}
           </View> */}
 
-
           {/* CFT Selection */}
-{selectedBranchType !== 'bricks' && (
-  <View style={styles.inputContainer}>
-    <Text style={styles.label}>CFT*</Text>
-    <Dropdown
-      style={[
-        styles.dropdown,
-        errors?.vehicleCapacityCft && styles.inputError,
-      ]}
-      data={getCftOptions()}
-      labelField="label"
-      valueField="value"
-      placeholder={isCftLoading ? 'Loading CFT data...' : 'Select CFT'}
-      searchPlaceholder="Search..."
-      value={formData.vehicleCapacityCft}
-      onChange={item =>
-        handleInputChange('vehicleCapacityCft', item.value)
-      }
-      placeholderStyle={styles.placeholderStyle}
-      selectedTextStyle={styles.selectedTextStyle}
-      inputSearchStyle={styles.inputSearchStyle}
-      search
-      maxHeight={300}
-      disable={!formData.vehicleType || isCftLoading}
-    />
-    {errors?.vehicleCapacityCft && (
-      <Text style={styles.errorText}>{errors.vehicleCapacityCft}</Text>
-    )}
-  </View>
-)}
+          {selectedBranchType !== 'bricks' && (
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>CFT*</Text>
+              <Dropdown
+                style={[
+                  styles.dropdown,
+                  errors?.vehicleCapacityCft && styles.inputError,
+                ]}
+                data={getCftOptions()}
+                labelField="label"
+                valueField="value"
+                placeholder={
+                  isCftLoading ? 'Loading CFT data...' : 'Select CFT'
+                }
+                searchPlaceholder="Search..."
+                value={formData.vehicleCapacityCft}
+                onChange={item =>
+                  handleInputChange('vehicleCapacityCft', item.value)
+                }
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                search
+                maxHeight={300}
+                disable={!formData.vehicleType || isCftLoading}
+              />
+              {errors?.vehicleCapacityCft && (
+                <Text style={styles.errorText}>
+                  {errors.vehicleCapacityCft}
+                </Text>
+              )}
+            </View>
+          )}
 
           {/* Vehicle Category */}
           <View style={styles.inputContainer}>
@@ -517,7 +519,7 @@ useEffect(() => {
           </View>
         </View>
       </ScrollView>
-    </BottomSheet>
+    </VehicleBottomSheet>
   );
 };
 

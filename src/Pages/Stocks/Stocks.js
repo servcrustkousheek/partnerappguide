@@ -1,10 +1,60 @@
-import {View, Text} from 'react-native';
-import React from 'react';
-import { StockTab } from '../../Stacks';
+import {View, Text, StatusBar} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {DashBoardTab, StockTab} from '../../Stacks';
+import {useDispatch, useSelector} from 'react-redux';
+import StocksAggregates from './StocksAggregates';
+import StcoksBricks from './StcoksBricks';
 
 const Stocks = () => {
+  const dispatch = useDispatch();
+  const {BranchesCount} = useSelector(state => state.Auth);
+  const [renderComponent, setRenderComponent] = useState(null);
+
+  useEffect(() => {
+    console.log('Stock :: ', BranchesCount);
+    const categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
+
+    if (!categoriesString) {
+      return;
+    }
+
+    // Check if there are multiple categories
+    if (categoriesString.includes(',')) {
+      // If we have multiple categories, show the tab view
+      setRenderComponent('tabs');
+    } else {
+      // For single category, show the specific component
+      switch (categoriesString) {
+        case 'stoneaggregate':
+          setRenderComponent('aggregates');
+          break;
+        case 'bricks':
+          setRenderComponent('bricks');
+          break;
+        default:
+          setRenderComponent(null);
+      }
+    }
+  }, [BranchesCount]);
+
+  const renderContent = () => {
+    switch (renderComponent) {
+      case 'tabs':
+        return <StockTab />;
+      case 'aggregates':
+        return <StocksAggregates />;
+      case 'bricks':
+        return <StcoksBricks />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <StockTab/>
+    <>
+      <StatusBar backgroundColor={'#fff'} barStyle="dark-content" />
+      {renderContent()}
+    </>
   );
 };
 

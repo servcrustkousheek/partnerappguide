@@ -75,19 +75,8 @@
 
 // export default slice.reducer;
 
-
 // AuthSlice.js
-import { createSlice } from '@reduxjs/toolkit';
-
-const initialState = {
-  isLoading: false,
-  error: null,
-  token: false,
-  AuthUser: null,
-  BranchesCount: null,
-  userDetails: null,  // Changed from {} to null for better null checking
-  isAuthenticated: false // Added to track auth state
-};
+import {createSlice} from '@reduxjs/toolkit';
 
 const authSlice = createSlice({
   name: 'Auth',
@@ -97,13 +86,14 @@ const authSlice = createSlice({
     AuthUser: null,
     BranchesCount: null,
     userDetails: {},
+    isAuthenticated: false, // Added to track auth state
   },
   reducers: {
-    startLoading: (state) => {
+    startLoading: state => {
       state.isLoading = true;
       state.error = null;
     },
-    stopLoading: (state) => {
+    stopLoading: state => {
       state.isLoading = false;
     },
     hasError: (state, action) => {
@@ -129,10 +119,10 @@ const authSlice = createSlice({
     storeUserDetails: (state, action) => {
       state.userDetails = action.payload;
     },
-    clearError: (state) => {
+    clearError: state => {
       state.error = null;
-    }
-  }
+    },
+  },
 });
 
 export const {
@@ -144,12 +134,12 @@ export const {
   storeAuthUser,
   storeBranchesCount,
   storeUserDetails,
-} = slice.actions;
+} = authSlice.actions;
 
 // Selectors
-export const selectIsAuthenticated = (state) => state.Auth.isAuthenticated;
-export const selectUserDetails = (state) => state.Auth.userDetails;
-export const selectBranchesCount = (state) => state.Auth.BranchesCount;
-export const selectAuthError = (state) => state.Auth.error;
+export const selectIsAuthenticated = state => state.Auth.isAuthenticated;
+export const selectUserDetails = state => state.Auth.userDetails;
+export const selectBranchesCount = state => state.Auth.BranchesCount;
+export const selectAuthError = state => state.Auth.error;
 
 export default authSlice.reducer;

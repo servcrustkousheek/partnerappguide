@@ -53,9 +53,9 @@
 //                   throw new Error("Unexpected response from server");
 
 //                 }
-   
+
 //     })
-//     .catch((error) => {  
+//     .catch((error) => {
 //       const errorMessage = error;
 //       dispatch(stopLoading())
 //       handleApiError(errorMessage);
@@ -123,12 +123,10 @@
 
 // export default slice.reducer;
 
-
-
 // DashboardSlice.js
-import { createSlice } from '@reduxjs/toolkit';
-import { GetDataRequest } from '../../Utils/APIKit';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import {createSlice} from '@reduxjs/toolkit';
+import {GetDataRequest} from '../../Utils/APIKit';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
 
 const initialState = {
   isLoading: false,
@@ -139,9 +137,9 @@ const initialState = {
   filters: {
     dateRange: {
       startDate: null,
-      endDate: null
-    }
-  }
+      endDate: null,
+    },
+  },
 };
 
 const dashboardSlice = createSlice({
@@ -153,11 +151,11 @@ const dashboardSlice = createSlice({
     branchId: null,
   },
   reducers: {
-    startLoading: (state) => {
+    startLoading: state => {
       state.isLoading = true;
       state.error = null;
     },
-    stopLoading: (state) => {
+    stopLoading: state => {
       state.isLoading = false;
     },
     hasError: (state, action) => {
@@ -181,7 +179,7 @@ export const {
   hasError,
   getBranchesListSuccess,
   StoreBranchId,
-} = slice.actions;
+} = dashboardSlice.actions;
 
 export const GetBranchesList =
   (path, params = {}, service = null) =>
@@ -233,9 +231,9 @@ export const InitializeCall =
   };
 
 // Selectors
-export const selectBranchesList = (state) => state.Dash.branchesList;
-export const selectSelectedBranch = (state) => state.Dash.selectedBranch;
-export const selectDateRange = (state) => state.Dash.filters.dateRange;
-export const selectDashboardError = (state) => state.Dash.error;
+export const selectBranchesList = state => state.Dash.branchesList;
+export const selectSelectedBranch = state => state.Dash.selectedBranch;
+export const selectDateRange = state => state.Dash.filters.dateRange;
+export const selectDashboardError = state => state.Dash.error;
 
 export default dashboardSlice.reducer;

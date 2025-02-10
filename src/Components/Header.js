@@ -30,6 +30,9 @@ const Header = props => {
         return 'Delivered';
       case 'cancelledbricksorders':
         return 'Cancelled';
+      case 'master':
+        return 'Master';
+
       default:
         return '';
     }
@@ -93,7 +96,7 @@ const Header = props => {
     <>
       <StatusBar barStyle="dark-content" />
       <View style={styles.headerContainer}>
-        {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks','master'].includes(
+        {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
           route?.name,
         ) && (
           <View style={{paddingHorizontal: 10}}>

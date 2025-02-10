@@ -1,5 +1,4 @@
-
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import {View, Text, StyleSheet, Pressable} from 'react-native';
 import React from 'react';
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 import {TouchableOpacity} from 'react-native-gesture-handler';
@@ -13,6 +12,7 @@ const Card = props => {
     justifyContent = 'center',
     alignItems = 'Center',
     disabled = false,
+    width = SCREEN_WIDTH / 2.5,
   } = props;
 
   const styles = StyleSheet.create({

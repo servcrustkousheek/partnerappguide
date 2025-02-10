@@ -44,7 +44,7 @@ const MainStack = () => {
             contentStyle: {backgroundColor: BRANDCOLOR},
           }}
         />
-           <Stack.Screen
+        <Stack.Screen
           name="master"
           component={Master}
           options={{

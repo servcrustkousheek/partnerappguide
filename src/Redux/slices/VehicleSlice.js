@@ -5,6 +5,7 @@ import {
   GetDataRequest,
 } from '../../Utils/APIKit';
 import {handleApiError} from '../../ErrorScreens/HandleErrors';
+import Toast from 'react-native-toast-message';
 
 const sortVehiclesByDate = vehicles => {
   return [...vehicles].sort((a, b) => {
@@ -125,9 +126,6 @@ export const {
   // updateExistingVehicle
 } = slice.actions;
 
-
-
-
 export const getBranches = companyId => async dispatch => {
   try {
     dispatch(startLoading());
@@ -146,7 +144,7 @@ export const getBranches = companyId => async dispatch => {
       const formattedBranches = response.data.map(branch => ({
         label: branch.branchName,
         value: branch.id,
-        categoryType: branch.categoryType, 
+        categoryType: branch.categoryType,
       }));
       dispatch(setBranches(formattedBranches));
       return formattedBranches;
@@ -209,9 +207,16 @@ export const getVehicles =
       );
       console.log('Vehicles:', response.data);
       dispatch(setVehicles(response.data));
+      dispatch(stopLoading());
       dispatch(clearVehicleType());
       return response.data;
     } catch (error) {
+      dispatch(stopLoading());
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to fetch vehicles',
+      });
       dispatch(hasError(error.message));
       handleApiError(error);
       throw error;
