@@ -40,8 +40,8 @@ import {
   import { useFocusEffect } from '@react-navigation/native';
   import Toast from 'react-native-toast-message';
   import Loading from '../Loading';
-import { PostDataRequest } from '../../Utils/APIKit';
-  
+  import { PostDataRequest } from '../../Utils/APIKit';
+  import EditProduct from '../EditProduct';
 
   const { width } = Dimensions.get('window');
   
@@ -51,6 +51,7 @@ import { PostDataRequest } from '../../Utils/APIKit';
     const [products, setProducts] = useState([]);
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [modalVisible, setModalVisible] = useState(false);
+    const [editModalVisible, setEditModalVisible] = useState(false);
 
     const handleApiError = (error) => {
       if (error.response) {
@@ -100,15 +101,15 @@ import { PostDataRequest } from '../../Utils/APIKit';
   
       PostDataRequest("products/allForProductsScreenByBranch", body, 'default')
         .then((res) => {
-            if (res?.status === 200 || res?.status === 201) {
-                // Sort products: ACTIVE first, then INACTIVE
-                const sortedProducts = [...res.data].sort((a, b) => {
-                  if (a.productStatus === 'ACTIVE' && b.productStatus !== 'ACTIVE') return -1;
-                  if (a.productStatus !== 'ACTIVE' && b.productStatus === 'ACTIVE') return 1;
-                  return a.productName.localeCompare(b.productName); // Secondary sort by name
-                });
-                setProducts(sortedProducts);
-              }
+          if (res?.status === 200 || res?.status === 201) {
+            // Sort products: ACTIVE first, then INACTIVE
+            const sortedProducts = [...res.data].sort((a, b) => {
+              if (a.productStatus === 'ACTIVE' && b.productStatus !== 'ACTIVE') return -1;
+              if (a.productStatus !== 'ACTIVE' && b.productStatus === 'ACTIVE') return 1;
+              return a.productName.localeCompare(b.productName);
+            });
+            setProducts(sortedProducts);
+          }
         })
         .catch((err) => {
           handleApiError(err);
@@ -128,6 +129,11 @@ import { PostDataRequest } from '../../Utils/APIKit';
       setRefreshing(true);
       getProducts().finally(() => setRefreshing(false));
     }, [getProducts]);
+
+    const handleEditPress = () => {
+      setModalVisible(false);
+      setEditModalVisible(true);
+    };
 
     const ProductDetailsModal = () => (
       <Modal
@@ -178,15 +184,16 @@ import { PostDataRequest } from '../../Utils/APIKit';
               <Text style={styles.detailValue}>{formatDate(selectedProduct?.createdAt)}</Text>
             </View>
 
-            <TouchableOpacity 
-              style={styles.editButton}
-              onPress={() => {
-                // Handle edit action
-                setModalVisible(false);
-              }}
-            >
-              <Text style={styles.editButtonText}>Edit</Text>
-            </TouchableOpacity>
+            {selectedProduct?.pricePerUnitExclPfCharges !== 0 ? (
+              <TouchableOpacity 
+                style={styles.editButton}
+                onPress={handleEditPress}
+              >
+                <Text style={styles.editButtonText}>Edit</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={styles.disabledText}>Due to Price Per Unit 0 we can't Edit</Text>
+            )}
           </View>
         </View>
       </Modal>
@@ -230,6 +237,26 @@ import { PostDataRequest } from '../../Utils/APIKit';
           }
         />
         <ProductDetailsModal />
+        <EditProduct
+          onClose={() => {
+            setEditModalVisible(false);
+          }}
+          onConfirm={() => {
+            setEditModalVisible(false);
+            getProducts(); // Refresh the products list after edit
+          }}
+          changes={{
+            ...selectedProduct,
+            visibility: editModalVisible
+          }}
+          setChanges={(changes) => {
+            setSelectedProduct(prev => ({
+              ...prev,
+              ...changes
+            }));
+          }}
+          setLoading={setLoading}
+        />
       </View>
     );
   };
@@ -319,6 +346,11 @@ import { PostDataRequest } from '../../Utils/APIKit';
       color: 'white',
       fontSize: 16,
       fontWeight: '600'
+    },
+    disabledText: {
+      textAlign: 'center',
+      marginTop: 20,
+      color: '#666'
     }
   });
   
