@@ -42,10 +42,12 @@ const ENV = {
       'https://1uxgot3dne.execute-api.ap-south-1.amazonaws.com/staging/omsNoAuth',
     //pre-staging
     // USER_POOL_ID: 'ap-south-1_83Uv3JSaZ',
-    //  CLIENT_ID: '7cf5to5s6hvfo6hkh01lr2g8s6',
-    //   URI: 'https://7bq42679v1.execute-api.ap-south-1.amazonaws.com/prestaging/oms',
-    //   ONBOARDING_AUTH_URL: 'https://dot7zrbnpa.execute-api.ap-south-1.amazonaws.com/prestaging/onboarding',
-    //   OMS_NOAUTH_URL: 'https://7bq42679v1.execute-api.ap-south-1.amazonaws.com/prestaging/omsNoAuth'
+    // CLIENT_ID: '7cf5to5s6hvfo6hkh01lr2g8s6',
+    // URI: 'https://7bq42679v1.execute-api.ap-south-1.amazonaws.com/prestaging/oms',
+    // ONBOARDING_AUTH_URL:
+    //   'https://dot7zrbnpa.execute-api.ap-south-1.amazonaws.com/prestaging/onboarding',
+    // OMS_NOAUTH_URL:
+    //   'https://7bq42679v1.execute-api.ap-south-1.amazonaws.com/prestaging/omsNoAuth',
   },
   PREPROD: {
     USER_POOL_ID: 'ap-south-1_ssvO6Wd0B',

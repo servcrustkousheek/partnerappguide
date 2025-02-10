@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { View, Text, StatusBar } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useDispatch,useSelector } from 'react-redux';
@@ -5,6 +6,11 @@ import { AllOrdersTab } from '../../Stacks';
 import OrdersAggregates from './OrdersAggregates';
 import OrdersBricks from './OrdersBricks';
 
+=======
+import {View, Text} from 'react-native';
+import React from 'react';
+import {AllOrdersTab} from '../../Stacks';
+>>>>>>> 5c0d78d (updates on partner app design and functionalities)
 
 const MyOrders = () => {
   const dispatch = useDispatch();
@@ -53,8 +59,12 @@ const MyOrders = () => {
 
   return (
     <>
+<<<<<<< HEAD
       <StatusBar backgroundColor={'#fff'} barStyle="dark-content" />
       {renderContent()}
+=======
+      <AllOrdersTab />
+>>>>>>> 5c0d78d (updates on partner app design and functionalities)
     </>
   );
 };

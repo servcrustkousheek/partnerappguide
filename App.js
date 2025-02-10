@@ -6,7 +6,7 @@ import PermissionStack from './src/Stacks/PermissionStack';
 import NoInternet from './src/ErrorScreens/NoInternet';
 import {store, persistor} from './src/Redux/store';
 import NetInfo from '@react-native-community/netinfo';
-import {StatusBar,AppState} from 'react-native';
+import {StatusBar, AppState} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {PersistGate} from 'redux-persist/integration/react';
 import Toast from 'react-native-toast-message';
@@ -14,30 +14,34 @@ import {
   requestUserPermission,
   notificationListner,
   getFCMToken,
-} from "./src/Notifications/NotificationServices";
+} from './src/Notifications/NotificationServices';
+import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
 
 const App = () => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", handleAppStateChange);
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange,
+    );
     return () => {
       subscription.remove();
     };
   }, []);
 
-  const handleAppStateChange = async (nextAppState) => {
-    if (nextAppState === "background") {
+  const handleAppStateChange = async nextAppState => {
+    if (nextAppState === 'background') {
       // console.warn("App is in Background Mode.");
     }
 
-    if (nextAppState === "active") {
+    if (nextAppState === 'active') {
       await requestUserPermission();
       await notificationListner();
     }
 
-    if (nextAppState === "inactive") {
-      console.warn("App is in inactive Mode.");
+    if (nextAppState === 'inactive') {
+      console.warn('App is in inactive Mode.');
     }
   };
 
@@ -56,7 +60,7 @@ const App = () => {
     try {
       // const to = await getFCMToken();
     } catch (e) {
-      console.log("notification error")
+      console.log('notification error');
       console.error(e);
     }
   };
@@ -68,7 +72,6 @@ const App = () => {
     };
 
     checkConnection();
-
     const unsubscribe = NetInfo.addEventListener(state => {
       setIsConnected(state.isConnected);
     });
@@ -83,8 +86,15 @@ const App = () => {
           <PersistGate loading={null} persistor={persistor}>
             <SafeAreaProvider>
               <GestureHandlerRootView style={{flex: 1}}>
-                <PermissionStack/>
-                <Toast/>
+                <BottomSheetModalProvider>
+                  {/* {isConnected ? (
+                  <PermissionStack />
+                ) : (
+                  <NoInternet setIsConnected={setIsConnected} />
+                )} */}
+                  <PermissionStack />
+                  <Toast />
+                </BottomSheetModalProvider>
               </GestureHandlerRootView>
             </SafeAreaProvider>
           </PersistGate>

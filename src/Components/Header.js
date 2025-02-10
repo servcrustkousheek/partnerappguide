@@ -27,6 +27,16 @@ const Header = props => {
         return 'Delivered';
       case 'cancelledorders':
         return 'Cancelled';
+      case 'placedbricksorders':
+        return 'Place Orders';
+      case 'confirmedbricksorders':
+        return 'Confirmed';
+      case 'dispatchbricksorders':
+        return 'Dispatch';
+      case 'deliveredbricksorders':
+        return 'Delivered';
+      case 'cancelledbricksorders':
+        return 'Cancelled';
       default:
         return '';
     }

@@ -1,9 +1,15 @@
-import {View, Text, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import React from 'react';
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 
 const Container = props => {
-  const {children, bgColor = 'transparent', height = 95} = props;
+  const {
+    children,
+    bgColor = 'transparent',
+    height = 95,
+    justifyContent = 'center',
+    onPress,
+  } = props;
 
   const styles = StyleSheet.create({
     container: {
@@ -11,11 +17,15 @@ const Container = props => {
       backgroundColor: bgColor,
       height: height,
       borderRadius: 12,
-      marginVertical:5,
+      justifyContent: justifyContent,
     },
   });
 
-  return <View style={styles.container}>{children}</View>;
+  return (
+    <TouchableOpacity style={styles.container} onPress={onPress}>
+      {children}
+    </TouchableOpacity>
+  );
 };
 
 export default Container;

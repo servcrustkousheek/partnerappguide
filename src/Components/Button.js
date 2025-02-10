@@ -17,7 +17,7 @@ const Button = props => {
     width = SCREEN_WIDTH / 2.5,
     borderColor = 'transparent',
     borderWidth = 0,
-    borderRadius =12,
+    disabled = false,
   } = props;
   const styles = StyleSheet.create({
     button: {
@@ -33,7 +33,10 @@ const Button = props => {
     },
   });
   return (
-    <TouchableOpacity onPress={onPress} style={styles.button}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={styles.button}
+      disabled={disabled}>
       {children}
     </TouchableOpacity>
   );

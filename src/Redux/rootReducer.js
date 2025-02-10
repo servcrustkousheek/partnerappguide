@@ -9,6 +9,9 @@ import dashReducer from './slices/DashboardSlice';
 import vehicleReducer from './slices/VehicleSlice';
 
 
+import saleReducer from './slices/SalesSlice';
+
+import bricksReducer from './slices/BricksSalesSlice';
 
 // ----------------------------------------------------------------------
 export const rootPersistConfig = {
@@ -18,12 +21,9 @@ export const rootPersistConfig = {
   whitelist: [],
 };
 export const AuthPersistConfig = {
-  key :'Auth',
-  storage:AsyncStorage,
-
-}
-
-
+  key: 'Auth',
+  storage: AsyncStorage,
+};
 
 const rootReducer = combineReducers({
   Auth: persistReducer(AuthPersistConfig, authReducer),
@@ -35,6 +35,8 @@ const rootReducer = combineReducers({
 
 
 
+  Sale: saleReducer,
+  Bricks: bricksReducer,
 });
 
 export default rootReducer;

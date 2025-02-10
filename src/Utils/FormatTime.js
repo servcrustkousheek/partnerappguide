@@ -1,17 +1,29 @@
-export default function formatDateTime() {
-  const now = new Date();
-  const randomMinutes = Math.floor(Math.random() * 60); // Random minute between 0 and 59
-  const randomHour = Math.floor(Math.random() * 12) + 1; // Random hour between 1 and 12
-  const ampm = randomHour >= 12 ? 'pm' : 'am';
+export function formatDateToDDMMYYYY(dateString) {
+  const date = new Date(dateString);
 
-  now.setHours(randomHour); // Set random hour
-  now.setMinutes(randomMinutes); // Set random minute
+  // Extract day, month, and year
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  const year = date.getFullYear();
 
-  const month = now.toLocaleString('default', {month: 'short'});
-  const day = now.getDate();
-  const year = now.getFullYear();
-
-  return `${month} ${day}, ${randomHour}:${
-    randomMinutes < 10 ? '0' + randomMinutes : randomMinutes
-  } ${ampm}`;
+  // Format the date as DD-MM-YYYY
+  return `${day}-${month}-${year}`;
 }
+
+export const convertToIST = utcDateString => {
+  // Ensure the input is treated as UTC by appending 'Z' if missing
+  const utcDate = new Date(utcDateString + 'Z');
+
+  return utcDate.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true, // 12-hour format with AM/PM
+  });
+};
+
+

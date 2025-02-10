@@ -9,6 +9,7 @@ import MyOrders from '../MyOrders/MyOrders.js';
 import Sales from '../Sales/Sales.js';
 import Vehicles from '../Vehicles/Vehicles.js';
 import Stocks from '../Stocks/Stocks.js';
+import {SvgUri} from 'react-native-svg';
 
 
 const Footer = () => {
@@ -25,8 +26,8 @@ const Footer = () => {
             height: 75,
             backgroundColor: '#282A37',
             borderTopWidth: 0,
-            borderTopEndRadius:30,
-            borderTopStartRadius:30,
+            borderTopEndRadius: 30,
+            borderTopStartRadius: 30,
             position: 'absolute',
             bottom: 0,
 
@@ -46,18 +47,17 @@ const Footer = () => {
           options={{
             title: 'My Orders',
             tabBarIcon: ({focused}) => (
-           
-                <Image
-              source={{ uri: 'myorders' }}
-              style={{
-                width: 24,
-                height: 24,
-                tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
-              }}
-              resizeMode="contain"
-            />
-                
-            
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/My%20Orders.svg'
+                }
+                style={{
+                  width: 24,
+                  height: 24,
+                  tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+                }}
+                resizeMode="contain"
+              />
             ),
           }}
         />
@@ -67,16 +67,17 @@ const Footer = () => {
           options={{
             title: 'Sales',
             tabBarIcon: ({focused}) => (
-              
-                <Image
-              source={{ uri: 'sale' }}
-              style={{
-                width: 24,
-                height: 24,
-                tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
-              }}
-              resizeMode="contain"
-            />
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Sales.svg'
+                }
+                style={{
+                  width: 24,
+                  height: 24,
+                  tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+                }}
+                resizeMode="contain"
+              />
             ),
           }}
         />
@@ -88,7 +89,12 @@ const Footer = () => {
             title: '',
             tabBarIcon: () => (
               <View style={styles.centerIconContainer}>
-                <Image source={{uri: 'brandlogo'}} style={styles.centerIcon} />
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Dashboard.svg'
+                  }
+                  style={styles.centerIcon}
+                />
               </View>
             ),
             tabBarButton: props => <CustomButton {...props} />,
@@ -100,16 +106,17 @@ const Footer = () => {
           options={{
             title: 'Vehicles',
             tabBarIcon: ({focused}) => (
-            
-                <Image
-                  source={{uri: 'vehicle'}}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
-                  }}
-                  resizeMode="contain"
-                />
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Vehicles.svg'
+                }
+                style={{
+                  width: 24,
+                  height: 24,
+                  tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+                }}
+                resizeMode="contain"
+              />
             ),
           }}
         />
@@ -119,16 +126,17 @@ const Footer = () => {
           options={{
             title: 'Stock',
             tabBarIcon: ({focused}) => (
-                <Image
-                  source={{uri: 'stock'}}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
-                  }}
-                  resizeMode="contain"
-                />
-                
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Stock.svg'
+                }
+                style={{
+                  width: 24,
+                  height: 24,
+                  tintColor: focused ? '#fff' : 'rgba(255,255,255,0.6)',
+                }}
+                resizeMode="contain"
+              />
             ),
           }}
         />

@@ -92,7 +92,7 @@ const onFailure = error => {
 const getAuthHeaders = async () => {
   try {
     const cred = await getCredentials();
-    console.log("data : token :: ",cred)
+    console.log('data : token :: ', cred);
     console.log('Retrieved credentials:', cred ? 'Found' : 'Not found');
     console.log(cred, 'accessToken');
 
@@ -113,7 +113,9 @@ const getAuthHeaders = async () => {
 
     console.log('Generated headers:', {
       ...headers,
-      Authorization: headers.Authorization ?`Bearer ${cred?.token}` : undefined,
+      Authorization: headers.Authorization
+        ? `Bearer ${cred?.token}`
+        : undefined,
     });
 
     return headers;

@@ -91,7 +91,13 @@ const initialState = {
 
 const authSlice = createSlice({
   name: 'Auth',
-  initialState,
+  initialState: {
+    isLoading: false,
+    error: null,
+    AuthUser: null,
+    BranchesCount: null,
+    userDetails: {},
+  },
   reducers: {
     startLoading: (state) => {
       state.isLoading = true;
@@ -108,11 +114,10 @@ const authSlice = createSlice({
       state.token = true;
       state.isAuthenticated = true;
     },
-    logoutSuccess: (state) => {
-      return {
-        ...initialState,
-        isAuthenticated: false
-      };
+    logoutSuccess(state, action) {
+      state.AuthUser = null;
+      state.BranchesCount = null;
+      state.userDetails = {};
     },
     storeAuthUser: (state, action) => {
       state.AuthUser = action.payload;
@@ -139,8 +144,7 @@ export const {
   storeAuthUser,
   storeBranchesCount,
   storeUserDetails,
-  clearError
-} = authSlice.actions;
+} = slice.actions;
 
 // Selectors
 export const selectIsAuthenticated = (state) => state.Auth.isAuthenticated;

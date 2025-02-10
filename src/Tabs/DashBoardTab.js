@@ -11,6 +11,7 @@ import {TabView, SceneMap} from 'react-native-tab-view';
 import DashAggregates from '../Pages/DashBoardScreens/DashAggregates';
 import DashBricks from '../Pages/DashBoardScreens/DashBricks';
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
+import {SvgUri} from 'react-native-svg';
 
 const styles = StyleSheet.create({
   tabBar: {
@@ -111,8 +112,10 @@ const DashBoardTab = () => {
                 {route.title}
               </Animated.Text>
               {route.key === 'first' && (
-                <Image
-                  source={{uri: 'aggerator'}}
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates.svg'
+                  }
                   resizeMode="contain"
                   style={{height: 22, width: 22}}
                   tintColor={isActive ? 'white' : 'black'}
@@ -120,8 +123,10 @@ const DashBoardTab = () => {
               )}
 
               {route.key === 'second' && (
-                <Image
-                  source={{uri: 'bricks'}}
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks.svg'
+                  }
                   resizeMode="contain"
                   style={{height: 22, width: 42}}
                   tintColor={isActive ? 'white' : 'black'}

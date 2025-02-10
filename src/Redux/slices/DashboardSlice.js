@@ -146,7 +146,12 @@ const initialState = {
 
 const dashboardSlice = createSlice({
   name: 'Dash',
-  initialState,
+  initialState: {
+    isLoading: false,
+    error: null,
+    branchesList: [],
+    branchId: null,
+  },
   reducers: {
     startLoading: (state) => {
       state.isLoading = true;
@@ -159,23 +164,15 @@ const dashboardSlice = createSlice({
       state.isLoading = false;
       state.error = action.payload;
     },
-    getBranchesListSuccess: (state, action) => {
+    getBranchesListSuccess(state, action) {
       state.isLoading = false;
-      state.error = null;
+      state.error = false;
       state.branchesList = action.payload;
-      state.lastUpdated = new Date().toISOString();
     },
-    setSelectedBranch: (state, action) => {
-      state.selectedBranch = action.payload;
+    StoreBranchId(state, action) {
+      state.branchId = action.payload;
     },
-    setDateRange: (state, action) => {
-      state.filters.dateRange = action.payload;
-    },
-    resetDashboard: () => initialState,
-    clearError: (state) => {
-      state.error = null;
-    }
-  }
+  },
 });
 
 export const {
@@ -183,38 +180,57 @@ export const {
   stopLoading,
   hasError,
   getBranchesListSuccess,
-  setSelectedBranch,
-  setDateRange,
-  resetDashboard,
-  clearError
-} = dashboardSlice.actions;
+  StoreBranchId,
+} = slice.actions;
 
-// Enhanced thunk with better error handling
-export const GetBranchesList = (path, params = {}, service = null) => async (dispatch) => {
-  dispatch(startLoading());
-  try {
-    const response = await GetDataRequest(path, params, service);
-    if (!response) {
-      throw new Error('No response received from server');
-    }
+export const GetBranchesList =
+  (path, params = {}, service = null) =>
+  dispatch => {
+    dispatch(startLoading());
 
-    if (response.status === 200 || response.status === 201) {
-      if (!Array.isArray(response.data)) {
-        throw new Error('Invalid data format received');
-      }
-      
-      dispatch(getBranchesListSuccess(response.data));
-      return { status: 'SUCCESS', data: response.data };
-    } else {
-      throw new Error(response.data?.message || "Unexpected response from server");
-    }
-  } catch (error) {
-    const errorMessage = error.response?.data?.message || error.message || 'An error occurred';
-    dispatch(hasError(errorMessage));
-    handleApiError(error);
-    return { status: 'ERROR', error: errorMessage };
-  }
-};
+    return GetDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('braches data :: ', response.data);
+          dispatch(getBranchesListSuccess(response.data));
+          dispatch(stopLoading());
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        // handleApiError(errorMessage);
+      });
+  };
+
+export const InitializeCall =
+  (path, params = {}, service = null) =>
+  dispatch => {
+    return GetDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log(response.data, 'call');
+          Toast.show({
+            type: 'success',
+            text1: 'We are placing the call',
+          });
+          dispatch(stopLoading());
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 // Selectors
 export const selectBranchesList = (state) => state.Dash.branchesList;

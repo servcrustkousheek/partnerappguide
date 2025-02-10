@@ -7,24 +7,26 @@ import {
   Text,
   Image,
 } from 'react-native';
-import {TabView, SceneMap} from 'react-native-tab-view';
-import DashAggregates from '../Pages/DashBoardScreens/DashAggregates';
-import DashBricks from '../Pages/DashBoardScreens/DashBricks';
+import {TabView} from 'react-native-tab-view';
+
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 import OrdersAggregates from '../Pages/MyOrders/OrdersAggregates';
 import OrdersBricks from '../Pages/MyOrders/OrdersBricks';
+import {dispatch} from '../Redux/store';
+import {IsTabPressed} from '../Redux/slices/SalesSlice';
+import {IsTabBricksPressed} from '../Redux/slices/BricksSalesSlice';
 
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#F0F0F0',
+    backgroundColor: '#fff',
     paddingVertical: 10,
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 10,
   },
   tabItem: {
     height: 40,
-    width: SCREEN_WIDTH / 2.3,
+    width: SCREEN_WIDTH / 2.2,
     alignItems: 'center',
     flexDirection: 'row',
     borderRadius: 10,
@@ -62,11 +64,17 @@ const styles = StyleSheet.create({
   },
 });
 
-const renderScene = SceneMap({
-  first: OrdersAggregates,
-  second: OrdersBricks,
-  third: DashAggregates,
-});
+const renderScene = ({route}) => {
+  switch (route.key) {
+    case 'first':
+      return <OrdersAggregates />;
+    case 'second':
+      return <OrdersBricks />;
+
+    default:
+      return null;
+  }
+};
 
 const AllOrdersTab = () => {
   const [index, setIndex] = useState(0);
@@ -89,10 +97,7 @@ const AllOrdersTab = () => {
               inputIndex === i ? 1 : 0.5,
             ),
           });
-
           const isActive = i === props.navigationState.index;
-         
-
           return (
             <TouchableOpacity
               key={route.key}
@@ -100,7 +105,14 @@ const AllOrdersTab = () => {
                 styles.tabItem,
                 isActive ? styles.selectedTab(i) : styles.unselectedTab,
               ]}
-              onPress={() => setIndex(i)}>
+              onPress={() => {
+                setIndex(i);
+                if (route.key === 'first') {
+                  dispatch(IsTabPressed(true));
+                } else if (route.key === 'second') {
+                  dispatch(IsTabBricksPressed(true));
+                }
+              }}>
               <Animated.Text
                 style={[
                   styles.tabText,

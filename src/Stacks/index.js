@@ -24,3 +24,16 @@ export {default as StockTab} from '../Tabs/StockTab';
 //master setting 
 export {default as Master} from '../Pages/MasterScreens/Master'
 
+// Online Sales Screen
+export {default as PlacedOnlineSales} from '../Pages/Sales/OnlineSales/PlacedOrders';
+export {default as ConfirmedOnlineSales} from '../Pages/Sales/OnlineSales/ConfirmedOrders';
+export {default as DispatchOnlineOrders} from '../Pages/Sales/OnlineSales/DispatchOrders';
+export {default as DeliveredOrders} from '../Pages/Sales/OnlineSales/DeliveredOrders';
+export {default as CancelledOrders} from '../Pages/Sales/OnlineSales/CancelledOrders';
+
+// Onlien Bricks sales
+export {default as PlacedBricksSales} from '../Pages/Sales/BricksOnlineSales/PlacedBricks';
+export {default as ConfirmedBricksSales} from '../Pages/Sales/BricksOnlineSales/ConfirmedBricks';
+export {default as DispatchBricksSales} from '../Pages/Sales/BricksOnlineSales/DispatchBricks';
+export {default as DeliveredBricksSales} from '../Pages/Sales/BricksOnlineSales/DeliveredBricks';
+export {default as CancelledBricksSales} from '../Pages/Sales/BricksOnlineSales/CancelledBricks';

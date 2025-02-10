@@ -1,0 +1,358 @@
+import {View, Text, StyleSheet, ActivityIndicator, Linking} from 'react-native';
+import React, {useRef, useState} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
+import Card from '../../../Components/Card';
+import {SvgUri} from 'react-native-svg';
+import BottomSheet from '../../../Components/BottomSheet';
+import DateSelector from '../../Sales/OnlineSales/OrdersBottomsSheets/DaySelectionBottomSheet';
+import {SCREEN_WIDTH} from '../../../Utils/Dimensions';
+import Button from '../../../Components/Button';
+import AddTrip from '../../Sales/OnlineSales/OrdersBottomsSheets/AddTrip';
+import ManualDCNumber from '../../Sales/OnlineSales/OrdersBottomsSheets/ManualDCNumber';
+import {
+  GetChallan,
+  GetVehiclesByBranchId,
+  UpadateDispactchOrders,
+} from '../../../Redux/slices/SalesSlice';
+import {TouchableOpacity} from 'react-native-gesture-handler';
+import SuccessBottomSheet from '../../../Components/SuccessBottomSheet';
+import SuccessPage from '../../../Components/SuccessPage';
+import CallButtons from '../../../Components/CallButtons';
+
+const DispatchIndiviualOrder = () => {
+  const {SingleOrderDetails} = useSelector(state => state.Sale);
+  const [load, setLoad] = useState(false);
+  const [deliveryLoad, setDeliveryLoad] = useState(false);
+  const SuccessBottomSheetRef = useRef(null);
+
+  const dispatch = useDispatch();
+
+ 
+
+  
+  
+  const handleUpdateOrder = async () => {
+    setDeliveryLoad(true);
+    try {
+      const response = await dispatch(
+        UpadateDispactchOrders(
+          '/orders',
+          {
+            ...SingleOrderDetails,
+            id: SingleOrderDetails?.id,
+            orderStatus: 'delivered',
+            transportOpted: SingleOrderDetails?.transportOpted,
+            manualDcNo: SingleOrderDetails?.manualDcNo,
+          },
+          'default',
+        ),
+      );
+
+      if (response?.status === 'SUCCESS') {
+        setDeliveryLoad(false);
+        SuccessBottomSheetRef?.current?.present();
+      } else {
+        console.log('Failed to confirm order');
+        setDeliveryLoad(false);
+      }
+    } catch (error) {
+      setDeliveryLoad(false);
+    } finally {
+      setDeliveryLoad(false);
+    }
+  };
+
+  return (
+    <>
+      <View style={styles.container}>
+        <Text style={styles.largeText}>{SingleOrderDetails?.id}</Text>
+        <View style={styles.innerContainer}>
+          <Text style={styles.productText}>
+            {SingleOrderDetails?.productName}
+          </Text>
+          <View style={styles.verticalLine} />
+          <Text style={styles.productText}>{SingleOrderDetails?.qtyStr}</Text>
+          <View style={styles.verticalLine} />
+          <Text style={styles.productText}>
+            {SingleOrderDetails?.distance} Kms
+          </Text>
+        </View>
+        <View style={styles.totalContainer}>
+          <Text style={styles.totalText}>
+            Total:{' '}
+            <Text style={styles.priceText}>
+              ₹ {SingleOrderDetails?.billAmount}
+            </Text>
+          </Text>
+        </View>
+      </View>
+      <View>
+        <View style={styles.container}>
+          <View style={{marginTop: 10, flexDirection: 'row', gap: 5}}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+              }
+              height={24}
+              width={24}
+            />
+            <Text style={styles.textTrip}>
+              {SingleOrderDetails?.tripDetails?.length > 0
+                ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber
+                : ''}
+            </Text>
+          </View>
+          <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+              }
+              height={24}
+              width={24}
+            />
+            <Text style={styles.textTrip}>
+              {SingleOrderDetails?.tripDetails?.length > 0
+                ? SingleOrderDetails?.tripDetails[0]?.driverName
+                : ''}
+            </Text>
+          </View>
+          <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+              }
+              height={24}
+              width={24}
+            />
+            <Text style={styles.textTrip}>
+              {SingleOrderDetails?.tripDetails?.length > 0
+                ? SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                : ''}
+            </Text>
+          </View>
+        </View>
+      </View>
+      {SingleOrderDetails?.paymentMode === 'OTHERS' && (
+        <View
+          style={{
+            paddingHorizontal: 25,
+            marginTop: 10,
+            flexDirection: 'row',
+            gap: 2,
+          }}>
+          <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Net%20banking.svg'
+            }
+            style={{height: 24, width: 24}}
+          />
+          <Text style={styles.bankText}>Net Banking</Text>
+        </View>
+      )}
+      {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
+        <View
+          style={{
+            paddingHorizontal: 25,
+            marginTop: 10,
+            flexDirection: 'row',
+            gap: 2,
+          }}>
+          <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
+            }
+            style={{height: 26, width: 26}}
+          />
+          <Text style={styles.bankText}>Pay on Delivery</Text>
+        </View>
+      )}
+
+      <View style={styles.buttons}>
+        <CallButtons/>
+        <Card bgColor={'#FF9F24'} height={72} onPress={handleUpdateOrder}>
+          {deliveryLoad ? (
+            <ActivityIndicator size={24} color={'#fff'} />
+          ) : (
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingHorizontal: 16,
+                alignItems: 'center',
+              }}>
+              <Text style={styles.buttonText}>Delivered</Text>
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirm.svg'
+                }
+                style={{height: 20, width: 20}}
+              />
+            </View>
+          )}
+        </Card>
+      </View>
+      <View style={{alignSelf: 'center'}}>
+        <Button
+          bgColor={'#0A858F'}
+          height={46}
+          width={SCREEN_WIDTH / 1.2}
+          onPress={handleGetChallan}>
+          {load ? (
+            <ActivityIndicator size={24} color={'#fff'} />
+          ) : (
+            <Text style={styles.cancelText}>Delivery challan</Text>
+          )}
+        </Button>
+      </View>
+      <SuccessBottomSheet ref={SuccessBottomSheetRef}>
+        <SuccessPage
+          title={'Order updated !!'}
+          message={'Hurrah!! You have successfully Order updated'}
+          iconUri={
+            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirmed%20order.svg'
+          }
+        />
+      </SuccessBottomSheet>
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 25,
+  },
+  innerContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  largeText: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#242A37',
+  },
+  verticalLine: {
+    width: 1,
+    height: '60%',
+    backgroundColor: '#ccc',
+    marginHorizontal: 8,
+  },
+  productText: {
+    fontSize: 16,
+    color: '#333',
+  },
+  totalText: {
+    fontSize: 18,
+    fontWeight: '400',
+  },
+  priceText: {
+    fontSize: 20,
+    color: '#000000',
+    fontWeight: '700',
+  },
+  totalContainer: {
+    marginTop: 16,
+  },
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+    paddingHorizontal: 16,
+    marginTop: 20,
+  },
+  buttonText: {
+    fontSize: 16,
+    color: '#fff',
+    fontWeight: '700',
+  },
+  cancelText: {
+    fontSize: 16,
+    color: '#fff',
+    fontWeight: '700',
+  },
+  FilterContainer: {
+    height: 40,
+    width: SCREEN_WIDTH / 1.1,
+    backgroundColor: '#E7E7E7',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    alignSelf: 'center',
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#C9C9C9',
+    marginTop: 10,
+  },
+  container1: {
+    padding: 10,
+    backgroundColor: 'white',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 20,
+  },
+  fieldContainer: {
+    marginBottom: 15,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '400',
+    marginBottom: 5,
+    color: '#4E4B66',
+  },
+  datePicker: {
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#4E4B6659',
+    borderRadius: 16,
+    backgroundColor: '#EFEFF4',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+  },
+  input: {
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#4E4B6659',
+    borderRadius: 16,
+    backgroundColor: '#EFEFF4',
+  },
+  dropdown: {
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#4E4B6659',
+    borderRadius: 16,
+    backgroundColor: '#EFEFF4',
+  },
+  closeButton: {
+    marginTop: 20,
+    padding: 15,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    alignItems: 'center',
+    width: SCREEN_WIDTH / 1.2,
+    alignSelf: 'center',
+    borderWidth: 1,
+  },
+  ApplyButton: {
+    marginTop: 20,
+    padding: 15,
+    backgroundColor: '#08776E',
+    borderRadius: 8,
+    alignItems: 'center',
+    width: SCREEN_WIDTH / 1.2,
+    alignSelf: 'center',
+  },
+  closeButtonText: text => ({
+    color: text,
+    fontSize: 16,
+    fontWeight: '600',
+  }),
+});
+export default DispatchIndiviualOrder;

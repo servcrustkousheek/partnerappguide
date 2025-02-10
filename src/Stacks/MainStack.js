@@ -1,14 +1,18 @@
-import {View, Text, StatusBar} from 'react-native';
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {
-  AddDriver,
-  AddVehicle,
-  DashBoard,
-  Drivers,
-  EditVehicleDetails,
+  CancelledBricksSales,
+  CancelledOrders,
+  ConfirmedBricksSales,
+  ConfirmedOnlineSales,
+  DeliveredBricksSales,
+  DeliveredOrders,
+  DispatchBricksSales,
+  DispatchOnlineOrders,
   Footer,
   Header,
+  PlacedBricksSales,
+  PlacedOnlineSales,
   Profile,
   Master,
   TripDetails,
@@ -22,10 +26,10 @@ const MainStack = () => {
   return (
     <>
       <Stack.Navigator
+        initialRouteName="footer"
         screenOptions={({navigation, route}) => ({
           contentStyle: {backgroundColor: '#fff'},
           header: () => <Header route={route} navigation={navigation} />,
-          animation: 'slide_from_right',
         })}>
         <Stack.Screen
           name="footer"
@@ -47,6 +51,42 @@ const MainStack = () => {
             contentStyle: {backgroundColor: BRANDCOLOR},
           }}
         />
+        <Stack.Group>
+          <Stack.Screen name="placedorders" component={PlacedOnlineSales} />
+          <Stack.Screen
+            name="confirmedorders"
+            component={ConfirmedOnlineSales}
+          />
+          <Stack.Screen
+            name="dispatchorders"
+            component={DispatchOnlineOrders}
+          />
+          <Stack.Screen name="deliveredorders" component={DeliveredOrders} />
+          <Stack.Screen name="cancelledorders" component={CancelledOrders} />
+        </Stack.Group>
+
+        <Stack.Group>
+          <Stack.Screen
+            name="placedbricksorders"
+            component={PlacedBricksSales}
+          />
+          <Stack.Screen
+            name="confirmedbricksorders"
+            component={ConfirmedBricksSales}
+          />
+          <Stack.Screen
+            name="dispatchbricksorders"
+            component={DispatchBricksSales}
+          />
+          <Stack.Screen
+            name="deliveredbricksorders"
+            component={DeliveredBricksSales}
+          />
+          <Stack.Screen
+            name="cancelledbricksorders"
+            component={CancelledBricksSales}
+          />
+        </Stack.Group>
       </Stack.Navigator>
     </>
   );
