@@ -34,10 +34,13 @@ import DaySelectionBottomSheet from './OrdersBottomsSheets/DaySelectionBottomShe
 import CancelOrderModal from '../../../Components/CancelModal';
 import {useBottomSheet, useBottomSheetModal} from '@gorhom/bottom-sheet';
 import CallButtons from '../../../Components/CallButtons';
+import {storeDateRange} from '../../../Redux/slices/DashboardSlice';
 
 const PlacedOrders = ({route}) => {
   const {userDetails} = useSelector(state => state.Auth);
-  const {branchId} = useSelector(state => state.Dash);
+  const {branchId, selectedBranch, dateRange} = useSelector(
+    state => state.Dash,
+  );
   const {PlacedOrders, isLoading, moreData, SingleOrderDetails} = useSelector(
     state => state.Sale,
   );
@@ -65,13 +68,21 @@ const PlacedOrders = ({route}) => {
   const payload = useMemo(
     () => ({
       companyId: userDetails?.['custom:companyId'],
-      branchId: branchId ? branchId : null,
+      branchId: selectedBranch ? selectedBranch : branchId ? branchId : null,
       currentPage: page,
       limit: 10,
       toggleStatus: true,
       categoryType: 'stoneaggregate',
-      startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
-      endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
+      startDate: dateRange?.startDate
+        ? dateRange.startDate
+        : dateSelected
+        ? moment(startDate).format('YYYY-MM-DD')
+        : null,
+      endDate: dateRange?.endDate
+        ? dateRange.endDate
+        : dateSelected
+        ? moment(endDate).format('YYYY-MM-DD')
+        : null,
       orderStatus: name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
       paymentMode:
@@ -92,6 +103,7 @@ const PlacedOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
+      dateRange,
     ],
   );
 
@@ -157,6 +169,12 @@ const PlacedOrders = ({route}) => {
     SetPage(1);
     dispatch(GetmoreData(true));
     dispatch(
+      storeDateRange({
+        startDate: null,
+        endDate: null,
+      }),
+    );
+    dispatch(
       GetPlacedOrders(
         'orders/ordersAlongWithPaginationAndFilters',
         {...payload, currentPage: 1},
@@ -165,8 +183,6 @@ const PlacedOrders = ({route}) => {
       ),
     );
     console.log(payload);
-
-    setFilterSheet(false);
   };
 
   const clearFilters = () => {
@@ -197,8 +213,6 @@ const PlacedOrders = ({route}) => {
         1,
       ),
     );
-
-    setFilterSheet(false);
   };
 
   const FooterLoader = () => {

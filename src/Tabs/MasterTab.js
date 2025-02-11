@@ -15,6 +15,7 @@ import {SCREEN_WIDTH} from '../Utils/Dimensions';
 // import SalesBricks from '../Pages/Sales/SalesBricks';
 import MasterAggregates from '../Pages/MasterScreens/MasterAggregates';
 import MasterBricks from '../Pages/MasterScreens/MasterBricks';
+import {SvgUri} from 'react-native-svg';
 
 const styles = StyleSheet.create({
   tabBar: {
@@ -93,7 +94,6 @@ const MasterTab = () => {
           });
 
           const isActive = i === props.navigationState.index;
-        
 
           return (
             <TouchableOpacity
@@ -112,8 +112,12 @@ const MasterTab = () => {
                 {route.title}
               </Animated.Text>
               {route.key === 'first' && (
-                <Image
-                  source={{uri: 'aggerator'}}
+                <SvgUri
+                  uri={
+                    isActive
+                      ? 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates%20white.svg'
+                      : 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates%20Black.svg'
+                  }
                   resizeMode="contain"
                   style={{height: 22, width: 22}}
                   tintColor={isActive ? 'white' : 'black'}
@@ -121,10 +125,14 @@ const MasterTab = () => {
               )}
 
               {route.key === 'second' && (
-                <Image
-                  source={{uri: 'bricks'}}
+                <SvgUri
+                  uri={
+                    isActive
+                      ? 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks%20White.svg'
+                      : 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks%20Black.svg'
+                  }
                   resizeMode="contain"
-                  style={{height: 22, width: 22}}
+                  style={{height: 22, width: 42}}
                   tintColor={isActive ? 'white' : 'black'}
                 />
               )}

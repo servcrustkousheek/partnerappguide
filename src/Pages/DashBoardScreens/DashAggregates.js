@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, {useEffect, useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -10,33 +10,38 @@ import {
   RefreshControl,
   Modal,
   ImageBackground,
-  Alert
-} from "react-native";
-import { Dropdown } from "react-native-element-dropdown";
-import { Calendar } from "react-native-calendars";
-import { GetDataRequest, PostDataRequest } from "../../Utils/APIKit";
-import { useFocusEffect } from "@react-navigation/native";
-import moment from "moment";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import Toast from "react-native-toast-message";
-import Loading from "../../Components/Loading";
-import { useDispatch, useSelector } from 'react-redux';
-import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
-import { cognitoPool } from "../../Utils/cognito-pool";
-import { logoutSuccess } from '../../Redux/slices/AuthSlice';
-import Card from "../../Components/Card";
-import Container from "../../Components/Container";
-import Button from "../../Components/Button";
-import { SCREEN_WIDTH } from "../../Utils/Dimensions";
+  Alert,
+} from 'react-native';
+import {Dropdown} from 'react-native-element-dropdown';
+import {Calendar} from 'react-native-calendars';
+import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import moment from 'moment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Toast from 'react-native-toast-message';
+import Loading from '../../Components/Loading';
+import {useDispatch, useSelector} from 'react-redux';
+import {
+  GetBranchesList,
+  storeDateRange,
+  StoreSelectedBranchId,
+} from '../../Redux/slices/DashboardSlice';
+import {cognitoPool} from '../../Utils/cognito-pool';
+import {logoutSuccess} from '../../Redux/slices/AuthSlice';
+import Card from '../../Components/Card';
+import Container from '../../Components/Container';
+import Button from '../../Components/Button';
+import {SCREEN_WIDTH} from '../../Utils/Dimensions';
+import {SvgUri} from 'react-native-svg';
 const calculatePercentage = (value, total) => {
   if (!total || total === 0) return '0.0';
   return ((value / total) * 100).toFixed(1);
 };
 
-const DashAggregates = ({ navigation }) => {
+const DashAggregates = () => {
   const dispatch = useDispatch();
-  const { userDetails, BranchesCount } = useSelector((state) => state.Auth)
-  const { branchesList } = useSelector((state) => state.Dash)
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
   // Add this state variable at the top with your other state declarations
   const [isInitialBranchSetup, setIsInitialBranchSetup] = useState(false);
 
@@ -46,8 +51,8 @@ const DashAggregates = ({ navigation }) => {
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const [dateRange, setDateRange] = useState({
-    startDate: moment().subtract(3, "days").format("YYYY-MM-DD"),
-    endDate: moment().format("YYYY-MM-DD"),
+    startDate: moment().subtract(3, 'days').format('YYYY-MM-DD'),
+    endDate: moment().format('YYYY-MM-DD'),
   });
   const [tempStartDate, setTempStartDate] = useState(null);
   const [notificationCount, setNotificationCount] = useState(0);
@@ -55,7 +60,8 @@ const DashAggregates = ({ navigation }) => {
   const [userRole, setUserRole] = useState(null);
   const [branchesCount, setBranchesCount] = useState(0);
   const [defaultBranchId, setDefaultBranchId] = useState(null);
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const navigation = useNavigation();
 
   //----------------------------------------------------------------------imported state
   const [activeTab, setActiveTab] = useState('online');
@@ -71,24 +77,21 @@ const DashAggregates = ({ navigation }) => {
     CANCELLEDBYSYSTEM: 0,
     UNPAID: 0,
     CANCELLED: 0,
-
   });
 
   // Add these new state variables to your existing state declarations
   const [revenue, setRevenue] = useState({
     aggregate: 0,
     logistics: 0,
-    grossRevenue: 0
+    grossRevenue: 0,
   });
-
 
   const [rewards, setRewards] = useState({
-    totalReferralEarningsPoints: "0.0",
-    totalReferralEarningsAmount: "0.0"
+    totalReferralEarningsPoints: '0.0',
+    totalReferralEarningsAmount: '0.0',
   });
 
-
-  const calculatePercentage = (value) => {
+  const calculatePercentage = value => {
     const total = revenue.aggregate + revenue.logistics;
     if (!total || total === 0) return '0.0';
     return ((value / total) * 100).toFixed(1);
@@ -98,65 +101,67 @@ const DashAggregates = ({ navigation }) => {
   const [salesData, setSalesData] = useState({
     quantitySold: 0,
     vehiclesOnboard: 0,
-    netBanking: { amount: 0, count: 0 },
-    upi: { amount: 0, count: 0 },
-    epod: { amount: 0, count: 0 },
-    pod: { amount: 0, count: 0 }
+    netBanking: {amount: 0, count: 0},
+    upi: {amount: 0, count: 0},
+    epod: {amount: 0, count: 0},
+    pod: {amount: 0, count: 0},
   });
 
   const [directSales, setDirectSales] = useState({
     salesVolume: 0,
-    upi: { amount: 0, count: 0 },
-    epod: { amount: 0, count: 0 },
-    pod: { amount: 0, count: 0 },
-    credit: { amount: 0, count: 0 }
+    upi: {amount: 0, count: 0},
+    epod: {amount: 0, count: 0},
+    pod: {amount: 0, count: 0},
+    credit: {amount: 0, count: 0},
   });
-
-
 
   // Add new state for payment mode data
   const [paymentModeData, setPaymentModeData] = useState({
-    netBanking: { amount: 0, count: 0 },
-    upi: { amount: 0, count: 0 },
-    epod: { amount: 0, count: 0 },
-    pod: { amount: 0, count: 0 }
+    netBanking: {amount: 0, count: 0},
+    upi: {amount: 0, count: 0},
+    epod: {amount: 0, count: 0},
+    pod: {amount: 0, count: 0},
   });
 
   const [dashboardDetails, setDashboardDetails] = useState({
     customerAcquisition: {
       newCustomers: 0,
       repeatCustomersCount: 0,
-      totalCustomers: 0
+      totalCustomers: 0,
     },
     modeOfReach: {
       Whatsapp: 0,
       autooms: 0,
-      consumerapp: 0
+      consumerapp: 0,
     },
     paymentModes: {
-      CREDIT: { amount: 0, count: 0 },
-      PAYONDELIVERY: { amount: 0, count: 0 }
+      CREDIT: {amount: 0, count: 0},
+      PAYONDELIVERY: {amount: 0, count: 0},
     },
     topSellingProducts: {},
-    totalQtySoldDS: 0
+    totalQtySoldDS: 0,
   });
 
   const [showRewards, setShowRewards] = useState(false);
 
   const handleApiError = async (error, customErrorMessage) => {
     if (error.response) {
-      console.log("Error Response:", error.response.data);
-      console.log("Status Code:", error.response.status);
+      console.log('Error Response:', error.response.data);
+      console.log('Status Code:', error.response.status);
 
       // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
-      if (error.response.data.errorMesssge || error.response.data.errorMessage === "Not Authorized" || "NotAuthorized" || "Unauthorized") {
+      if (
+        error.response.data.errorMesssge ||
+        error.response.data.errorMessage === 'Not Authorized' ||
+        'NotAuthorized' ||
+        'Unauthorized'
+      ) {
         Toast.show({
           type: 'error',
           text1: 'Not Authorized',
           text2: 'Please log in again.',
         });
         await logoutUser();
-
       } else {
         Toast.show({
           type: 'error',
@@ -165,14 +170,14 @@ const DashAggregates = ({ navigation }) => {
         });
       }
     } else if (error.request) {
-      console.log("No response received:", error.request);
+      console.log('No response received:', error.request);
       Toast.show({
         type: 'error',
         text1: 'Network Error',
         text2: 'No response received from the server.',
       });
     } else {
-      console.log("Error setting up the request:", error.message);
+      console.log('Error setting up the request:', error.message);
       Toast.show({
         type: 'error',
         text1: 'Request Error',
@@ -183,8 +188,8 @@ const DashAggregates = ({ navigation }) => {
 
   const logoutUser = async () => {
     cognitoPool.getCurrentUser().signOut();
-    dispatch(logoutSuccess())
-    await AsyncStorage.clear()
+    dispatch(logoutSuccess());
+    await AsyncStorage.clear();
   };
 
   // useEffect(()=>{
@@ -206,23 +211,23 @@ const DashAggregates = ({ navigation }) => {
 
   // Separate useEffect to handle branchesList updates
   useEffect(() => {
-    console.log("branchesList  @@@@@@@@@@ :: ", branchesList?.length)
+    console.log('branchesList  @@@@@@@@@@ :: ', branchesList?.length);
     if (branchesList?.length > 0) {
-      console.log("branchesList2  @@@@@@@@@@ :: ", " ", branchesList)
+      console.log('branchesList2  @@@@@@@@@@ :: ', ' ', branchesList);
       const formattedBranches = [
-        { label: 'All', value: null },
+        {label: 'All', value: null},
         ...branchesList.map(branch => ({
           label: branch.branchName,
-          value: branch.id
-        }))
+          value: branch.id,
+        })),
       ];
       setBranches(formattedBranches);
       // Only set default selection if it hasn't been done before
       if (!isInitialBranchSetup) {
         setSelectedBranch(null); // Set to "All" only on initial load
+        dispatch(StoreSelectedBranchId(null));
         setIsInitialBranchSetup(true);
       }
-
     }
   }, [branchesList]);
 
@@ -239,18 +244,20 @@ const DashAggregates = ({ navigation }) => {
     setBranchesCount(BranchesCount?.data?.[0]?.branchesCount || 0);
 
     // Determine whether to show branch selector
-    const shouldShowBranchSelector = role === 'admin' && BranchesCount?.data?.[0]?.branchesCount > 1;
+    const shouldShowBranchSelector =
+      role === 'admin' && BranchesCount?.data?.[0]?.branchesCount > 1;
     setShowBranchSelector(shouldShowBranchSelector);
 
     // Set selected branch based on conditions
     if (shouldShowBranchSelector) {
       await getBranches(company);
-      setSelectedBranch(null); // Set to "All" by default for admin users with multiple branches
+      setSelectedBranch(null);
+      dispatch(StoreSelectedBranchId(null)); // Set to "All" by default for admin users with multiple branches
     } else {
       setSelectedBranch(defaultBranch);
+      dispatch(StoreSelectedBranchId(defaultBranch));
     }
   };
-
 
   const fetchAllDashboardData = async () => {
     if (!companyId) return;
@@ -266,7 +273,7 @@ const DashAggregates = ({ navigation }) => {
         fetchTotalQtySold(),
         fetchVehiclesSold(),
         fetchDashboardDetails(),
-        fetchOrderCountsByPaymentMode()
+        fetchOrderCountsByPaymentMode(),
       ];
 
       // Only add fetchRewards to apiCalls if user is not an admin
@@ -275,11 +282,10 @@ const DashAggregates = ({ navigation }) => {
         apiCalls.push(fetchRewards());
       }
 
-
       await Promise.all(apiCalls);
     } catch (error) {
-      console.error("Error fetching dashboard data:", error);
-      handleApiError(error, "Error fetching dashboard data");
+      console.error('Error fetching dashboard data:', error);
+      handleApiError(error, 'Error fetching dashboard data');
     } finally {
       setLoading(false);
     }
@@ -290,8 +296,8 @@ const DashAggregates = ({ navigation }) => {
       await fetchLoginResponse();
       await fetchAllDashboardData();
     } catch (error) {
-      console.error("Error during refresh:", error);
-      handleApiError(error, "Error refreshing data");
+      console.error('Error during refresh:', error);
+      handleApiError(error, 'Error refreshing data');
     } finally {
       setLoading(false);
     }
@@ -305,56 +311,61 @@ const DashAggregates = ({ navigation }) => {
           await fetchLoginResponse();
           await fetchAllDashboardData();
         } catch (error) {
-          console.error("Error refreshing on focus:", error);
-          handleApiError(error, "Error refreshing data");
+          console.error('Error refreshing on focus:', error);
+          handleApiError(error, 'Error refreshing data');
         }
       };
 
       refreshPage();
-    }, [selectedBranch, defaultBranchId, dateRange])
+      dispatch(
+        storeDateRange({
+          startDate: dateRange.startDate,
+          endDate: dateRange.endDate,
+        }),
+      );
+    }, [selectedBranch, defaultBranchId, dateRange]),
   );
 
   const fetchLoginResponse = useCallback(async () => {
     try {
-      console.log("my branch count :: ", BranchesCount)
-      console.log("my user details :: ", BranchesCount)
+      console.log('my branch count :: ', BranchesCount);
+      console.log('my user details :: ', BranchesCount);
       if (userDetails) {
-        setCompanyId(userDetails?.["custom:companyId"]);
-        setUserRole(userDetails?.["custom:role"]);
+        setCompanyId(userDetails?.['custom:companyId']);
+        setUserRole(userDetails?.['custom:role']);
         setBranchesCount(BranchesCount);
-        setDefaultBranchId(userDetails?.["custom:branchId"]);
+        setDefaultBranchId(userDetails?.['custom:branchId']);
 
-        const isAdmin = (userDetails?.["custom:role"]).toLowerCase() === "admin";
+        const isAdmin =
+          (userDetails?.['custom:role']).toLowerCase() === 'admin';
         setShowRewards(!isAdmin);
         if (isAdmin) {
           if (BranchesCount !== null && BranchesCount[0].branchesCount > 1) {
-            console.log("multi branches")
-            await getBranches(userDetails?.["custom:companyId"]);
+            console.log('multi branches');
+            await getBranches(userDetails?.['custom:companyId']);
             setShowBranchSelector(true);
-
           } else {
             setShowBranchSelector(false);
-            console.log("default branch :: ", userDetails?.["custom:branchId"]);
-            setSelectedBranch(userDetails?.["custom:branchId"]);
+            console.log('default branch :: ', userDetails?.['custom:branchId']);
+            setSelectedBranch(userDetails?.['custom:branchId']);
+            dispatch(StoreSelectedBranchId(userDetails?.['custom:branchId']));
           }
-
-        }
-        else {
+        } else {
           setShowBranchSelector(false);
-          console.log("My default branch :: ", userDetails?.["custom:branchId"]);
-          setSelectedBranch(userDetails?.["custom:branchId"])
-
+          console.log(
+            'My default branch :: ',
+            userDetails?.['custom:branchId'],
+          );
+          setSelectedBranch(userDetails?.['custom:branchId']);
+          dispatch(StoreSelectedBranchId(userDetails?.['custom:branchId']));
         }
+      } else {
+        console.log('No user data or branch data found in the responses.');
       }
-      else {
-        console.log("No user data or branch data found in the responses.");
-      }
-
     } catch (error) {
-      console.error("Error fetching login response:", error);
+      console.error('Error fetching login response:', error);
     }
   }, [getBranches]);
-
 
   // const fetchLoginResponse = useCallback(async () => {
   //   try {
@@ -366,7 +377,6 @@ const DashAggregates = ({ navigation }) => {
   //       setUserRole(userDetails?.["custom:role"]);
   //       setBranchesCount(BranchesCount);
   //       setDefaultBranchId(userDetails?.["custom:branchId"]);
-
 
   //       if (BranchesCount !== null) {
   //         await getBranches(userDetails?.["custom:companyId"]);
@@ -392,7 +402,6 @@ const DashAggregates = ({ navigation }) => {
   //     console.error("Error fetching login response:", error);
   //   }
   // }, [getBranches]);
-
 
   // const fetchLoginResponse = useCallback(async () => {
   //   try {
@@ -436,15 +445,21 @@ const DashAggregates = ({ navigation }) => {
   //   }
   // }, [getBranches]);
 
-  const getBranches = async (companyId) => {
+  const getBranches = async companyId => {
     if (!companyId) {
-      console.error("No companyId provided to getBranches.");
+      console.error('No companyId provided to getBranches.');
       return;
     }
     try {
       console.log('Fetching branches for company:', companyId);
-      dispatch(GetBranchesList(`companybranches/getBranches/${companyId}`, null, 'onboard'))
-      console.log("getbranches res :: ", branchesList);
+      dispatch(
+        GetBranchesList(
+          `companybranches/getBranches/${companyId}`,
+          null,
+          'onboard',
+        ),
+      );
+      console.log('getbranches res :: ', branchesList);
 
       // const formattedBranches = [
       //   { label: "All", value: null },
@@ -454,18 +469,14 @@ const DashAggregates = ({ navigation }) => {
       //   }))
       // ];
       // setBranches(formattedBranches);
-
     } catch (error) {
       console.error('Error fetching branches:', error);
     }
   };
 
-
-
   const getBranchIdForAPI = useCallback(() => {
-
     // First check if user is admin (case-insensitive)
-    const isAdmin = userRole?.toLowerCase() === "admin";
+    const isAdmin = userRole?.toLowerCase() === 'admin';
     // If user is Admin and has multiple branches, and "All" is selected
     if (isAdmin && branchesCount > 1) {
       // return null;
@@ -477,18 +488,19 @@ const DashAggregates = ({ navigation }) => {
 
   // Add this debug hook to monitor branch selection changes
   useEffect(() => {
-    console.log("Branch Selection Changed:", {
+    console.log('Branch Selection Changed:', {
       selectedBranch,
       resultingBranchId: getBranchIdForAPI(),
       userRole,
-      branchesCount
+      branchesCount,
     });
   }, [selectedBranch, userRole, branchesCount]);
 
   // Update the dropdown handler to ensure proper branch selection
-  const handleBranchChange = (item) => {
-    console.log("Branch selection changed to:", item);
-    setSelectedBranch(item.value);  // Will be null for "All" option
+  const handleBranchChange = item => {
+    console.log('Branch selection changed to:', item);
+    setSelectedBranch(item.value); // Will be null for "All" option
+    dispatch(StoreSelectedBranchId(item.value));
     setIsInitialBranchSetup(true); // Mark setup as done to prevent override
   };
 
@@ -496,25 +508,28 @@ const DashAggregates = ({ navigation }) => {
     try {
       const params = {
         companyId: companyId,
-      
+
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        branchId: getBranchIdForAPI()
-        
+        branchId: getBranchIdForAPI(),
       };
-      console.log("fetchOrderCounts data :: ", params)
-      const res = await PostDataRequest("dashBoard/fetchOrderCountsStatusForDashBoard", params, 'default');
+      console.log('fetchOrderCounts data :: ', params);
+      const res = await PostDataRequest(
+        'dashBoard/fetchOrderCountsStatusForDashBoard',
+        params,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Order counts data:", res);
+        console.log('Order counts data:', res);
         if (res.data && res.data.orderscountonstatus) {
           setOrderCounts(res.data.orderscountonstatus);
         }
       } else {
-        throw new Error("Unexpected response from server");
+        throw new Error('Unexpected response from server');
       }
     } catch (err) {
-      console.error("PostDataRequest error:", err);
-      handleApiError(err, "Error fetching order counts");
+      console.error('PostDataRequest error:', err);
+      handleApiError(err, 'Error fetching order counts');
     }
   };
 
@@ -525,25 +540,29 @@ const DashAggregates = ({ navigation }) => {
         companyId: companyId,
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        branchId: getBranchIdForAPI()
+        branchId: getBranchIdForAPI(),
       };
 
-      console.log("fetchRevenueBreakdown data :: ", params)
+      console.log('fetchRevenueBreakdown data :: ', params);
 
-      const res = await PostDataRequest("dashBoard/dataForRevenueBreakDown", params, 'default');
+      const res = await PostDataRequest(
+        'dashBoard/dataForRevenueBreakDown',
+        params,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Revenue breakdown data:", res.data);
+        console.log('Revenue breakdown data:', res.data);
         if (res.data) {
           setRevenue({
             aggregate: res.data.MiningCompanyRevenue || 0,
             logistics: res.data.LogisticsRevenue || 0,
-            grossRevenue: res.data.GrossRevenue || 0
+            grossRevenue: res.data.GrossRevenue || 0,
           });
         }
       }
     } catch (err) {
-      console.error("Revenue breakdown error:", err);
-      handleApiError(err, "Error fetching revenue breakdown");
+      console.error('Revenue breakdown error:', err);
+      handleApiError(err, 'Error fetching revenue breakdown');
     }
   };
 
@@ -553,97 +572,109 @@ const DashAggregates = ({ navigation }) => {
         companyId: companyId,
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        branchId: getBranchIdForAPI()
+        branchId: getBranchIdForAPI(),
       };
-      console.log("fetchTotalQtySold data :: ", params)
+      console.log('fetchTotalQtySold data :: ', params);
 
-      const res = await PostDataRequest("dashBoard/fetchTotalQtySoldForDashBoard", params, 'default');
+      const res = await PostDataRequest(
+        'dashBoard/fetchTotalQtySoldForDashBoard',
+        params,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Total quantity sold data:", res.data);
+        console.log('Total quantity sold data:', res.data);
         if (res.data) {
           setSalesData(prevState => ({
             ...prevState,
-            quantitySold: res.data.totalQtySold || 0
+            quantitySold: res.data.totalQtySold || 0,
           }));
         }
       }
     } catch (err) {
-      console.error("Total quantity sold error:", err);
-      handleApiError(err, "Error fetching total quantity sold");
+      console.error('Total quantity sold error:', err);
+      handleApiError(err, 'Error fetching total quantity sold');
     }
   };
 
   const fetchVehiclesSold = async () => {
-
     try {
       const params = {
         companyId: companyId,
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        branchId: getBranchIdForAPI()
+        branchId: getBranchIdForAPI(),
       };
-      console.log("fetchVehiclesSold data :: ", params)
+      console.log('fetchVehiclesSold data :: ', params);
 
-      const res = await PostDataRequest("dashBoard/fetchAllVehiclesSoldForDashBoard", params, 'default');
+      const res = await PostDataRequest(
+        'dashBoard/fetchAllVehiclesSoldForDashBoard',
+        params,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Vehicles sold data:", res.data);
+        console.log('Vehicles sold data:', res.data);
         if (res.data) {
           setSalesData(prevState => ({
             ...prevState,
-            vehiclesOnboard: res.data.vehiclesOnboarded || 0
+            vehiclesOnboard: res.data.vehiclesOnboarded || 0,
           }));
         }
       }
     } catch (err) {
-      console.error("Vehicles sold error:", err);
-      handleApiError(err, "Error fetching vehicles sold");
+      console.error('Vehicles sold error:', err);
+      handleApiError(err, 'Error fetching vehicles sold');
     }
   };
 
   const fetchDashboardDetails = async () => {
-
     try {
       const params = {
         companyId: companyId,
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        branchId: getBranchIdForAPI()
+        branchId: getBranchIdForAPI(),
       };
-      console.log("fetchDashboardDetails data :: ", params)
+      console.log('fetchDashboardDetails data :: ', params);
 
-      const res = await PostDataRequest("dashBoard/newDashBoardDetails", params, 'default');
+      const res = await PostDataRequest(
+        'dashBoard/newDashBoardDetails',
+        params,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Dashboard details:", res.data);
+        console.log('Dashboard details:', res.data);
         if (res.data) {
-
           // Parse payment mode data
           const parsedPaymentModes = {};
-          Object.entries(res.data.ordersCountOnPaymentModeDS || {}).forEach(([key, value]) => {
-            if (!value) return;
+          Object.entries(res.data.ordersCountOnPaymentModeDS || {}).forEach(
+            ([key, value]) => {
+              if (!value) return;
 
-            const [amount, count] = value.split('/');
-            parsedPaymentModes[key] = {
-              amount: parseFloat(amount) || 0,
-              count: parseInt(count) || 0
-            };
-          });
+              const [amount, count] = value.split('/');
+              parsedPaymentModes[key] = {
+                amount: parseFloat(amount) || 0,
+                count: parseInt(count) || 0,
+              };
+            },
+          );
 
           setDashboardDetails({
             customerAcquisition: {
               newCustomers: res.data.customersAcquisition?.newCustomers || 0,
-              repeatCustomersCount: res.data.customersAcquisition?.repeatCustomersCount || 0,
-              totalCustomers: res.data.customersAcquisition?.totalCustomers || 0
+              repeatCustomersCount:
+                res.data.customersAcquisition?.repeatCustomersCount || 0,
+              totalCustomers:
+                res.data.customersAcquisition?.totalCustomers || 0,
             },
             modeOfReach: {
               Whatsapp: res.data.modeOfReach?.Whatsapp || 0,
               autooms: res.data.modeOfReach?.autooms || 0,
-              consumerapp: res.data.modeOfReach?.consumerapp || 0
+              consumerapp: res.data.modeOfReach?.consumerapp || 0,
             },
             paymentModes: parsedPaymentModes,
             topSellingProducts: res.data.topSellingProducts || {},
-            totalQtySoldDS: parseFloat(res.data.totalQtySoldDS || 0)
+            totalQtySoldDS: parseFloat(res.data.totalQtySoldDS || 0),
           });
-
 
           // Update direct sales with all available payment modes
           // setDirectSales({
@@ -653,12 +684,11 @@ const DashAggregates = ({ navigation }) => {
           //   upi: parsedPaymentModes.UPI || { amount: 0, count: 0 },
           //   epod: parsedPaymentModes.EPOD || { amount: 0, count: 0 }
           // });
-
         }
       }
     } catch (err) {
-      console.error("Dashboard details error:", err);
-      handleApiError(err, "Error fetching dashboard details");
+      console.error('Dashboard details error:', err);
+      handleApiError(err, 'Error fetching dashboard details');
     }
   };
 
@@ -669,51 +699,56 @@ const DashAggregates = ({ navigation }) => {
         companyId: companyId,
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
-        branchId: getBranchIdForAPI()
+        branchId: getBranchIdForAPI(),
       };
 
-      console.log("fetchOrderCountsByPaymentMode data :: ", params)
+      console.log('fetchOrderCountsByPaymentMode data :: ', params);
 
-      const res = await PostDataRequest("dashBoard/fetchOrderCountsOnPaymentModeForDashBoard", params, 'default');
+      const res = await PostDataRequest(
+        'dashBoard/fetchOrderCountsOnPaymentModeForDashBoard',
+        params,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Payment mode data:", res.data);
+        console.log('Payment mode data:', res.data);
         if (res.data && res.data.ordersCountOnPaymentMode) {
           // Parse the response data
           const parsedData = {};
-          Object.entries(res.data.ordersCountOnPaymentMode).forEach(([key, value]) => {
-            if (!value) return;
+          Object.entries(res.data.ordersCountOnPaymentMode).forEach(
+            ([key, value]) => {
+              if (!value) return;
 
-            const [amountStr, countStr] = value.split('/');
-            const amount = parseFloat(amountStr.trim()) || 0;
-            const count = parseInt(countStr.trim()) || 0;
+              const [amountStr, countStr] = value.split('/');
+              const amount = parseFloat(amountStr.trim()) || 0;
+              const count = parseInt(countStr.trim()) || 0;
 
-            parsedData[key] = {
-              amount,
-              count
-            };
-          });
+              parsedData[key] = {
+                amount,
+                count,
+              };
+            },
+          );
 
           // Update payment mode data for the info grid section
           setPaymentModeData({
-            netBanking: parsedData.OTHERS || { amount: 0, count: 0 },
-            upi: parsedData.UPI || { amount: 0, count: 0 },
-            epod: parsedData.EPOD || { amount: 0, count: 0 },
-            pod: parsedData.PAYONDELIVERY || { amount: 0, count: 0 }
+            netBanking: parsedData.OTHERS || {amount: 0, count: 0},
+            upi: parsedData.UPI || {amount: 0, count: 0},
+            epod: parsedData.EPOD || {amount: 0, count: 0},
+            pod: parsedData.PAYONDELIVERY || {amount: 0, count: 0},
           });
           // Update salesData for consistency
           setSalesData(prevState => ({
             ...prevState,
-            netBanking: parsedData.OTHERS || { amount: 0, count: 0 },
-            upi: parsedData.UPI || { amount: 0, count: 0 },
-            epod: parsedData.EPOD || { amount: 0, count: 0 },
-            pod: parsedData.PAYONDELIVERY || { amount: 0, count: 0 }
+            netBanking: parsedData.OTHERS || {amount: 0, count: 0},
+            upi: parsedData.UPI || {amount: 0, count: 0},
+            epod: parsedData.EPOD || {amount: 0, count: 0},
+            pod: parsedData.PAYONDELIVERY || {amount: 0, count: 0},
           }));
-
         }
       }
     } catch (err) {
-      console.error("Payment mode data error:", err);
-      handleApiError(err, "Error fetching payment mode data");
+      console.error('Payment mode data error:', err);
+      handleApiError(err, 'Error fetching payment mode data');
     }
   };
 
@@ -744,19 +779,23 @@ const DashAggregates = ({ navigation }) => {
     }
 
     try {
-      const res = await GetDataRequest("dashBoard/operatorRewardsForDashBoard", null, 'default');
+      const res = await GetDataRequest(
+        'dashBoard/operatorRewardsForDashBoard',
+        null,
+        'default',
+      );
       if (res && (res.status === 200 || res.status === 201)) {
-        console.log("Rewards data:", res.data);
+        console.log('Rewards data:', res.data);
         if (res.data && res.data.operatorRewardsJson) {
           setRewards(res.data.operatorRewardsJson);
         }
       }
     } catch (err) {
-      console.error("Rewards data error:", err);
-      handleApiError(err, "Error fetching rewards data");
+      console.error('Rewards data error:', err);
+      handleApiError(err, 'Error fetching rewards data');
     }
   };
-  const onDayPress = (day) => {
+  const onDayPress = day => {
     if (!tempStartDate) {
       setTempStartDate(day.dateString);
     } else {
@@ -765,13 +804,13 @@ const DashAggregates = ({ navigation }) => {
 
       if (end.isBefore(start)) {
         setDateRange({
-          startDate: end.format("YYYY-MM-DD"),
-          endDate: start.format("YYYY-MM-DD"),
+          startDate: end.format('YYYY-MM-DD'),
+          endDate: start.format('YYYY-MM-DD'),
         });
       } else {
         setDateRange({
-          startDate: start.format("YYYY-MM-DD"),
-          endDate: end.format("YYYY-MM-DD"),
+          startDate: start.format('YYYY-MM-DD'),
+          endDate: end.format('YYYY-MM-DD'),
         });
       }
 
@@ -788,8 +827,7 @@ const DashAggregates = ({ navigation }) => {
       onRequestClose={() => {
         setShowCalendar(false);
         setTempStartDate(null);
-      }}
-    >
+      }}>
       <View style={styles.modalContainer}>
         <View style={styles.calendarContainer}>
           <Calendar
@@ -797,31 +835,30 @@ const DashAggregates = ({ navigation }) => {
             markedDates={{
               [dateRange.startDate]: {
                 startingDay: true,
-                color: "#298573",
-                textColor: "white",
+                color: '#298573',
+                textColor: 'white',
               },
               [dateRange.endDate]: {
                 endingDay: true,
-                color: "#298573",
-                textColor: "white",
+                color: '#298573',
+                textColor: 'white',
               },
               ...(tempStartDate && {
                 [tempStartDate]: {
                   startingDay: true,
-                  color: "#298573",
-                  textColor: "white",
+                  color: '#298573',
+                  textColor: 'white',
                 },
               }),
             }}
-            markingType={"period"}
+            markingType={'period'}
           />
           <TouchableOpacity
             style={styles.closeButton}
             onPress={() => {
               setShowCalendar(false);
               setTempStartDate(null);
-            }}
-          >
+            }}>
             <Text style={styles.closeButtonText}>Close</Text>
           </TouchableOpacity>
         </View>
@@ -831,125 +868,164 @@ const DashAggregates = ({ navigation }) => {
 
   const handleNotificationPress = () => {
     setNotificationCount(0);
-    navigation.navigate("NotificationsScreen");
+    navigation.navigate('NotificationsScreen');
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={{uri: 'aggregates'}}
+        source={{
+          uri: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates.png',
+        }}
         style={{width: '100%', height: '100%'}}
         resizeMode="stretch">
-
-
-        {loading && <Loading />}
-
-÷
-          {/*-------------------------------------top branchselector code---------------------------------------------  */}
-
-          {/* date and day selector */}
-          <View style={styles.dateSelector}>
-            {showBranchSelector && (
-              <View style={styles.branchSelector}>
-                <Dropdown
-                  style={styles.dropdown}
-                  placeholderStyle={styles.placeholderStyle}
-                  selectedTextStyle={styles.selectedTextStyle}
-                  inputSearchStyle={styles.inputSearchStyle}
-                  iconStyle={styles.iconStyle}
-                  data={branches}
-                  search
-                  maxHeight={300}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Select branch"
-                  searchPlaceholder="Search..."
-                  value={selectedBranch}
-                  onChange={handleBranchChange}
-
-                />
-
-
-              </View>
-            )}
-            <TouchableOpacity
-              style={[
-                styles.dateRange,
-                !showBranchSelector && styles.fullWidthDateRange,
-              ]}
-              onPress={() => setShowCalendar(true)}
-            >
-              <Text style={styles.dateRangeText}>
-                {`${moment(dateRange.startDate).format("DD/MM/YY")} - ${moment(
-                  dateRange.endDate
-                ).format("DD/MM/YY")}`}
-              </Text>
-              <Image
-                source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                style={{ tintColor: "white", height: 24, width: 24 }}
-                resizeMode="contain"
+        {loading && <Loading />}÷
+        {/*-------------------------------------top branchselector code---------------------------------------------  */}
+        {/* date and day selector */}
+        <View style={styles.dateSelector}>
+          {showBranchSelector && (
+            <View style={styles.branchSelector}>
+              <Dropdown
+                style={styles.dropdown}
+                placeholderStyle={styles.placeholderStyle}
+                selectedTextStyle={styles.selectedTextStyle}
+                inputSearchStyle={styles.inputSearchStyle}
+                iconStyle={styles.iconStyle}
+                data={branches}
+                search
+                maxHeight={300}
+                labelField="label"
+                valueField="value"
+                placeholder="Select branch"
+                searchPlaceholder="Search..."
+                value={selectedBranch}
+                onChange={handleBranchChange}
               />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView style={styles.scrollView}
-        contentContainerStyle={{paddingBottom:100}}
-
+            </View>
+          )}
+          <TouchableOpacity
+            style={[
+              styles.dateRange,
+              !showBranchSelector && styles.fullWidthDateRange,
+            ]}
+            onPress={() => setShowCalendar(true)}>
+            <Text style={styles.dateRangeText}>
+              {`${moment(dateRange.startDate).format('DD/MM/YY')} - ${moment(
+                dateRange.endDate,
+              ).format('DD/MM/YY')}`}
+            </Text>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
+              }
+              height={16}
+              width={16}
+            />
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={{paddingBottom: 100}}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={onRefresh}
-              colors={["#298573"]} // Match your app's theme color
+              colors={['#298573']} // Match your app's theme color
               tintColor="#298573"
             />
-          }
-        >
-
+          }>
           {/* .......................TOP add container................... */}
-          <View style={{ justifyContent: "center", alignItems: "center", marginTop: 5 }}>
-            <Container >
-              {/* <View style={{ justifyContent: "center", alignItems: "center", backgroundColor: "black", paddingHorizontal: 5 }}> */}
-              <View style={{ justifyContent: "center", borderRadius: 12, padding: 0 }}>
-                <TouchableOpacity style={styles.imagebutton} onPress={() => Alert.alert('Image  pressed!')}>
+          {/* <View
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 5,
+            }}>
+            <Container>
+             
+              <View
+                style={{
+                  justifyContent: 'center',
+                  borderRadius: 12,
+                  padding: 0,
+                }}>
+                <TouchableOpacity
+                  style={styles.imagebutton}
+                  onPress={() => Alert.alert('Image  pressed!')}>
                   <ImageBackground
-                    source={{ uri: 'bgimage' }}
+                    source={{uri: 'bgimage'}}
                     style={styles.backgroundImage}>
-                    <Text style={{ fontSize: 14, color: "white" }}>Special for you</Text>
-                    <Text style={{ fontSize: 24, color: "white" }}>Get 10% Discount</Text>
-                    <Text style={{ fontSize: 14, color: "white" }}>From Every order</Text>
+                    <Text style={{fontSize: 14, color: 'white'}}>
+                      Special for you
+                    </Text>
+                    <Text style={{fontSize: 24, color: 'white'}}>
+                      Get 10% Discount
+                    </Text>
+                    <Text style={{fontSize: 14, color: 'white'}}>
+                      From Every order
+                    </Text>
                   </ImageBackground>
                 </TouchableOpacity>
               </View>
-              {/* </View> */}
+             
             </Container>
-          </View>
-
-
-
-
-
-
-
-
-
-
-
+          </View> */}
 
           {/*--------------------------------------cards code------------------------------------------ */}
 
           <View style={styles.statsGrid}>
             {[
-              { label: "Placed", value: orderCounts.PLACED, color: "#4CAF50", image: "jeep" },
-              { label: "Confirmed", value: orderCounts.CONFIRMED, color: "#2196F3", image: "vehicle" },
-              { label: "Dispatched", value: orderCounts.DISPATCHED, color: "#00BCD4", image: "rmc" },
-              { label: "Delivered", value: orderCounts.DELIVERED, color: "#FF9800", image: "stock" }
-            ].map(({ label, value, color, image }) => (
-              <Card key={label} bgColor={color} height={130} width={SCREEN_WIDTH / 2.2}
-                onPress={() => Alert.alert('add navigation the respective page')} >
+              {
+                label: 'Placed',
+                value: orderCounts.PLACED,
+                color: '#4CAF50',
+                image: 'jeep',
+                path: 'placedorders',
+                name: 'PLACED',
+                icon: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/placed.svg',
+              },
+              {
+                label: 'Confirmed',
+                value: orderCounts.CONFIRMED,
+                color: '#2196F3',
+                image: 'vehicle',
+                path: 'confirmedorders',
+                name: 'CONFIRMED',
+                icon: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/confirmed.svg',
+              },
+              {
+                label: 'Dispatched',
+                value: orderCounts.DISPATCHED,
+                color: '#00BCD4',
+                image: 'rmc',
+                path: 'dispatchorders',
+                name: 'DISPATCHED',
+                icon: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/dispatched.svg',
+              },
+              {
+                label: 'Delivered',
+                value: orderCounts.DELIVERED,
+                color: '#FF9800',
+                image: 'stock',
+                path: 'deliveredorders',
+                name: 'DELIVERED',
+                icon: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/delivered.svg',
+              },
+            ].map(({label, value, color, image, path, name, icon}) => (
+              <Card
+                key={label}
+                bgColor={color}
+                height={130}
+                width={SCREEN_WIDTH / 2.2}
+                onPress={() => navigation.navigate(path, {name: name})}>
                 <View style={styles.statCardContent}>
                   <View style={styles.statHeader}>
-                    <Image source={{ uri: image }} style={styles.cardImage} />
-                    <Image source={{ uri: 'arrow' }} style={styles.arrowIcon} />
+                    <SvgUri uri={icon} />
+                    <SvgUri
+                      uri={
+                        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrow%20white.svg'
+                      }
+                    />
                   </View>
                   <View style={styles.statText}>
                     <Text style={styles.statLabel}>{label}</Text>
@@ -983,64 +1059,91 @@ const DashAggregates = ({ navigation }) => {
   ))}
 </View> */}
 
-
-
-
           {/* ....................HDFC add container........................ */}
-          <View style={{ justifyContent: "center", alignItems: "center", marginBottom: 10 }}>
+          <View
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: 10,
+            }}>
             <Container bgColor={'white'}>
-              <TouchableOpacity style={[styles.button, { backgroundColor: 'white' }]} onPress={() => Alert.alert('Navigate to BANK page')}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <TouchableOpacity
+                style={[styles.button, {backgroundColor: 'white'}]}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}>
                   {/*  HDFC card and text */}
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
                     {/* HDFC card */}
                     <View style={styles.hdfccard}>
-                      <Image source={{ uri: 'hdfc' }} style={styles.hdfcIcon} />
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/hdfclogo.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
                     </View>
 
                     {/* Text Section */}
-                    <View style={{ marginLeft: 10 }}>
+                    <View style={{marginLeft: 10}}>
                       <View style={styles.textcard}>
                         <Text>HDFC Bank</Text>
                       </View>
-                      <Text style={{ fontWeight: "500", fontSize: 16, color: "black", marginTop: 5 }}>Exclusive Personal Loan</Text>
+                      <Text
+                        style={{
+                          fontWeight: '500',
+                          fontSize: 16,
+                          color: 'black',
+                          marginTop: 5,
+                        }}>
+                        Exclusive Personal Loan
+                      </Text>
                     </View>
                   </View>
 
                   {/*  Arrow */}
                   <View style={styles.arrowcard}>
-                    <Image source={{ uri: 'arrow' }} style={styles.arrowIcon} />
+                    <SvgUri
+                      uri={
+                        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrowgreen.svg'
+                      }
+                    />
                   </View>
                 </View>
 
                 {/* saparate tag for text */}
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={{ marginLeft: 70, color: "#0A858F" }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <Text style={{marginLeft: 70, color: '#0A858F'}}>
                     hassle free & pre approved up to
                   </Text>
-                  <Text>
-                    200,000
-                  </Text>
+                  <Text>200,000</Text>
                 </View>
               </TouchableOpacity>
             </Container>
           </View>
 
-
-
-
-
           {/* Cancellation Stats */}
-          <View style={{ paddingHorizontal: 15 }}>
-
-            <Container bgColor="#FFE0E0" height={215} style={styles.largeContainer}>
-
+          <View style={{paddingHorizontal: 15}}>
+            <Container
+              bgColor="#FFE0E0"
+              height={215}
+              style={styles.largeContainer}>
               <View style={styles.cancellationContent}>
                 {/* Small Container */}
-                <View style={{ marginVertical: -5 }}>
+                <View style={{marginVertical: -5}}>
                   <Container bgColor="#FF9D89" height={50}>
                     <View style={styles.cancellationHeader}>
-                      <Text style={styles.cancellationTitle}>Total Cancelled</Text>
+                      <Text style={styles.cancellationTitle}>
+                        Total Cancelled
+                      </Text>
                       <Text style={styles.cancellationTotal}>
                         {orderCounts.CANCELLED + orderCounts.UNPAID}
                       </Text>
@@ -1049,56 +1152,94 @@ const DashAggregates = ({ navigation }) => {
                 </View>
                 {/* Cancellation Breakdown */}
                 {[
-                  { label: 'Cancelled by Admin', value: orderCounts.CANCELLEDBYADMIN },
-                  { label: 'Cancelled by Customer', value: orderCounts.CANCELLEDBYCUSTOMER },
-                  { label: 'Cancelled by System', value: orderCounts.CANCELLEDBYSYSTEM },
-                  { label: 'Cancelled by Servcrust', value: orderCounts.CANCELLEDBYSERVCRUST },
-                  { label: 'UnPaid', value: orderCounts.UNPAID }
-                ].map(({ label, value }) => (
+                  {
+                    label: 'Cancelled by Admin',
+                    value: orderCounts.CANCELLEDBYADMIN,
+                  },
+                  {
+                    label: 'Cancelled by Customer',
+                    value: orderCounts.CANCELLEDBYCUSTOMER,
+                  },
+                  {
+                    label: 'Cancelled by System',
+                    value: orderCounts.CANCELLEDBYSYSTEM,
+                  },
+                  {
+                    label: 'Cancelled by Servcrust',
+                    value: orderCounts.CANCELLEDBYSERVCRUST,
+                  },
+                  {label: 'UnPaid', value: orderCounts.UNPAID},
+                ].map(({label, value}) => (
                   <View key={label} style={styles.cancellationRow}>
                     <Text style={styles.cancellationText}>{label}</Text>
                     <Text style={styles.cancellationText}>{value}</Text>
                   </View>
                 ))}
-                <TouchableOpacity onPress={() => Alert.alert("navigate to cancle page")}
-                  style={{ justifyContent: "center", alignItems: "center", padding: 5, borderBottomEndRadius: 12, borderBottomStartRadius: 12 }}
-                >
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate('cancelledorders', {
+                      name: 'CANCELLEDBYADMIN',
+                    })
+                  }
+                  style={{
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    padding: 5,
+                    borderBottomEndRadius: 12,
+                    borderBottomStartRadius: 12,
+                  }}>
                   <Text>View all</Text>
                 </TouchableOpacity>
-
               </View>
             </Container>
-
           </View>
 
           {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
           {/* Revenue Section */}
-          <View style={{ paddingHorizontal: 15 }}>
-            <Container height={150} style={styles.largeContainer} >
+          <View style={{paddingHorizontal: 15}}>
+            <Container height={150} style={styles.largeContainer}>
               <View style={styles.revenueSection}>
                 <Text style={styles.sectionTitle}>Revenue</Text>
                 <View style={styles.revenueCards}>
-                  <Card bgColor="#4CAF50" height={80} width={SCREEN_WIDTH / 2.3}>
+                  <Card
+                    bgColor="#4CAF50"
+                    height={80}
+                    width={SCREEN_WIDTH / 2.3}>
                     <View style={styles.revenueCardContent}>
                       <View style={styles.revenueInfo}>
                         <Text style={styles.revenueAmount}>
                           ₹{revenue.aggregate.toLocaleString()}
                         </Text>
                       </View>
-                      <Image source={{ uri: 'stock' }} style={styles.revenueIcon} />
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/rupee.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
                     </View>
                     <Text style={styles.revenueLabel}>
                       Aggregate / {calculatePercentage(revenue.aggregate)}%
                     </Text>
                   </Card>
-                  <Card bgColor="#2196F3" height={80} width={SCREEN_WIDTH / 2.3}>
+                  <Card
+                    bgColor="#2196F3"
+                    height={80}
+                    width={SCREEN_WIDTH / 2.3}>
                     <View style={styles.revenueCardContent}>
                       <View style={styles.revenueInfo}>
                         <Text style={styles.revenueAmount}>
                           ₹{revenue.logistics.toLocaleString()}
                         </Text>
                       </View>
-                      <Image source={{ uri: 'vehicle' }} style={styles.revenueIcon} />
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/tipper.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
                     </View>
                     <Text style={styles.revenueLabel}>
                       Logistics / {calculatePercentage(revenue.logistics)}%
@@ -1107,12 +1248,10 @@ const DashAggregates = ({ navigation }) => {
                 </View>
               </View>
             </Container>
-          </View >
-
+          </View>
 
           {/*--------------------------------------- Sales Tabs----------------------------------------------------- */}
-          <View style={{ paddingHorizontal: 0 }}>
-
+          <View style={{paddingHorizontal: 0}}>
             <View style={styles.tabContainer}>
               <Button
                 bgColor={activeTab === 'online' ? '#0A858F' : 'transparent'}
@@ -1121,9 +1260,12 @@ const DashAggregates = ({ navigation }) => {
                 onPress={() => setActiveTab('online')}
                 borderRadius={30}
                 borderWidth={activeTab === 'online' ? 0 : 1.2}
-                borderColor={activeTab === 'online' ? 'transparent' : 'white'}
-              >
-                <Text style={[styles.tabText, activeTab === 'online' && styles.activeTabText]}>
+                borderColor={activeTab === 'online' ? 'transparent' : 'white'}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    activeTab === 'online' && styles.activeTabText,
+                  ]}>
                   Online Sales
                 </Text>
               </Button>
@@ -1134,246 +1276,301 @@ const DashAggregates = ({ navigation }) => {
                 borderRadius={30}
                 borderWidth={activeTab === 'direct' ? 0 : 1.2}
                 borderColor={activeTab === 'direct' ? 'transparent' : 'white'}
-
-                onPress={() => setActiveTab('direct')}
-              >
-                <Text style={[styles.tabText, activeTab === 'direct' && styles.activeTabText]}>
+                onPress={() => setActiveTab('direct')}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    activeTab === 'direct' && styles.activeTabText,
+                  ]}>
                   Direct Sales
                 </Text>
               </Button>
             </View>
-
           </View>
           {/* Sales Data */}
 
           {/*------------------------------OLD CODE-----------------------------------------------------------------------  */}
-          <View style={{ justifyContent: "center", alignItems: "center" }}>
-
-            {activeTab === 'online' ?
-              (
-                <View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ backgroundColor: "", paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>Quantity Sold in Tons</Text>
-                          </View>
-                          <View style={{ paddingHorizontal: 0 }}>
-                            <Text style={styles.infoValue}>{salesData.quantitySold}</Text>
-                          </View>
+          <View style={{justifyContent: 'center', alignItems: 'center'}}>
+            {activeTab === 'online' ? (
+              <View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/hand.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View
+                          style={{backgroundColor: '', paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>
+                            Quantity Sold in Tons
+                          </Text>
+                        </View>
+                        <View style={{paddingHorizontal: 0}}>
+                          <Text style={styles.infoValue}>
+                            {salesData.quantitySold}
+                          </Text>
                         </View>
                       </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>Vehicle Onboard</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>{salesData.vehiclesOnboard}</Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>UPI</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              ₹{paymentModeData.upi.amount.toLocaleString()} /
-                              {paymentModeData.upi.count}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>Net Banking</Text>
-
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              ₹{paymentModeData.netBanking.amount.toLocaleString()} /
-                              {paymentModeData.netBanking.count}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>EPOD</Text>
-
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              ₹{paymentModeData.epod.amount.toLocaleString()} /
-                              {paymentModeData.epod.count}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>POD</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              ₹{paymentModeData.pod.amount.toLocaleString()} /
-                              {paymentModeData.pod.count}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-
+                    </View>
+                  </Container>
                 </View>
-              ) : (
-                <View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>Sales Volume</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}> {dashboardDetails.totalQtySoldDS}</Text>
-                          </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/tipper%20loaded.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>Vehicle Onboard</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            {salesData.vehiclesOnboard}
+                          </Text>
                         </View>
                       </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>UPI</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              ₹{dashboardDetails.paymentModes.UPI?.amount?.toLocaleString() || 0}/
-                              {dashboardDetails.paymentModes.UPI?.count || 0}
-
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>EPOD</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              {dashboardDetails.paymentModes.EPOD?.amount?.toLocaleString() || 0}/
-                              {dashboardDetails.paymentModes.EPOD?.count || 0}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>POD</Text>
-
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              {dashboardDetails.paymentModes.PAYONDELIVERY?.amount?.toLocaleString() || 0}/
-                              {dashboardDetails.paymentModes.PAYONDELIVERY?.count || 0}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-                  <View style={{ justifyContent: "center", alignItems: "center" }}>
-                    <Container height={70} bgColor="white">
-                      <View style={styles.salesDataRow}>
-                        <Image
-                          source={{ uri: "https://picsum.photos/id/237/200/300" }}
-                          style={styles.salesDataIcon} />
-                        <View style={styles.salesDataInfo}>
-                          <View style={{ paddingHorizontal: 15 }}>
-                            <Text style={styles.infoLabel}>Credit</Text>
-                          </View>
-                          <View>
-                            <Text style={styles.infoValue}>
-                              {dashboardDetails.paymentModes.CREDIT?.amount?.toLocaleString() || 0}/
-                              {dashboardDetails.paymentModes.CREDIT?.count || 0}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Container>
-                  </View>
-
+                    </View>
+                  </Container>
                 </View>
-              )}
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/upi.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>UPI</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            ₹{paymentModeData.upi.amount.toLocaleString()} /
+                            {paymentModeData.upi.count}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/netbanking.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>Net Banking</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            ₹
+                            {paymentModeData.netBanking.amount.toLocaleString()}{' '}
+                            /{paymentModeData.netBanking.count}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/epod.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>EPOD</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            ₹{paymentModeData.epod.amount.toLocaleString()} /
+                            {paymentModeData.epod.count}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/complete%20pod.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>POD</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            ₹{paymentModeData.pod.amount.toLocaleString()} /
+                            {paymentModeData.pod.count}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+              </View>
+            ) : (
+              <View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/salesup.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>Sales Volume</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            {' '}
+                            {dashboardDetails.totalQtySoldDS}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/upi.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>UPI</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            ₹
+                            {dashboardDetails.paymentModes.UPI?.amount?.toLocaleString() ||
+                              0}
+                            /{dashboardDetails.paymentModes.UPI?.count || 0}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/epod.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>EPOD</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            {dashboardDetails.paymentModes.EPOD?.amount?.toLocaleString() ||
+                              0}
+                            /{dashboardDetails.paymentModes.EPOD?.count || 0}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/complete%20pod.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>POD</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            {dashboardDetails.paymentModes.PAYONDELIVERY?.amount?.toLocaleString() ||
+                              0}
+                            /
+                            {dashboardDetails.paymentModes.PAYONDELIVERY
+                              ?.count || 0}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Container height={70} bgColor="white">
+                    <View style={styles.salesDataRow}>
+                      <SvgUri
+                        uri={
+                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/credit.svg'
+                        }
+                        height={24}
+                        width={24}
+                      />
+                      <View style={styles.salesDataInfo}>
+                        <View style={{paddingHorizontal: 15}}>
+                          <Text style={styles.infoLabel}>Credit</Text>
+                        </View>
+                        <View>
+                          <Text style={styles.infoValue}>
+                            {dashboardDetails.paymentModes.CREDIT?.amount?.toLocaleString() ||
+                              0}
+                            /{dashboardDetails.paymentModes.CREDIT?.count || 0}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Container>
+                </View>
+              </View>
+            )}
           </View>
           {/*--------------------------------rewards page--------------------------------------------------*/}
           {/* {showRewards && (
@@ -1407,82 +1604,99 @@ const DashAggregates = ({ navigation }) => {
             </View>
           )} */}
 
-
           {/* .........................Reward container................. */}
           {showRewards && (
-            <View style={{ justifyContent: "center", alignItems: "center", marginBottom: 20 }}>
-              <Container bgColor={"#08776E"} >
-                <TouchableOpacity style={styles.buttonR} onPress={() => Alert.alert('Navigate to reward page')}>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, }}>
-                    <Text style={{ fontWeight: "500", color: "white", fontSize: 20 }}>Rewards</Text>
-                    <Image source={{ uri: 'reward' }} style={styles.IconR} />
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginBottom: 20,
+              }}>
+              <Container bgColor={'#08776E'}>
+                <TouchableOpacity
+                  style={styles.buttonR}
+                  onPress={() => Alert.alert('Navigate to reward page')}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      paddingHorizontal: 20,
+                    }}>
+                    <Text
+                      style={{fontWeight: '500', color: 'white', fontSize: 20}}>
+                      Rewards
+                    </Text>
+                    <SvgUri
+                      uri={
+                        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/rewardcup.svg'
+                      }
+                      height={24}
+                      width={24}
+                    />
                   </View>
                 </TouchableOpacity>
               </Container>
             </View>
           )}
-
         </ScrollView>
-
         {renderCalendarModal()}
-
       </ImageBackground>
-    </SafeAreaView >
+    </SafeAreaView>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: '#f5f5f5',
   },
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#298573",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#298573',
     padding: 20,
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
   },
   headerText: {
-    color: "white",
+    color: 'white',
     fontSize: 18,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
   scrollView: {
     // flex: 1,
     // marginBottom: 100
   },
   loaderContainer: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     right: 0,
     top: 0,
     bottom: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.7)", // semi-transparent white
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.7)', // semi-transparent white
   },
   dateSelector: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 15,
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
     // borderBottomWidth: 1,
     // borderBottomColor: "#e0e0e0",
-
   },
   branchSelector: {
     flex: 1,
     marginRight: 10,
   },
   dateRange: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#26a69a",
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 0.5,
+    borderColor: 'gray',
     borderRadius: 5,
     padding: 10,
     flex: 1,
@@ -1491,22 +1705,22 @@ const styles = StyleSheet.create({
     flex: 2,
   },
   dateRangeText: {
-    color: "white",
+    color: '#000000',
     marginRight: 5,
     flex: 1,
   },
   // -----------------------add hdfc------------
   imagebutton: {
-    width: "100%",
+    width: '100%',
     height: 100,
     borderRadius: 10,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   backgroundImage: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    resizeMode: "contain",
+    justifyContent: 'center',
+    alignItems: 'center',
+    resizeMode: 'contain',
   },
 
   // ======================================card code
@@ -1528,12 +1742,10 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     height: 42,
-    width: 42
-
+    width: 42,
   },
   statText: {
-    marginTop: 5
-
+    marginTop: 5,
   },
   statLabel: {
     color: 'white',
@@ -1556,30 +1768,27 @@ const styles = StyleSheet.create({
     padding: 10,
     // paddingVertical: 20,
     borderRadius: 10,
-    justifyContent: "center",
+    justifyContent: 'center',
     marginVertical: 10,
-    height: "full",
+    height: 'full',
     width: SCREEN_WIDTH / 1.08,
   },
   hdfccard: {
     height: 60,
     width: 60,
-    backgroundColor: "#FBFBFB",
+
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 30,
-    backgroundColor: "black"
   },
   hdfcIcon: {
     height: 40,
     width: 40,
-    backgroundColor: "white",
-    resizeMode: 'contain',
 
+    resizeMode: 'contain',
   },
   textcard: {
     height: 25,
-    width: "50%",
+    width: '50%',
     backgroundColor: '#C8C8C8',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1595,7 +1804,7 @@ const styles = StyleSheet.create({
   arrowcard: {
     height: 20,
     width: 40,
-    backgroundColor: '#C8C8C8',
+
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 15,
@@ -1604,10 +1813,10 @@ const styles = StyleSheet.create({
 
   largeContainer: {
     padding: 15,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "transparent",
-    backgroundColor: "red"
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+    backgroundColor: 'red',
   },
   cancellationContent: {
     flex: 1,
@@ -1618,21 +1827,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     paddingHorizontal: 20,
-    paddingVertical: 10
-
+    paddingVertical: 10,
   },
   cancellationTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
-    color: "black",
-
+    color: 'black',
   },
   cancellationTotal: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#fff',
-    color: "black",
+    color: 'black',
     textAlignVertical: 'center',
   },
   cancellationRow: {
@@ -1640,7 +1847,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 5,
-    backgroundColor: "white"
+    backgroundColor: 'white',
   },
   cancellationText: {
     fontSize: 13,
@@ -1663,25 +1870,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     // gap: 10,
     // backgroundColor: "red",
-
   },
   revenueCardContent: {
     padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
     // backgroundColor:"red"
-    paddingHorizontal: 20
+    paddingHorizontal: 20,
   },
   revenueInfo: {
     flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-between"
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   revenueIcon: {
     width: 24,
     height: 24,
     tintColor: 'white',
-    backgroundColor: "black"
+    backgroundColor: 'black',
   },
   revenueAmount: {
     color: 'white',
@@ -1692,9 +1898,8 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 14,
     // marginTop: 5,
-    paddingHorizontal: 15
+    paddingHorizontal: 15,
   },
-
 
   //-----------------------------------------BOTTOM CODE
 
@@ -1703,7 +1908,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 15,
     // backgroundColor: "red",
-    paddingBottom: 15
+    paddingBottom: 15,
   },
   tabText: {
     fontSize: 16,
@@ -1714,21 +1919,21 @@ const styles = StyleSheet.create({
   },
   salesDataRow: {
     // flexDirection:"column",
-    flexDirection: "row",
+    flexDirection: 'row',
     padding: 15,
     alignItems: 'center',
   },
   salesDataInfo: {
     flex: 1,
-    flexDirection: "column",
-    flexDirection: "row",
-    justifyContent: "space-between"
+    flexDirection: 'column',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   salesDataIcon: {
     width: 40,
     height: 40,
     // backgroundColor: "red",
-    resizeMode: "contain"
+    resizeMode: 'contain',
   },
 
   //-----------------------------------------------------------REWARDS ICON
@@ -1736,10 +1941,10 @@ const styles = StyleSheet.create({
   buttonR: {
     padding: 10,
     borderRadius: 10,
-    backgroundColor: "#08776E",
-    justifyContent: "center",
+    backgroundColor: '#08776E',
+    justifyContent: 'center',
     marginVertical: 10,
-    height: "full",
+    height: 'full',
     width: SCREEN_WIDTH / 1.08,
     // backgroundColor: "red"
   },
@@ -1755,28 +1960,28 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   infoGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
     padding: 10,
   },
   infoItem: {
-    width: "48%",
-    backgroundColor: "white",
+    width: '48%',
+    backgroundColor: 'white',
     padding: 15,
     marginBottom: 10,
     borderRadius: 5,
-    alignItems: "center",
+    alignItems: 'center',
   },
   infoLabel: {
-    textAlign: "center",
+    textAlign: 'center',
     marginTop: 5,
-    fontWeight: 600
+    fontWeight: 600,
   },
   infoValue: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginTop: 5,
-    paddingHorizontal: 30
+    paddingHorizontal: 30,
   },
   infoIcon: {
     width: 40,
@@ -1789,16 +1994,16 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 5,
     borderWidth: 2,
-    borderColor: "#08776E"
+    borderColor: '#08776E',
   },
   directSalesCard: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     borderRadius: 8,
     padding: 15,
     marginBottom: 10,
-    backgroundColor: "#08776E",
+    backgroundColor: '#08776E',
   },
   directSalesContent: {
     flex: 1,
@@ -1806,29 +2011,29 @@ const styles = StyleSheet.create({
   },
   directSalesLabel: {
     fontSize: 16,
-    color: "#333",
-    color: "white"
+    color: '#333',
+    color: 'white',
   },
   directSalesValue: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#000",
+    fontWeight: 'bold',
+    color: '#000',
     marginTop: 5,
     // backgroundColor:"blue"
-    color: "white"
+    color: 'white',
   },
   directSalesIcon: {
     width: 50,
     height: 50,
   },
   servcustIcon: {
-    width: "40%",
+    width: '40%',
     height: 30,
-    resizeMode: "contain",
+    resizeMode: 'contain',
   },
   dropdown: {
     height: 45,
-    borderColor: "gray",
+    borderColor: 'gray',
     borderWidth: 0.5,
     borderRadius: 8,
     paddingHorizontal: 8,
@@ -1862,44 +2067,43 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   calendarContainer: {
-    backgroundColor: "white",
+    backgroundColor: 'white',
     borderRadius: 10,
     padding: 20,
-    width: "90%",
+    width: '90%',
   },
   closeButton: {
     marginTop: 10,
     padding: 10,
-    backgroundColor: "#298573",
+    backgroundColor: '#298573',
     borderRadius: 5,
-    alignItems: "center",
+    alignItems: 'center',
   },
   closeButtonText: {
-    color: "white",
-    fontWeight: "bold",
+    color: 'white',
+    fontWeight: 'bold',
   },
   notificationBadge: {
-    position: "absolute",
+    position: 'absolute',
     right: -6,
     top: -3,
-    backgroundColor: "red",
+    backgroundColor: 'red',
     borderRadius: 9,
     width: 18,
     height: 18,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   notificationCount: {
-    color: "white",
+    color: 'white',
     fontSize: 12,
-    fontWeight: "bold",
+    fontWeight: 'bold',
   },
-
 });
 
 export default DashAggregates;

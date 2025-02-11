@@ -38,13 +38,16 @@ import {useBottomSheetModal} from '@gorhom/bottom-sheet';
 import SuccessBottomSheet from '../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../Components/SuccessPage';
 import CallButtons from '../../../Components/CallButtons';
+import { storeDateRange } from '../../../Redux/slices/DashboardSlice';
 
 const DispatchOrders = ({route}) => {
   const {userDetails} = useSelector(state => state.Auth);
   const {DispatchOrders, isLoading, moreData, SingleOrderDetails} = useSelector(
     state => state.Sale,
   );
-  const {branchId} = useSelector(state => state.Dash);
+  const {branchId, selectedBranch, dateRange} = useSelector(
+    state => state.Dash,
+  );
   const dispatch = useDispatch();
   const {dismissAll} = useBottomSheetModal();
   const {name} = route.params;
@@ -67,13 +70,21 @@ const DispatchOrders = ({route}) => {
   const payload = useMemo(
     () => ({
       companyId: userDetails?.['custom:companyId'],
-      branchId: branchId ? branchId : null,
+      branchId: selectedBranch ? selectedBranch : branchId ? branchId : null,
       currentPage: page,
       limit: 10,
       categoryType: 'stoneaggregate',
       toggleStatus: true,
-      startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
-      endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
+      startDate: dateRange?.startDate
+        ? dateRange.startDate
+        : dateSelected
+        ? moment(startDate).format('YYYY-MM-DD')
+        : null,
+      endDate: dateRange?.endDate
+        ? dateRange.endDate
+        : dateSelected
+        ? moment(endDate).format('YYYY-MM-DD')
+        : null,
       orderStatus: name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
       paymentMode:
@@ -94,6 +105,7 @@ const DispatchOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
+      dateRange
     ],
   );
 
@@ -156,6 +168,12 @@ const DispatchOrders = ({route}) => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
+     dispatch(
+          storeDateRange({
+            startDate: null,
+            endDate: null,
+          }),
+        );
     dispatch(
       GetDispatchOrders(
         'orders/ordersAlongWithPaginationAndFilters',

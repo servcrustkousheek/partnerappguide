@@ -38,6 +38,7 @@ import AddTrip from './OrdersBottomsSheets/AddTrip';
 import {useBottomSheetModal} from '@gorhom/bottom-sheet';
 import ManualDCNumber from './OrdersBottomsSheets/ManualDCNumber';
 import CallButtons from '../../../Components/CallButtons';
+import {storeDateRange} from '../../../Redux/slices/DashboardSlice';
 
 const ConfirmedOrders = ({route}) => {
   const {AuthUser, userDetails} = useSelector(state => state.Auth);
@@ -48,7 +49,9 @@ const ConfirmedOrders = ({route}) => {
     SingleOrderDetails,
     isBottomSheetDismissed,
   } = useSelector(state => state.Sale);
-  const {branchId} = useSelector(state => state.Dash);
+  const {branchId, selectedBranch, dateRange} = useSelector(
+    state => state.Dash,
+  );
   const dispatch = useDispatch();
   const {dismissAll} = useBottomSheetModal();
   const {name} = route.params;
@@ -75,14 +78,22 @@ const ConfirmedOrders = ({route}) => {
   const payload = useMemo(
     () => ({
       companyId: userDetails?.['custom:companyId'],
-      branchId: branchId ? branchId : null,
+      branchId: selectedBranch ? selectedBranch : branchId ? branchId : null,
       currentPage: page,
       limit: 10,
       categoryType: 'stoneaggregate',
       toggleStatus: true,
 
-      startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
-      endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
+      startDate: dateRange?.startDate
+        ? dateRange.startDate
+        : dateSelected
+        ? moment(startDate).format('YYYY-MM-DD')
+        : null,
+      endDate: dateRange?.endDate
+        ? dateRange.endDate
+        : dateSelected
+        ? moment(endDate).format('YYYY-MM-DD')
+        : null,
       orderStatus: name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
       paymentMode:
@@ -103,6 +114,7 @@ const ConfirmedOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
+      dateRange,
     ],
   );
 
@@ -167,6 +179,12 @@ const ConfirmedOrders = ({route}) => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
+    dispatch(
+      storeDateRange({
+        startDate: null,
+        endDate: null,
+      }),
+    );
     dispatch(
       GetConfirmedOrders(
         'orders/ordersAlongWithPaginationAndFilters',
@@ -318,7 +336,6 @@ const ConfirmedOrders = ({route}) => {
             uri={
               'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Filter%20Black.svg'
             }
-            
           />
           <Text>Filter</Text>
         </View>
@@ -326,7 +343,6 @@ const ConfirmedOrders = ({route}) => {
           uri={
             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Drop%20Down.svg'
           }
-        
         />
       </TouchableOpacity>
       <View>

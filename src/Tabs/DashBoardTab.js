@@ -114,7 +114,9 @@ const DashBoardTab = () => {
               {route.key === 'first' && (
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates.svg'
+                    isActive
+                      ? 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates%20white.svg'
+                      : 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates%20Black.svg'
                   }
                   resizeMode="contain"
                   style={{height: 22, width: 22}}
@@ -125,7 +127,9 @@ const DashBoardTab = () => {
               {route.key === 'second' && (
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks.svg'
+                    isActive
+                      ? 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks%20White.svg'
+                      : 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks%20Black.svg'
                   }
                   resizeMode="contain"
                   style={{height: 22, width: 42}}

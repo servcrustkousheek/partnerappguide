@@ -31,17 +31,19 @@ import {PaymentMode, PayStatus} from '../../../Utils/Status';
 import moment from 'moment';
 
 import RenderCancelledItems from './RenderPages/RenderCancelledItems';
+import {storeDateRange} from '../../../Redux/slices/DashboardSlice';
 
 const CancelledOrders = ({route}) => {
   const {AuthUser, userDetails} = useSelector(state => state.Auth);
   const {CancelledOrders, isLoading, moreData, SingleOrderDetails} =
     useSelector(state => state.Sale);
-  const {branchId} = useSelector(state => state.Dash);
+  const {branchId, selectedBranch, dateRange} = useSelector(
+    state => state.Dash,
+  );
   const dispatch = useDispatch();
   const {name} = route.params;
   const [page, SetPage] = useState(1);
 
-  const [openFilterSheet, setFilterSheet] = React.useState(false);
   const [startDate, setStartDate] = useState(moment());
   const [endDate, setEndDate] = useState(moment());
   const [isStartDatePickerOpen, setStartDatePickerOpen] = useState(false);
@@ -56,13 +58,21 @@ const CancelledOrders = ({route}) => {
   const payload = useMemo(
     () => ({
       companyId: userDetails?.['custom:companyId'],
-      branchId: branchId ? branchId : null,
+      branchId: selectedBranch ? selectedBranch : branchId ? branchId : null,
       currentPage: page,
       limit: 10,
       categoryType: 'stoneaggregate',
       toggleStatus: true,
-      startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
-      endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
+      startDate: dateRange?.startDate
+        ? dateRange.startDate
+        : dateSelected
+        ? moment(startDate).format('YYYY-MM-DD')
+        : null,
+      endDate: dateRange?.endDate
+        ? dateRange.endDate
+        : dateSelected
+        ? moment(endDate).format('YYYY-MM-DD')
+        : null,
       orderStatus: name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
       paymentMode:
@@ -83,6 +93,7 @@ const CancelledOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
+      dateRange,
     ],
   );
 
@@ -145,6 +156,12 @@ const CancelledOrders = ({route}) => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
+    dispatch(
+      storeDateRange({
+        startDate: null,
+        endDate: null,
+      }),
+    );
     console.log(payload);
     dispatch(
       GetCancelledOrders(

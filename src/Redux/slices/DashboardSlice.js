@@ -128,20 +128,6 @@ import {createSlice} from '@reduxjs/toolkit';
 import {GetDataRequest} from '../../Utils/APIKit';
 import {handleApiError} from '../../ErrorScreens/HandleErrors';
 
-const initialState = {
-  isLoading: false,
-  error: null,
-  branchesList: [],
-  lastUpdated: null,
-  selectedBranch: null,
-  filters: {
-    dateRange: {
-      startDate: null,
-      endDate: null,
-    },
-  },
-};
-
 const dashboardSlice = createSlice({
   name: 'Dash',
   initialState: {
@@ -149,6 +135,11 @@ const dashboardSlice = createSlice({
     error: null,
     branchesList: [],
     branchId: null,
+    selectedBranch: null,
+    dateRange: {
+      startDate: null,
+      endDate: null,
+    },
   },
   reducers: {
     startLoading: state => {
@@ -170,6 +161,15 @@ const dashboardSlice = createSlice({
     StoreBranchId(state, action) {
       state.branchId = action.payload;
     },
+    StoreSelectedBranchId(state, action) {
+      state.selectedBranch = action.payload;
+    },
+    storeDateRange(state, action) {
+      state.dateRange = {
+        startDate: action.payload.startDate,
+        endDate: action.payload.endDate,
+      };
+    },
   },
 });
 
@@ -179,6 +179,8 @@ export const {
   hasError,
   getBranchesListSuccess,
   StoreBranchId,
+  StoreSelectedBranchId,
+  storeDateRange
 } = dashboardSlice.actions;
 
 export const GetBranchesList =

@@ -130,7 +130,7 @@ const Header = props => {
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <Pressable>
+          {/* <Pressable>
             <SvgUri
               uri={
                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
@@ -138,7 +138,7 @@ const Header = props => {
               style={{width: 24, height: 24}}
               resizeMode="contain"
             />
-          </Pressable>
+          </Pressable> */}
           <Pressable>
             <SvgUri
               uri={

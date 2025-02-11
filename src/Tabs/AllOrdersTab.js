@@ -15,6 +15,7 @@ import OrdersBricks from '../Pages/MyOrders/OrdersBricks';
 import {dispatch} from '../Redux/store';
 import {IsTabPressed} from '../Redux/slices/SalesSlice';
 import {IsTabBricksPressed} from '../Redux/slices/BricksSalesSlice';
+import {SvgUri} from 'react-native-svg';
 
 const styles = StyleSheet.create({
   tabBar: {
@@ -122,8 +123,12 @@ const AllOrdersTab = () => {
                 {route.title}
               </Animated.Text>
               {route.key === 'first' && (
-                <Image
-                  source={{uri: 'aggerator'}}
+                <SvgUri
+                  uri={
+                    isActive
+                      ? 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates%20white.svg'
+                      : 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates%20Black.svg'
+                  }
                   resizeMode="contain"
                   style={{height: 22, width: 22}}
                   tintColor={isActive ? 'white' : 'black'}
@@ -131,10 +136,14 @@ const AllOrdersTab = () => {
               )}
 
               {route.key === 'second' && (
-                <Image
-                  source={{uri: 'bricks'}}
+                <SvgUri
+                  uri={
+                    isActive
+                      ? 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks%20White.svg'
+                      : 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks%20Black.svg'
+                  }
                   resizeMode="contain"
-                  style={{height: 22, width: 22}}
+                  style={{height: 22, width: 42}}
                   tintColor={isActive ? 'white' : 'black'}
                 />
               )}

@@ -8,13 +8,14 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import React from 'react';
-import { BRANDCOLOR, COLORS } from '../../Utils/Colors';
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
-import { useNavigation } from '@react-navigation/native';
-import { cognitoPool } from '../../Utils/cognito-pool';
-import { useDispatch } from 'react-redux';
-import { logoutSuccess } from '../../Redux/slices/AuthSlice';
+import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
+import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
+import {useNavigation} from '@react-navigation/native';
+import {cognitoPool} from '../../Utils/cognito-pool';
+import {useDispatch} from 'react-redux';
+import {logoutSuccess} from '../../Redux/slices/AuthSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {SvgUri} from 'react-native-svg';
 
 const Profile = () => {
   const navigation = useNavigation();
@@ -26,8 +27,16 @@ const Profile = () => {
         barStyle={'light-content'}
         animated
       />
-      <Pressable style={styles.container} onPress={() => navigation.navigate('footer')}>
-        <Image source={{ uri: 'back' }} style={styles.icon} resizeMode='contain' />
+      <Pressable
+        style={styles.container}
+        onPress={() => navigation.navigate('footer')}>
+        <SvgUri
+          uri={
+            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrowbackwhite.svg'
+          }
+          height={28}
+          width={28}
+        />
       </Pressable>
       <View style={styles.bottomsSheet}>
         <View style={styles.profile}>
@@ -67,7 +76,7 @@ const Profile = () => {
             <Text style={styles.rewardstext}>Total Orders</Text>
           </View>
         </View>
-        <View style={[styles.mpinContainer, { marginTop: 20 }]}>
+        {/* <View style={[styles.mpinContainer, { marginTop: 20 }]}>
           <View
             style={{
               flexDirection: 'row',
@@ -94,7 +103,7 @@ const Profile = () => {
               resizeMode="contain"
             />
           </Pressable>
-        </View>
+        </View> */}
         <View style={[styles.mpinContainer]}>
           <View
             style={{
@@ -107,19 +116,29 @@ const Profile = () => {
               style={{
                 height: 60,
                 width: 60,
-                borderWidth: 1,
+                borderWidth: 1.5,
                 borderRadius: 30,
                 borderColor: '#D6FA84',
-              }}></View>
-            <Text style={{ fontSize: 16, color: '#181818', fontWeight: '600' }}>
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/notification.svg'
+                }
+              />
+            </View>
+            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
               Master Settings
             </Text>
           </View>
           <Pressable onPress={() => navigation.navigate('master')}>
-            <Image
-              source={{ uri: 'rightarrow' }}
-              style={{ height: 24, width: 24 }}
-              resizeMode="contain"
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrow.svg'
+              }
+              height={26}
+              width={26}
             />
           </Pressable>
         </View>
@@ -135,25 +154,34 @@ const Profile = () => {
               style={{
                 height: 60,
                 width: 60,
-                borderWidth: 1,
+                borderWidth: 1.5,
                 borderRadius: 30,
                 borderColor: '#F3DDDC',
-              }}></View>
-            <Text style={{ fontSize: 16, color: '#D67976', fontWeight: '600' }}>
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/logout.svg'
+                }
+              />
+            </View>
+            <Text style={{fontSize: 16, color: '#D67976', fontWeight: '600'}}>
               LogOut
             </Text>
           </View>
-          <TouchableOpacity onPress={async() => {
-            cognitoPool.getCurrentUser().signOut();
-            dispatch(logoutSuccess())
-            await AsyncStorage.clear()
-
-          }}>
-            <Image
-              source={{ uri: 'rightarrow' }}
-              style={{ height: 24, width: 24 }}
-              resizeMode="contain"
-              tintColor={'#D67976'}
+          <TouchableOpacity
+            onPress={async () => {
+              cognitoPool.getCurrentUser().signOut();
+              dispatch(logoutSuccess());
+              await AsyncStorage.clear();
+            }}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrowred.svg'
+              }
+              height={32}
+              width={32}
             />
           </TouchableOpacity>
         </View>
