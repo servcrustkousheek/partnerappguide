@@ -7,6 +7,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import ProductsTab from '../../Components/MasterTabs/ProductsTab';
 import QuantityTab from '../../Components/MasterTabs/QuantityTab';
 import LogisticsTab from '../../Components/MasterTabs/LogisticsTab';
+import LinearGradient from 'react-native-linear-gradient';
 
 
 
@@ -110,6 +111,7 @@ const MasterAggregates = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={styles.linear} >
       {showDropdown && branchesData.length > 0 && (
         <View style={styles.dropdownContainer}>
           <Dropdown
@@ -134,6 +136,7 @@ const MasterAggregates = () => {
           {renderTabContent()}
         </View>
       )}
+      </LinearGradient>
     </SafeAreaView>
   );
 };
@@ -141,7 +144,10 @@ const MasterAggregates = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+   // backgroundColor: '#fff',
+  },
+  linear:{
+    flex: 1,
   },
   container: {
     flex: 1,

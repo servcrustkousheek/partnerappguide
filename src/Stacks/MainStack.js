@@ -48,7 +48,7 @@ const MainStack = () => {
           name="master"
           component={Master}
           options={{
-            contentStyle: {backgroundColor: BRANDCOLOR},
+            contentStyle: {backgroundColor: 'transparent'},
           }}
         />
         <Stack.Group>

@@ -129,11 +129,15 @@ const ProductsTab = ({ branchId, companyId }) => {
       }
     }, [branchId, companyId])
   );
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    getProducts().finally(() => setRefreshing(false));
-  }, [getProducts]);
+// Then update the onRefresh function to properly handle the promise
+const onRefresh = useCallback(async () => {
+  setRefreshing(true);
+  try {
+    await getProducts();
+  } finally {
+    setRefreshing(false);
+  }
+}, [getProducts]);
 
 
 
