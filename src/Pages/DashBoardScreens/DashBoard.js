@@ -140,7 +140,13 @@ const DashBoard = () => {
 
   useEffect(() => {
     console.log("Dashboard :: ", BranchesCount);
-    const categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
+    
+    var categoriesString = ''
+    if(BranchesCount?.[0]?.roleName === "admin"){
+      categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
+    }else{
+      categoriesString = BranchesCount?.[0]?.userBranchCategoryType;
+    }
 
     if (!categoriesString) {
       return;

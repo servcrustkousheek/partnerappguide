@@ -634,13 +634,13 @@ import DeviceInfo from 'react-native-device-info';
 import {SCREEN_WIDTH} from '../../Utils/Dimensions';
 import {useDispatch} from 'react-redux';
 import {store} from '../../Redux/store';
-
 import {
   storeAuthUser,
   storeBranchesCount,
   storeUserDetails,
 } from '../../Redux/slices/AuthSlice';
 import Loading from '../../Components/Loading';
+import { StoreBranchId } from '../../Redux/slices/DashboardSlice';
 
 const uuidv4 = () => {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {

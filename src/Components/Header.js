@@ -1,13 +1,16 @@
-import {View, Text, StyleSheet, StatusBar, Pressable} from 'react-native';
+import {View, Text, StyleSheet, StatusBar, Pressable, TouchableOpacity} from 'react-native';
 import React from 'react';
 
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 import {useNavigation} from '@react-navigation/native';
 import {SvgUri} from 'react-native-svg';
+import { useSelector } from 'react-redux';
 
 const Header = props => {
   const {route} = props;
+  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
   const navigation = useNavigation();
+  console.log("profile userdetails data :: ",userDetails,userDetails?.["cognito:username"])
   const getHeaderTitle = () => {
     switch (route?.name) {
       case 'placedorders':
@@ -101,7 +104,7 @@ const Header = props => {
         ) && (
           <View style={{paddingHorizontal: 10}}>
             <Text style={styles.SmallText}>Welcome Back</Text>
-            <Text style={styles.largeText}>Rupendra</Text>
+            <Text style={styles.largeText}>{userDetails?.["cognito:username"]}</Text>
           </View>
         )}
         {!['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
@@ -151,15 +154,18 @@ const Header = props => {
               resizeMode="contain"
             />
           </Pressable>
-          <Pressable onPress={() => navigation.navigate('profile')}>
+          <TouchableOpacity onPress={() => navigation.navigate('profile')}  >
             <SvgUri
               uri={
-                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/3%20Dots.svg'
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/profilecircle.svg'
               }
-              style={{width: 24, height: 24}}
+              height={26}
+              width={26}
               resizeMode="contain"
+ 
             />
-          </Pressable>
+ 
+          </TouchableOpacity>
         </View>
       </View>
     </>

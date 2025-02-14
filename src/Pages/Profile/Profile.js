@@ -6,18 +6,26 @@ import {
   StyleSheet,
   Pressable,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import React from 'react';
-import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
-import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
-import {useNavigation} from '@react-navigation/native';
-import {cognitoPool} from '../../Utils/cognito-pool';
-import {useDispatch} from 'react-redux';
-import {logoutSuccess} from '../../Redux/slices/AuthSlice';
+import { BRANDCOLOR, COLORS } from '../../Utils/Colors';
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
+import { useNavigation } from '@react-navigation/native';
+import { cognitoPool } from '../../Utils/cognito-pool';
+import { useDispatch, useSelector } from 'react-redux';
+import { logoutSuccess } from '../../Redux/slices/AuthSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {SvgUri} from 'react-native-svg';
+import { SvgUri } from 'react-native-svg';
+import { logoutDashboardall } from '../../Redux/slices/DashboardSlice';
 
 const Profile = () => {
+  const { rewardShow, rewardsData } = useSelector(state => state.Profile);
+  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
+
+  console.log("rewardsData1:", rewardsData, rewardShow);
+
+  console.log("showrewards1:", rewardShow);
   const navigation = useNavigation();
   const dispatch = useDispatch();
   return (
@@ -39,16 +47,33 @@ const Profile = () => {
         />
       </Pressable>
       <View style={styles.bottomsSheet}>
+
+
+
         <View style={styles.profile}>
-          <View style={styles.profileImage}></View>
-        </View>
-        <View style={styles.namePlate}>
-          <Text style={styles.nametext}>Rupendra</Text>
-          <View style={styles.boxcontainer}>
-            <Text style={styles.gamiltext}>Rupendhra@gmail.com</Text>
+          <View style={styles.profileImage}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/profilecircle.svg'
+              }
+              height={100}
+              width={100}
+            />
+            {/* <Text>
+              image</Text>*/}
           </View>
         </View>
-        <View style={styles.rewardsContainer}>
+
+
+
+
+        <View style={styles.namePlate}>
+          <Text style={styles.nametext}>{userDetails?.["cognito:username"]}</Text>
+          <View style={styles.boxcontainer}>
+            <Text style={styles.gamiltext}>{userDetails?.email}</Text>
+          </View>
+        </View>
+        {rewardShow && <View style={styles.rewardsContainer}>
           <View style={styles.rewardBox}>
             <Text
               style={{
@@ -57,7 +82,11 @@ const Profile = () => {
                 fontWeight: '600',
                 textAlign: 'center',
               }}>
-              100
+              {/* {rewardsData?.totalReferralEarningsPoints
+              } */}
+              ₹{Math.round(rewardsData?.totalReferralEarningsAmount)}
+
+
             </Text>
 
             <Text style={styles.rewardstext}>Total Rewards</Text>
@@ -75,7 +104,7 @@ const Profile = () => {
 
             <Text style={styles.rewardstext}>Total Orders</Text>
           </View>
-        </View>
+        </View>}
         {/* <View style={[styles.mpinContainer, { marginTop: 20 }]}>
           <View
             style={{
@@ -128,7 +157,7 @@ const Profile = () => {
                 }
               />
             </View>
-            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
+            <Text style={{ fontSize: 16, color: '#181818', fontWeight: '600' }}>
               Master Settings
             </Text>
           </View>
@@ -166,15 +195,31 @@ const Profile = () => {
                 }
               />
             </View>
-            <Text style={{fontSize: 16, color: '#D67976', fontWeight: '600'}}>
+            <Text style={{ fontSize: 16, color: '#D67976', fontWeight: '600' }}>
               LogOut
             </Text>
           </View>
           <TouchableOpacity
-            onPress={async () => {
-              cognitoPool.getCurrentUser().signOut();
-              dispatch(logoutSuccess());
-              await AsyncStorage.clear();
+            onPress={() => {
+              Alert.alert(
+                "Logout Confirmation",
+                "Are you sure you want to log out?",
+                [
+                  {
+                    text: "Cancel",
+                    style: "cancel"
+                  },
+                  {
+                    text: "Logout",
+                    onPress: async () => {
+                      cognitoPool.getCurrentUser().signOut();
+                      dispatch(logoutSuccess());
+                      dispatch(logoutDashboardall());
+                      await AsyncStorage.clear();
+                    }
+                  }
+                ]
+              );
             }}>
             <SvgUri
               uri={
@@ -229,6 +274,8 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     backgroundColor: '#D1DFC3',
     alignSelf: 'center',
+    justifyContent: "center",
+    alignItems: "center"
   },
   namePlate: {
     marginTop: 80,

@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useCallback} from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,27 +12,29 @@ import {
   ImageBackground,
   Alert,
 } from 'react-native';
-import {Dropdown} from 'react-native-element-dropdown';
-import {Calendar} from 'react-native-calendars';
-import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import { Dropdown } from 'react-native-element-dropdown';
+import { Calendar } from 'react-native-calendars';
+import { GetDataRequest, PostDataRequest } from '../../Utils/APIKit';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import Loading from '../../Components/Loading';
-import {useDispatch, useSelector} from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   GetBranchesList,
   storeDateRange,
   StoreSelectedBranchId,
 } from '../../Redux/slices/DashboardSlice';
-import {cognitoPool} from '../../Utils/cognito-pool';
-import {logoutSuccess} from '../../Redux/slices/AuthSlice';
+import { cognitoPool } from '../../Utils/cognito-pool';
+import { logoutSuccess } from '../../Redux/slices/AuthSlice';
 import Card from '../../Components/Card';
 import Container from '../../Components/Container';
 import Button from '../../Components/Button';
-import {SCREEN_WIDTH} from '../../Utils/Dimensions';
-import {SvgUri} from 'react-native-svg';
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
+import { SvgUri } from 'react-native-svg';
+import LinearGradient from 'react-native-linear-gradient';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
 const calculatePercentage = (value, total) => {
   if (!total || total === 0) return '0.0';
   return ((value / total) * 100).toFixed(1);
@@ -40,8 +42,8 @@ const calculatePercentage = (value, total) => {
 
 const DashAggregates = () => {
   const dispatch = useDispatch();
-  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
-  const {branchesList} = useSelector(state => state.Dash);
+  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
+  const { branchesList } = useSelector(state => state.Dash);
   // Add this state variable at the top with your other state declarations
   const [isInitialBranchSetup, setIsInitialBranchSetup] = useState(false);
 
@@ -101,26 +103,26 @@ const DashAggregates = () => {
   const [salesData, setSalesData] = useState({
     quantitySold: 0,
     vehiclesOnboard: 0,
-    netBanking: {amount: 0, count: 0},
-    upi: {amount: 0, count: 0},
-    epod: {amount: 0, count: 0},
-    pod: {amount: 0, count: 0},
+    netBanking: { amount: 0, count: 0 },
+    upi: { amount: 0, count: 0 },
+    epod: { amount: 0, count: 0 },
+    pod: { amount: 0, count: 0 },
   });
 
   const [directSales, setDirectSales] = useState({
     salesVolume: 0,
-    upi: {amount: 0, count: 0},
-    epod: {amount: 0, count: 0},
-    pod: {amount: 0, count: 0},
-    credit: {amount: 0, count: 0},
+    upi: { amount: 0, count: 0 },
+    epod: { amount: 0, count: 0 },
+    pod: { amount: 0, count: 0 },
+    credit: { amount: 0, count: 0 },
   });
 
   // Add new state for payment mode data
   const [paymentModeData, setPaymentModeData] = useState({
-    netBanking: {amount: 0, count: 0},
-    upi: {amount: 0, count: 0},
-    epod: {amount: 0, count: 0},
-    pod: {amount: 0, count: 0},
+    netBanking: { amount: 0, count: 0 },
+    upi: { amount: 0, count: 0 },
+    epod: { amount: 0, count: 0 },
+    pod: { amount: 0, count: 0 },
   });
 
   const [dashboardDetails, setDashboardDetails] = useState({
@@ -135,8 +137,8 @@ const DashAggregates = () => {
       consumerapp: 0,
     },
     paymentModes: {
-      CREDIT: {amount: 0, count: 0},
-      PAYONDELIVERY: {amount: 0, count: 0},
+      CREDIT: { amount: 0, count: 0 },
+      PAYONDELIVERY: { amount: 0, count: 0 },
     },
     topSellingProducts: {},
     totalQtySoldDS: 0,
@@ -144,48 +146,7 @@ const DashAggregates = () => {
 
   const [showRewards, setShowRewards] = useState(false);
 
-  const handleApiError = async (error, customErrorMessage) => {
-    if (error.response) {
-      console.log('Error Response:', error.response.data);
-      console.log('Status Code:', error.response.status);
-
-      // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
-      if (
-        error.response.data.errorMesssge ||
-        error.response.data.errorMessage === 'Not Authorized' ||
-        'NotAuthorized' ||
-        'Unauthorized'
-      ) {
-        Toast.show({
-          type: 'error',
-          text1: 'Not Authorized',
-          text2: 'Please log in again.',
-        });
-        await logoutUser();
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: error.response.data || customErrorMessage,
-        });
-      }
-    } else if (error.request) {
-      console.log('No response received:', error.request);
-      Toast.show({
-        type: 'error',
-        text1: 'Network Error',
-        text2: 'No response received from the server.',
-      });
-    } else {
-      console.log('Error setting up the request:', error.message);
-      Toast.show({
-        type: 'error',
-        text1: 'Request Error',
-        text2: 'An error occurred while setting up the request.',
-      });
-    }
-  };
-
+  
   const logoutUser = async () => {
     cognitoPool.getCurrentUser().signOut();
     dispatch(logoutSuccess());
@@ -215,21 +176,22 @@ const DashAggregates = () => {
     if (branchesList?.length > 0) {
       console.log('branchesList2  @@@@@@@@@@ :: ', ' ', branchesList);
       const formattedBranches = [
-        {label: 'All', value: null},
+        { label: 'All', value: null },
         ...branchesList.map(branch => ({
           label: branch.branchName,
           value: branch.id,
         })),
       ];
       setBranches(formattedBranches);
-      // Only set default selection if it hasn't been done before
-      if (!isInitialBranchSetup) {
-        setSelectedBranch(null); // Set to "All" only on initial load
-        dispatch(StoreSelectedBranchId(null));
-        setIsInitialBranchSetup(true);
-      }
+      
+       // Only set default selection if it hasn't been done before
+    if (!isInitialBranchSetup && userRole?.toLowerCase() === 'admin' && BranchesCount?.[0]?.branchesCount > 1) {
+      setSelectedBranch(null);
+      dispatch(StoreSelectedBranchId(null));
+      setIsInitialBranchSetup(true);
     }
-  }, [branchesList]);
+  }
+}, [branchesList, isInitialBranchSetup, userRole, BranchesCount]);
 
   const initializeUserData = async () => {
     if (!userDetails) return;
@@ -238,18 +200,21 @@ const DashAggregates = () => {
     const defaultBranch = userDetails['custom:branchId'];
     const company = userDetails['custom:companyId'];
 
+    const branchCount = BranchesCount?.[0]?.branchesCount || 0;
     setUserRole(role);
     setDefaultBranchId(defaultBranch);
     setCompanyId(company);
-    setBranchesCount(BranchesCount?.data?.[0]?.branchesCount || 0);
+    setBranchesCount(branchesCount);
 
-    // Determine whether to show branch selector
-    const shouldShowBranchSelector =
-      role === 'admin' && BranchesCount?.data?.[0]?.branchesCount > 1;
-    setShowBranchSelector(shouldShowBranchSelector);
+
+    const isAdmin = role === 'admin';
+    const hasMultipleBranches = branchCount > 1;
+    
+     // Show branch selector only for admin with multiple branches
+  setShowBranchSelector(isAdmin && hasMultipleBranches);
 
     // Set selected branch based on conditions
-    if (shouldShowBranchSelector) {
+    if (isAdmin && hasMultipleBranches) {
       await getBranches(company);
       setSelectedBranch(null);
       dispatch(StoreSelectedBranchId(null)); // Set to "All" by default for admin users with multiple branches
@@ -477,14 +442,15 @@ const DashAggregates = () => {
   const getBranchIdForAPI = useCallback(() => {
     // First check if user is admin (case-insensitive)
     const isAdmin = userRole?.toLowerCase() === 'admin';
+    const hasMultipleBranches = BranchesCount?.[0]?.branchesCount > 1;
     // If user is Admin and has multiple branches, and "All" is selected
-    if (isAdmin && branchesCount > 1) {
+    if (isAdmin && hasMultipleBranches) {
       // return null;
-      return selectedBranch;
+      return selectedBranch||null;
     }
     // Otherwise use selected branch or default branch
     return selectedBranch || defaultBranchId;
-  }, [userRole, branchesCount, selectedBranch, defaultBranchId]);
+  }, [userRole, BranchesCount, selectedBranch, defaultBranchId]);
 
   // Add this debug hook to monitor branch selection changes
   useEffect(() => {
@@ -499,8 +465,9 @@ const DashAggregates = () => {
   // Update the dropdown handler to ensure proper branch selection
   const handleBranchChange = item => {
     console.log('Branch selection changed to:', item);
-    setSelectedBranch(item.value); // Will be null for "All" option
-    dispatch(StoreSelectedBranchId(item.value));
+    const newBranchId = item.value; // Will be null for "All" option
+    setSelectedBranch(newBranchId); // Will be null for "All" option
+    dispatch(StoreSelectedBranchId(newBranchId));
     setIsInitialBranchSetup(true); // Mark setup as done to prevent override
   };
 
@@ -731,18 +698,18 @@ const DashAggregates = () => {
 
           // Update payment mode data for the info grid section
           setPaymentModeData({
-            netBanking: parsedData.OTHERS || {amount: 0, count: 0},
-            upi: parsedData.UPI || {amount: 0, count: 0},
-            epod: parsedData.EPOD || {amount: 0, count: 0},
-            pod: parsedData.PAYONDELIVERY || {amount: 0, count: 0},
+            netBanking: parsedData.OTHERS || { amount: 0, count: 0 },
+            upi: parsedData.UPI || { amount: 0, count: 0 },
+            epod: parsedData.EPOD || { amount: 0, count: 0 },
+            pod: parsedData.PAYONDELIVERY || { amount: 0, count: 0 },
           });
           // Update salesData for consistency
           setSalesData(prevState => ({
             ...prevState,
-            netBanking: parsedData.OTHERS || {amount: 0, count: 0},
-            upi: parsedData.UPI || {amount: 0, count: 0},
-            epod: parsedData.EPOD || {amount: 0, count: 0},
-            pod: parsedData.PAYONDELIVERY || {amount: 0, count: 0},
+            netBanking: parsedData.OTHERS || { amount: 0, count: 0 },
+            upi: parsedData.UPI || { amount: 0, count: 0 },
+            epod: parsedData.EPOD || { amount: 0, count: 0 },
+            pod: parsedData.PAYONDELIVERY || { amount: 0, count: 0 },
           }));
         }
       }
@@ -792,6 +759,7 @@ const DashAggregates = () => {
       }
     } catch (err) {
       console.error('Rewards data error:', err);
+      
       handleApiError(err, 'Error fetching rewards data');
     }
   };
@@ -873,13 +841,15 @@ const DashAggregates = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ImageBackground
+      {/* <ImageBackground
         source={{
           uri: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Aggregates.png',
         }}
-        style={{width: '100%', height: '100%'}}
-        resizeMode="stretch">
-        {loading && <Loading />}÷
+        style={{ width: '100%', height: '100%' }}
+        resizeMode="stretch"> */}
+
+      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{ flex: 1 }} >
+        {loading && <Loading />}
         {/*-------------------------------------top branchselector code---------------------------------------------  */}
         {/* date and day selector */}
         <View style={styles.dateSelector}>
@@ -903,11 +873,16 @@ const DashAggregates = () => {
               />
             </View>
           )}
+          {/* <View style={[
+            // styles.dateRange,
+            // !showBranchSelector && styles.fullWidthDateRange,
+          ]}> */}
           <TouchableOpacity
             style={[
               styles.dateRange,
               !showBranchSelector && styles.fullWidthDateRange,
             ]}
+            // style={[styles.dateRange, { width: showBranchSelector ? SCREEN_WIDTH * 0.6 : SCREEN_WIDTH * 0.9 }]}
             onPress={() => setShowCalendar(true)}>
             <Text style={styles.dateRangeText}>
               {`${moment(dateRange.startDate).format('DD/MM/YY')} - ${moment(
@@ -920,12 +895,15 @@ const DashAggregates = () => {
               }
               height={16}
               width={16}
+            // style={{ backgroundColor: "red",marginRight:5 }}
             />
           </TouchableOpacity>
+          {/* </View> */}
+
         </View>
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={{paddingBottom: 100}}
+          contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -935,41 +913,38 @@ const DashAggregates = () => {
             />
           }>
           {/* .......................TOP add container................... */}
-          {/* <View
+
+          <View
             style={{
               justifyContent: 'center',
               alignItems: 'center',
               marginTop: 5,
             }}>
             <Container>
-             
               <View
                 style={{
                   justifyContent: 'center',
+                  alignItems: "center",
                   borderRadius: 12,
                   padding: 0,
                 }}>
                 <TouchableOpacity
                   style={styles.imagebutton}
-                  onPress={() => Alert.alert('Image  pressed!')}>
-                  <ImageBackground
-                    source={{uri: 'bgimage'}}
-                    style={styles.backgroundImage}>
-                    <Text style={{fontSize: 14, color: 'white'}}>
-                      Special for you
-                    </Text>
-                    <Text style={{fontSize: 24, color: 'white'}}>
-                      Get 10% Discount
-                    </Text>
-                    <Text style={{fontSize: 14, color: 'white'}}>
-                      From Every order
-                    </Text>
-                  </ImageBackground>
+                // onPress={() => Alert.alert('Image  pressed!')}
+                >
+                  <SvgUri
+                    uri={
+                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/banner01.svg'
+                    }
+                    width={SCREEN_WIDTH}
+                    height={SCREEN_HEIGHT}
+                  />
                 </TouchableOpacity>
               </View>
-             
+
             </Container>
-          </View> */}
+          </View>
+
 
           {/*--------------------------------------cards code------------------------------------------ */}
 
@@ -1011,20 +986,24 @@ const DashAggregates = () => {
                 name: 'DELIVERED',
                 icon: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/delivered.svg',
               },
-            ].map(({label, value, color, image, path, name, icon}) => (
+            ].map(({ label, value, color, image, path, name, icon }) => (
               <Card
                 key={label}
                 bgColor={color}
                 height={130}
                 width={SCREEN_WIDTH / 2.2}
-                onPress={() => navigation.navigate(path, {name: name})}>
+                onPress={() => navigation.navigate(path, { name: name })}>
                 <View style={styles.statCardContent}>
                   <View style={styles.statHeader}>
-                    <SvgUri uri={icon} />
+                    <SvgUri uri={icon}
+                      height={42}
+                      width={42} />
                     <SvgUri
                       uri={
                         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrow%20white.svg'
                       }
+                      height={42}
+                      width={42}
                     />
                   </View>
                   <View style={styles.statText}>
@@ -1068,7 +1047,7 @@ const DashAggregates = () => {
             }}>
             <Container bgColor={'white'}>
               <TouchableOpacity
-                style={[styles.button, {backgroundColor: 'white'}]}>
+                style={[styles.button, { backgroundColor: 'white' }]}>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -1076,7 +1055,7 @@ const DashAggregates = () => {
                     alignItems: 'center',
                   }}>
                   {/*  HDFC card and text */}
-                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     {/* HDFC card */}
                     <View style={styles.hdfccard}>
                       <SvgUri
@@ -1089,7 +1068,7 @@ const DashAggregates = () => {
                     </View>
 
                     {/* Text Section */}
-                    <View style={{marginLeft: 10}}>
+                    <View style={{ marginLeft: 10 }}>
                       <View style={styles.textcard}>
                         <Text>HDFC Bank</Text>
                       </View>
@@ -1121,7 +1100,7 @@ const DashAggregates = () => {
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <Text style={{marginLeft: 70, color: '#0A858F'}}>
+                  <Text style={{ marginLeft: 70, color: '#0A858F' }}>
                     hassle free & pre approved up to
                   </Text>
                   <Text>200,000</Text>
@@ -1130,448 +1109,457 @@ const DashAggregates = () => {
             </Container>
           </View>
 
-          {/* Cancellation Stats */}
-          <View style={{paddingHorizontal: 15}}>
-            <Container
-              bgColor="#FFE0E0"
-              height={215}
-              style={styles.largeContainer}>
-              <View style={styles.cancellationContent}>
-                {/* Small Container */}
-                <View style={{marginVertical: -5}}>
-                  <Container bgColor="#FF9D89" height={50}>
-                    <View style={styles.cancellationHeader}>
-                      <Text style={styles.cancellationTitle}>
-                        Total Cancelled
-                      </Text>
-                      <Text style={styles.cancellationTotal}>
-                        {orderCounts.CANCELLED + orderCounts.UNPAID}
-                      </Text>
+
+
+
+          {!showRewards && (
+            <>
+              {/* Cancellation Stats */}
+              <View style={{ paddingHorizontal: 15 }}>
+                <Container
+                  bgColor="#FFE0E0"
+                  height={230}
+                  style={styles.largeContainer}>
+                  <View style={styles.cancellationContent}>
+                    {/* Small Container */}
+                    <View style={{ marginVertical: -5 }}>
+                      <Container bgColor="#FF9D89" height={50}>
+                        <View style={styles.cancellationHeader}>
+                          <Text style={styles.cancellationTitle}>
+                            Total Cancelled
+                          </Text>
+                          <Text style={styles.cancellationTotal}>
+                            {orderCounts.CANCELLED + orderCounts.UNPAID}
+                          </Text>
+                        </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
-                {/* Cancellation Breakdown */}
-                {[
-                  {
-                    label: 'Cancelled by Admin',
-                    value: orderCounts.CANCELLEDBYADMIN,
-                  },
-                  {
-                    label: 'Cancelled by Customer',
-                    value: orderCounts.CANCELLEDBYCUSTOMER,
-                  },
-                  {
-                    label: 'Cancelled by System',
-                    value: orderCounts.CANCELLEDBYSYSTEM,
-                  },
-                  {
-                    label: 'Cancelled by Servcrust',
-                    value: orderCounts.CANCELLEDBYSERVCRUST,
-                  },
-                  {label: 'UnPaid', value: orderCounts.UNPAID},
-                ].map(({label, value}) => (
-                  <View key={label} style={styles.cancellationRow}>
-                    <Text style={styles.cancellationText}>{label}</Text>
-                    <Text style={styles.cancellationText}>{value}</Text>
+                    {/* Cancellation Breakdown */}
+                    {[
+                      {
+                        label: 'Cancelled by Admin',
+                        value: orderCounts.CANCELLEDBYADMIN,
+                      },
+                      {
+                        label: 'Cancelled by Customer',
+                        value: orderCounts.CANCELLEDBYCUSTOMER,
+                      },
+                      {
+                        label: 'Cancelled by System',
+                        value: orderCounts.CANCELLEDBYSYSTEM,
+                      },
+                      {
+                        label: 'Cancelled by Servcrust',
+                        value: orderCounts.CANCELLEDBYSERVCRUST,
+                      },
+                      { label: 'UnPaid', value: orderCounts.UNPAID },
+                    ].map(({ label, value }) => (
+                      <View key={label} style={styles.cancellationRow}>
+                        <Text style={styles.cancellationText}>{label}</Text>
+                        <Text style={styles.cancellationText}>{value}</Text>
+                      </View>
+                    ))}
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate('cancelledorders', {
+                          name: 'CANCELLEDBYADMIN',
+                        })
+                      }
+                      style={{
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        padding: 10,
+                        borderBottomEndRadius: 12,
+                        borderBottomStartRadius: 12,
+                        // backgroundColor: "#FFE0E0"
+                        backgroundColor: "transparent"
+                      }}>
+                      <Text >View all</Text>
+                    </TouchableOpacity>
                   </View>
-                ))}
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('cancelledorders', {
-                      name: 'CANCELLEDBYADMIN',
-                    })
-                  }
-                  style={{
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    padding: 5,
-                    borderBottomEndRadius: 12,
-                    borderBottomStartRadius: 12,
-                  }}>
-                  <Text>View all</Text>
-                </TouchableOpacity>
+                </Container>
               </View>
-            </Container>
-          </View>
 
-          {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
-          {/* Revenue Section */}
-          <View style={{paddingHorizontal: 15}}>
-            <Container height={150} style={styles.largeContainer}>
-              <View style={styles.revenueSection}>
-                <Text style={styles.sectionTitle}>Revenue</Text>
-                <View style={styles.revenueCards}>
-                  <Card
-                    bgColor="#4CAF50"
-                    height={80}
-                    width={SCREEN_WIDTH / 2.3}>
-                    <View style={styles.revenueCardContent}>
-                      <View style={styles.revenueInfo}>
-                        <Text style={styles.revenueAmount}>
-                          ₹{revenue.aggregate.toLocaleString()}
+
+              {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
+              {/* Revenue Section */}
+              <View style={{ paddingHorizontal: 15 }}>
+                <Container height={150} style={styles.largeContainer}>
+                  <View style={styles.revenueSection}>
+                    <Text style={styles.sectionTitle}>Revenue</Text>
+                    <View style={styles.revenueCards}>
+                      <Card
+                        bgColor="#4CAF50"
+                        height={80}
+                        width={SCREEN_WIDTH / 2.3}>
+                        <View style={styles.revenueCardContent}>
+                          <View style={styles.revenueInfo}>
+                            <Text style={styles.revenueAmount}>
+                              ₹{revenue.aggregate.toLocaleString()}
+                            </Text>
+                          </View>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/rupee.svg'
+                            }
+                            height={34}
+                            width={34}
+                          />
+                        </View>
+                        <Text style={styles.revenueLabel}>
+                          Aggregate / {calculatePercentage(revenue.aggregate)}%
                         </Text>
-                      </View>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/rupee.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                    </View>
-                    <Text style={styles.revenueLabel}>
-                      Aggregate / {calculatePercentage(revenue.aggregate)}%
-                    </Text>
-                  </Card>
-                  <Card
-                    bgColor="#2196F3"
-                    height={80}
-                    width={SCREEN_WIDTH / 2.3}>
-                    <View style={styles.revenueCardContent}>
-                      <View style={styles.revenueInfo}>
-                        <Text style={styles.revenueAmount}>
-                          ₹{revenue.logistics.toLocaleString()}
+                      </Card>
+                      <Card
+                        bgColor="#2196F3"
+                        height={80}
+                        width={SCREEN_WIDTH / 2.3}>
+                        <View style={styles.revenueCardContent}>
+                          <View style={styles.revenueInfo}>
+                            <Text style={styles.revenueAmount}>
+                              ₹{revenue.logistics.toLocaleString()}
+                            </Text>
+                          </View>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/tipper.svg'
+                            }
+                            height={34}
+                            width={34}
+                          />
+                        </View>
+                        <Text style={styles.revenueLabel}>
+                          Logistics / {calculatePercentage(revenue.logistics)}%
                         </Text>
-                      </View>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/tipper.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
+                      </Card>
                     </View>
-                    <Text style={styles.revenueLabel}>
-                      Logistics / {calculatePercentage(revenue.logistics)}%
+                  </View>
+                </Container>
+              </View>
+
+              {/*--------------------------------------- Sales Tabs----------------------------------------------------- */}
+              <View style={{ paddingHorizontal: 0 }}>
+                <View style={styles.tabContainer}>
+                  <Button
+                    bgColor={activeTab === 'online' ? '#0A858F' : 'transparent'}
+                    width={SCREEN_WIDTH / 2.2}
+                    height={40}
+                    onPress={() => setActiveTab('online')}
+                    borderRadius={30}
+                    borderWidth={activeTab === 'online' ? 0 : 1.2}
+                    borderColor={activeTab === 'online' ? 'transparent' : 'white'}>
+                    <Text
+                      style={[
+                        styles.tabText,
+                        activeTab === 'online' && styles.activeTabText,
+                      ]}>
+                      Online Sales
                     </Text>
-                  </Card>
+                  </Button>
+                  <Button
+                    bgColor={activeTab === 'direct' ? '#0A858F' : 'transparent'}
+                    width={SCREEN_WIDTH / 2.2}
+                    height={40}
+                    borderRadius={30}
+                    borderWidth={activeTab === 'direct' ? 0 : 1.2}
+                    borderColor={activeTab === 'direct' ? 'transparent' : 'white'}
+                    onPress={() => setActiveTab('direct')}>
+                    <Text
+                      style={[
+                        styles.tabText,
+                        activeTab === 'direct' && styles.activeTabText,
+                      ]}>
+                      Direct Sales
+                    </Text>
+                  </Button>
                 </View>
               </View>
-            </Container>
-          </View>
+              {/* Sales Data */}
 
-          {/*--------------------------------------- Sales Tabs----------------------------------------------------- */}
-          <View style={{paddingHorizontal: 0}}>
-            <View style={styles.tabContainer}>
-              <Button
-                bgColor={activeTab === 'online' ? '#0A858F' : 'transparent'}
-                width={SCREEN_WIDTH / 2.2}
-                height={40}
-                onPress={() => setActiveTab('online')}
-                borderRadius={30}
-                borderWidth={activeTab === 'online' ? 0 : 1.2}
-                borderColor={activeTab === 'online' ? 'transparent' : 'white'}>
-                <Text
-                  style={[
-                    styles.tabText,
-                    activeTab === 'online' && styles.activeTabText,
-                  ]}>
-                  Online Sales
-                </Text>
-              </Button>
-              <Button
-                bgColor={activeTab === 'direct' ? '#0A858F' : 'transparent'}
-                width={SCREEN_WIDTH / 2.2}
-                height={40}
-                borderRadius={30}
-                borderWidth={activeTab === 'direct' ? 0 : 1.2}
-                borderColor={activeTab === 'direct' ? 'transparent' : 'white'}
-                onPress={() => setActiveTab('direct')}>
-                <Text
-                  style={[
-                    styles.tabText,
-                    activeTab === 'direct' && styles.activeTabText,
-                  ]}>
-                  Direct Sales
-                </Text>
-              </Button>
-            </View>
-          </View>
-          {/* Sales Data */}
-
-          {/*------------------------------OLD CODE-----------------------------------------------------------------------  */}
-          <View style={{justifyContent: 'center', alignItems: 'center'}}>
-            {activeTab === 'online' ? (
-              <View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/hand.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View
-                          style={{backgroundColor: '', paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>
-                            Quantity Sold in Tons
-                          </Text>
+              {/*------------------------------OLD CODE-----------------------------------------------------------------------  */}
+              <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                {activeTab === 'online' ? (
+                  <View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/hand.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View
+                              style={{ backgroundColor: '', paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>
+                                Quantity Sold in Tons
+                              </Text>
+                            </View>
+                            <View style={{ paddingHorizontal: 0 }}>
+                              <Text style={styles.infoValue}>
+                                {salesData.quantitySold}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
-                        <View style={{paddingHorizontal: 0}}>
-                          <Text style={styles.infoValue}>
-                            {salesData.quantitySold}
-                          </Text>
-                        </View>
-                      </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/tipper%20loaded.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>Vehicle Onboard</Text>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/tipper%20loaded.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>Vehicle Onboard</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                {salesData.vehiclesOnboard}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            {salesData.vehiclesOnboard}
-                          </Text>
-                        </View>
-                      </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/upi.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>UPI</Text>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/upi.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>UPI</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                ₹{paymentModeData.upi.amount.toLocaleString()} /
+                                {paymentModeData.upi.count}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            ₹{paymentModeData.upi.amount.toLocaleString()} /
-                            {paymentModeData.upi.count}
-                          </Text>
-                        </View>
-                      </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/netbanking.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>Net Banking</Text>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/netbanking.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>Net Banking</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                ₹
+                                {paymentModeData.netBanking.amount.toLocaleString()}{' '}
+                                /{paymentModeData.netBanking.count}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            ₹
-                            {paymentModeData.netBanking.amount.toLocaleString()}{' '}
-                            /{paymentModeData.netBanking.count}
-                          </Text>
-                        </View>
-                      </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/epod.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>EPOD</Text>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/epod.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>EPOD</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                ₹{paymentModeData.epod.amount.toLocaleString()} /
+                                {paymentModeData.epod.count}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            ₹{paymentModeData.epod.amount.toLocaleString()} /
-                            {paymentModeData.epod.count}
-                          </Text>
-                        </View>
-                      </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/complete%20pod.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>POD</Text>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/complete%20pod.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>POD</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                ₹{paymentModeData.pod.amount.toLocaleString()} /
+                                {paymentModeData.pod.count}
+                              </Text>
+                            </View>
+                          </View>
                         </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            ₹{paymentModeData.pod.amount.toLocaleString()} /
-                            {paymentModeData.pod.count}
-                          </Text>
-                        </View>
-                      </View>
+                      </Container>
                     </View>
-                  </Container>
-                </View>
+                  </View>
+                ) : (
+                  <View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/salesup.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>Sales Volume</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                {' '}
+                                {dashboardDetails.totalQtySoldDS}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </Container>
+                    </View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/upi.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>UPI</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                ₹
+                                {dashboardDetails.paymentModes.UPI?.amount?.toLocaleString() ||
+                                  0}
+                                /{dashboardDetails.paymentModes.UPI?.count || 0}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </Container>
+                    </View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/epod.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>EPOD</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                {dashboardDetails.paymentModes.EPOD?.amount?.toLocaleString() ||
+                                  0}
+                                /{dashboardDetails.paymentModes.EPOD?.count || 0}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </Container>
+                    </View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/complete%20pod.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>POD</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                {dashboardDetails.paymentModes.PAYONDELIVERY?.amount?.toLocaleString() ||
+                                  0}
+                                /
+                                {dashboardDetails.paymentModes.PAYONDELIVERY
+                                  ?.count || 0}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </Container>
+                    </View>
+                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      <Container height={70} bgColor="white">
+                        <View style={styles.salesDataRow}>
+                          <SvgUri
+                            uri={
+                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/credit.svg'
+                            }
+                            height={42}
+                            width={42}
+                          />
+                          <View style={styles.salesDataInfo}>
+                            <View style={{ paddingHorizontal: 15 }}>
+                              <Text style={styles.infoLabel}>Credit</Text>
+                            </View>
+                            <View>
+                              <Text style={styles.infoValue}>
+                                {dashboardDetails.paymentModes.CREDIT?.amount?.toLocaleString() ||
+                                  0}
+                                /{dashboardDetails.paymentModes.CREDIT?.count || 0}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </Container>
+                    </View>
+                  </View>
+                )}
               </View>
-            ) : (
-              <View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/salesup.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>Sales Volume</Text>
-                        </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            {' '}
-                            {dashboardDetails.totalQtySoldDS}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/upi.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>UPI</Text>
-                        </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            ₹
-                            {dashboardDetails.paymentModes.UPI?.amount?.toLocaleString() ||
-                              0}
-                            /{dashboardDetails.paymentModes.UPI?.count || 0}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/epod.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>EPOD</Text>
-                        </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            {dashboardDetails.paymentModes.EPOD?.amount?.toLocaleString() ||
-                              0}
-                            /{dashboardDetails.paymentModes.EPOD?.count || 0}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/complete%20pod.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>POD</Text>
-                        </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            {dashboardDetails.paymentModes.PAYONDELIVERY?.amount?.toLocaleString() ||
-                              0}
-                            /
-                            {dashboardDetails.paymentModes.PAYONDELIVERY
-                              ?.count || 0}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Container>
-                </View>
-                <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                  <Container height={70} bgColor="white">
-                    <View style={styles.salesDataRow}>
-                      <SvgUri
-                        uri={
-                          'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/credit.svg'
-                        }
-                        height={24}
-                        width={24}
-                      />
-                      <View style={styles.salesDataInfo}>
-                        <View style={{paddingHorizontal: 15}}>
-                          <Text style={styles.infoLabel}>Credit</Text>
-                        </View>
-                        <View>
-                          <Text style={styles.infoValue}>
-                            {dashboardDetails.paymentModes.CREDIT?.amount?.toLocaleString() ||
-                              0}
-                            /{dashboardDetails.paymentModes.CREDIT?.count || 0}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Container>
-                </View>
-              </View>
-            )}
-          </View>
+            </>)}
           {/*--------------------------------rewards page--------------------------------------------------*/}
           {/* {showRewards && (
             <View style={styles.directSales}>
@@ -1615,7 +1603,14 @@ const DashAggregates = () => {
               <Container bgColor={'#08776E'}>
                 <TouchableOpacity
                   style={styles.buttonR}
-                  onPress={() => Alert.alert('Navigate to reward page')}>
+
+                  onPress={() =>
+                    navigation.navigate('profile', {
+                      name: 'Profile',
+                    })}
+                >
+
+
                   <View
                     style={{
                       flexDirection: 'row',
@@ -1624,15 +1619,15 @@ const DashAggregates = () => {
                       paddingHorizontal: 20,
                     }}>
                     <Text
-                      style={{fontWeight: '500', color: 'white', fontSize: 20}}>
+                      style={{ fontWeight: '500', color: 'white', fontSize: 24 }}>
                       Rewards
                     </Text>
                     <SvgUri
                       uri={
                         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/rewardcup.svg'
                       }
-                      height={24}
-                      width={24}
+                      height={60}
+                      width={60}
                     />
                   </View>
                 </TouchableOpacity>
@@ -1641,8 +1636,10 @@ const DashAggregates = () => {
           )}
         </ScrollView>
         {renderCalendarModal()}
-      </ImageBackground>
-    </SafeAreaView>
+        {/* </ImageBackground > */}
+      </LinearGradient>
+
+    </SafeAreaView >
   );
 };
 
@@ -1685,12 +1682,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 15,
     backgroundColor: 'transparent',
-    // borderBottomWidth: 1,
-    // borderBottomColor: "#e0e0e0",
   },
   branchSelector: {
     flex: 1,
     marginRight: 10,
+    // backgroundColor: "blue"
   },
   dateRange: {
     flexDirection: 'row',
@@ -1698,23 +1694,76 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: 'gray',
     borderRadius: 5,
-    padding: 10,
+    // padding:11,
+    paddingVertical: 11,
+    padding: 5,
     flex: 1,
+    // gap:5,
+    justifyContent: "space-between"
+    // backgroundColor: "green"
   },
   fullWidthDateRange: {
     flex: 2,
   },
   dateRangeText: {
     color: '#000000',
-    marginRight: 5,
+    // backgroundColor:"red",
+    // paddingLeft: 10,
     flex: 1,
   },
+
+  // branchSelector: {
+  //   width: SCREEN_WIDTH * 0.35, // Takes 35% of screen width
+  //   marginRight: 10, // Adds spacing from date selector
+  // },
+  // dropdowns: {
+  //   height: 40,
+  //   borderWidth: 1,
+  //   borderColor: '#ccc',
+  //   borderRadius: 8,
+  //   paddingHorizontal: 10,
+  //   backgroundColor: '#fff',
+  // },
+  // dateSelector: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   justifyContent: 'space-between',
+  //   width: SCREEN_WIDTH,
+  //   padding: 10,
+  // },
+  // dateRange: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   flexWrap: 'wrap', // Adjust layout for small screens
+  // },
+  // dateRange1: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   justifyContent: 'space-between',
+  //   padding: 10,
+  //   borderWidth: 1,
+  //   borderRadius: 8,
+  //   borderColor: '#008080',
+  //   backgroundColor: '#fff',
+  // },
+  // dateRangeText: {
+  //   fontSize: 14,
+  //   marginRight: 8,
+  // },
+  // fullWidthDateRange: {
+  //   width: SCREEN_WIDTH * 0.9, // Adjust width when no branch selector is shown
+  // },
+
+
   // -----------------------add hdfc------------
   imagebutton: {
     width: '100%',
     height: 100,
     borderRadius: 10,
     overflow: 'hidden',
+    justifyContent: "center",
+    alignItems: "center",
+    // backgroundColor: "black"
   },
   backgroundImage: {
     flex: 1,
@@ -1899,6 +1948,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     // marginTop: 5,
     paddingHorizontal: 15,
+    paddingBottom: 5
   },
 
   //-----------------------------------------BOTTOM CODE

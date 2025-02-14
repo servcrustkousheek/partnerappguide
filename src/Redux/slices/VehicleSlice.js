@@ -152,7 +152,7 @@ export const getBranches = companyId => async dispatch => {
     throw new Error('Unexpected response from server');
   } catch (error) {
     dispatch(hasError(error.message));
-    handleApiError(error, error.response?.data?.error);
+    handleApiError(error, "error");
     throw error;
   } finally {
     dispatch(stopLoading());

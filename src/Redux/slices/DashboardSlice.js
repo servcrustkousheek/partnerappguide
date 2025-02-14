@@ -170,7 +170,16 @@ const dashboardSlice = createSlice({
         endDate: action.payload.endDate,
       };
     },
+    logoutDashboardall(state, action){
+      state.branchId=null,
+      state.branchesList =[],
+      state.selectedBranch=null,
+      state.dateRange={startDate: null,
+        endDate: null,}
+    },
+    
   },
+
 });
 
 export const {
@@ -180,7 +189,8 @@ export const {
   getBranchesListSuccess,
   StoreBranchId,
   StoreSelectedBranchId,
-  storeDateRange
+  storeDateRange,
+  logoutDashboardall
 } = dashboardSlice.actions;
 
 export const GetBranchesList =

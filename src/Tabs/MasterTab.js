@@ -20,7 +20,7 @@ import {SvgUri} from 'react-native-svg';
 const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: 'transparent',
+    backgroundColor: 'white',
     paddingVertical: 10,
     justifyContent: 'space-between',
     paddingHorizontal: 16,

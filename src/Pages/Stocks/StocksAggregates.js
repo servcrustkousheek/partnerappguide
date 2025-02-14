@@ -634,7 +634,7 @@ const StocksAggregates = () => {
       setIsAdmin(false);
       const managerBranchId = userDetails?.["custom:branchId"];
       setDefaultBranchId(managerBranchId);
-      // getStock(); // Fetch stock for manager's branch
+       getStock(); // Fetch stock for manager's branch
     }
   }, [userDetails, BranchesCount]);
   // Add a new useEffect to watch for selectedBranch changes
@@ -682,6 +682,7 @@ const StocksAggregates = () => {
   };
 
   const getProducts = () => {
+    setLoading(true);
     let body = {
       companyId: userDetails?.["custom:companyId"],
       categoryType: "stoneaggregate",
@@ -692,11 +693,14 @@ const StocksAggregates = () => {
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           setProducts(res.data.filter(r => r?.productStatus === "ACTIVE"));
+
         }
+        setLoading(false);
       })
       .catch((err) => {
         handleApiError(err);
         console.error(err);
+        setLoading(false);
       });
   };
 
@@ -744,7 +748,7 @@ const StocksAggregates = () => {
     setError("");
     setOpenModal(false);
     setLoading(true);
-          // {loading && <Loading />}
+    // {loading && <Loading />}
 
 
     PostDataRequest("production/create", {
@@ -765,11 +769,13 @@ const StocksAggregates = () => {
           setSelectedProduct(null);
           setQuantity('');
           getStock(); // Refresh stock data
+          setLoading(true);
         }
       })
       .catch((err) => {
         handleApiError(err);
         console.error(err);
+        setLoading(false)
         Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
       })
       .finally(() => {
@@ -878,7 +884,7 @@ const StocksAggregates = () => {
         style={{ width: '100%', height: '100%' }}
         resizeMode="stretch"
       >
-                  {loading && <Loading />}
+        {loading && <Loading />}
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
             <Dropdown
@@ -896,8 +902,8 @@ const StocksAggregates = () => {
           </View>
         )}
 
-        
-         {showDropdown && !selectedBranch ? (
+
+        {showDropdown && !selectedBranch ? (
           <Text style={styles.messageText}>Please select a branch to view stock data</Text>
         ) : (
           renderStockGrid()
@@ -1068,7 +1074,7 @@ const StocksAggregates = () => {
                 }}
               >
                 <Text style={modalStyles.closeButtonText}>CLOSE</Text>
-              </TouchableOpacity> 
+              </TouchableOpacity>
 
 
             </View>

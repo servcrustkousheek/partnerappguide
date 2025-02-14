@@ -3,19 +3,20 @@ import {cognitoPool} from '../Utils/cognito-pool';
 import {store} from '../Redux/store';
 import {logoutSuccess} from '../Redux/slices/AuthSlice';
 import Toast from 'react-native-toast-message';
+import { logoutDashboardall } from '../Redux/slices/DashboardSlice';
 
 export const handleApiError = async (error, customErrorMessage) => {
   if (error.response) {
     console.log('Error Response:', error.response);
     console.log('Status Code:', error.response.status);
 
+    const errorMessage = error.response.data?.errorMessage || error.response.data?.errorMesssge;
+
     // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
-    if (
-      error.response.data.errorMesssge ||
-      error.response.data.errorMessage === 'Not Authorized' ||
-      'NotAuthorized' ||
-      'Unauthorized'
-    ) {
+      if (
+        error.response.status === 400 &&
+        (errorMessage === 'Not Authorized' || errorMessage === 'NotAuthorized' || errorMessage === 'Unauthorized')
+      ){
       Toast.show({
         type: 'error',
         text1: 'Not Authorized',
@@ -48,6 +49,7 @@ export const handleApiError = async (error, customErrorMessage) => {
 
 const logoutUser = async () => {
   store.dispatch(logoutSuccess());
+  store.dispatch(logoutDashboardall());
   await AsyncStorage.clear();
   cognitoPool.getCurrentUser().signOut();
 };

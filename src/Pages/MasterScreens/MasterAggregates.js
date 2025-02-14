@@ -8,7 +8,7 @@ import ProductsTab from '../../Components/MasterTabs/ProductsTab';
 import QuantityTab from '../../Components/MasterTabs/QuantityTab';
 import LogisticsTab from '../../Components/MasterTabs/LogisticsTab';
 import LinearGradient from 'react-native-linear-gradient';
-
+import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 
 
 const MasterAggregates = () => {
@@ -19,16 +19,16 @@ const MasterAggregates = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [defaultBranchId, setDefaultBranchId] = useState(null);
   const [activeTab, setActiveTab] = useState('Products');
-  
+
   const dispatch = useDispatch();
 
   useEffect(() => {
     const userRole = userDetails?.["custom:role"]?.toLowerCase();
     const stockCompanyId = userDetails?.["custom:companyId"];
-    
+
     if (userRole === "admin") {
       setIsAdmin(true);
-      
+
       if (BranchesCount?.[0]?.branchesCount > 1) {
         dispatch(GetBranchesList(
           `companybranches/getBranches/${stockCompanyId}`,
@@ -59,21 +59,21 @@ const MasterAggregates = () => {
   const renderTabContent = () => {
     const currentBranchId = selectedBranch || defaultBranchId;
     const companyId = userDetails?.["custom:companyId"];
-    
+
     switch (activeTab) {
       case 'Products':
-        return <ProductsTab 
-          branchId={currentBranchId} 
+        return <ProductsTab
+          branchId={currentBranchId}
           companyId={companyId}  // Fixed prop name from comapany to companyId
         />;
       case 'QUANTITY':
-        return <QuantityTab 
-          branchId={currentBranchId} 
+        return <QuantityTab
+          branchId={currentBranchId}
           companyId={companyId}
         />;
       case 'LOGISTICS':
-        return <LogisticsTab 
-          branchId={currentBranchId} 
+        return <LogisticsTab
+          branchId={currentBranchId}
           companyId={companyId}
         />;
       default:
@@ -83,7 +83,7 @@ const MasterAggregates = () => {
 
   const renderTabs = () => {
     const tabs = ['Products', 'QUANTITY', 'LOGISTICS'];
-    
+
     return (
       <View style={styles.tabsContainer}>
         {tabs.map((tab) => (
@@ -111,31 +111,31 @@ const MasterAggregates = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={styles.linear} >
-      {showDropdown && branchesData.length > 0 && (
-        <View style={styles.dropdownContainer}>
-          <Dropdown
-            style={styles.dropdown}
-            data={branchesData}
-            labelField="label"
-            valueField="value"
-            placeholder="Select Branch"
-            value={selectedBranch}
-            onChange={item => {
-              setSelectedBranch(item.value);
-            }}
-          />
-        </View>
-      )}
+      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{ flex: 1 }} >
+        {showDropdown && branchesData.length > 0 && (
+          <View style={styles.dropdownContainer}>
+            <Dropdown
+              style={styles.dropdown}
+              data={branchesData}
+              labelField="label"
+              valueField="value"
+              placeholder="Select Branch"
+              value={selectedBranch}
+              onChange={item => {
+                setSelectedBranch(item.value);
+              }}
+            />
+          </View>
+        )}
 
-      {!selectedBranch && showDropdown ? (
-        <Text style={styles.messageText}>Please select a branch to view data</Text>
-      ) : (
-        <View style={styles.container}>
-          {renderTabs()}
-          {renderTabContent()}
-        </View>
-      )}
+        {!selectedBranch && showDropdown ? (
+          <Text style={styles.messageText}>Please select a branch to view data</Text>
+        ) : (
+          <View style={styles.container}>
+            {renderTabs()}
+            {renderTabContent()}
+          </View>
+        )}
       </LinearGradient>
     </SafeAreaView>
   );
@@ -144,9 +144,9 @@ const MasterAggregates = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-   // backgroundColor: '#fff',
+    // backgroundColor: '#fff',
   },
-  linear:{
+  linear: {
     flex: 1,
   },
   container: {
@@ -171,21 +171,29 @@ const styles = StyleSheet.create({
   },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
     paddingHorizontal: 16,
     paddingVertical: 8,
+    // backgroundColor: "red",
+    width: SCREEN_WIDTH,
+    justifyContent: 'space-between', // Ensures equal spacing
+    alignItems: 'center',
   },
   tab: {
     paddingVertical: 8,
-    paddingHorizontal: 23,
-    marginRight: 16,
+    paddingHorizontal: 15,
+    // marginRight: 16,
     borderRadius: 20,
-    borderWidth:1,
-    borderColor: '#008080'
+    borderWidth: 1,
+    borderColor: '#008080',
+    // backgroundColor: "blue",
+    width: (SCREEN_WIDTH - 64) / 3, // Adjusting for padding and spacing
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   activeTab: {
     backgroundColor: '#008080',
-    borderWidth:1,
+    borderWidth: 1,
   },
   tabText: {
     color: '#666',

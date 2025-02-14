@@ -1,13 +1,14 @@
-import {View, Text, StyleSheet, Pressable} from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import React from 'react';
-import {SCREEN_WIDTH} from '../Utils/Dimensions';
-import {TouchableOpacity} from 'react-native-gesture-handler';
+import { SCREEN_WIDTH } from '../Utils/Dimensions';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const Card = props => {
   const {
     children,
     bgColor = 'transparent',
     height = 132,
+    marginBottom = 15, //added here
     onPress,
     justifyContent = 'center',
     alignItems = 'Center',
@@ -22,6 +23,7 @@ const Card = props => {
       width: width, // ADD
       borderRadius: 12,
       borderWidth: 2,
+      marginBottom: marginBottom, //added here
       borderColor: '#FFFFFF6E',
       justifyContent: justifyContent,
       alignItems: alignItems,

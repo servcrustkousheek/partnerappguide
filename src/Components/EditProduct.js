@@ -81,11 +81,7 @@ const EditProduct = ({ changes, setChanges, onClose, onConfirm, setLoading }) =>
         throw new Error('Update failed');
       }
     } catch (err) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: err.response?.data?.error || 'Failed to update status'
-      });
+      handleApiError(err, 'Error fetching order counts');
     } finally {
       setLoading(false);
     }

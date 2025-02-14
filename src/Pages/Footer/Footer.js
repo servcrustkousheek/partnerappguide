@@ -1,15 +1,15 @@
-import {View, Text, Image, StyleSheet} from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import React from 'react';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 const Tab = createBottomTabNavigator();
-import {DashBoard, Header} from '../../Stacks/index.js';
+import { DashBoard, Header } from '../../Stacks/index.js';
 import CustomButton from '../../Components/CustomButton.js';
 import MyOrders from '../MyOrders/MyOrders.js';
 import Sales from '../Sales/Sales.js';
 import Vehicles from '../Vehicles/Vehicles.js';
 import Stocks from '../Stocks/Stocks.js';
-import {SvgUri} from 'react-native-svg';
+import { SvgUri } from 'react-native-svg';
 
 
 const Footer = () => {
@@ -17,7 +17,7 @@ const Footer = () => {
     <>
       <Tab.Navigator
         initialRouteName="dashboard"
-        screenOptions={({navigation, route}) => ({
+        screenOptions={({ navigation, route }) => ({
           header: () => <Header route={route} navigation={navigation} />,
           tabBarActiveTintColor: '#fff',
           tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
@@ -46,7 +46,7 @@ const Footer = () => {
           component={MyOrders}
           options={{
             title: 'My Orders',
-            tabBarIcon: ({focused}) => (
+            tabBarIcon: ({ focused }) => (
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/My%20Orders.svg'
@@ -66,7 +66,7 @@ const Footer = () => {
           component={Sales}
           options={{
             title: 'Sales',
-            tabBarIcon: ({focused}) => (
+            tabBarIcon: ({ focused }) => (
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Sales.svg'
@@ -105,7 +105,7 @@ const Footer = () => {
           component={Vehicles}
           options={{
             title: 'Vehicles',
-            tabBarIcon: ({focused}) => (
+            tabBarIcon: ({ focused }) => (
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Vehicles.svg'
@@ -125,7 +125,7 @@ const Footer = () => {
           component={Stocks}
           options={{
             title: 'Stock',
-            tabBarIcon: ({focused}) => (
+            tabBarIcon: ({ focused }) => (
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Stock.svg'
@@ -169,6 +169,8 @@ const styles = StyleSheet.create({
   centerIconContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    // backgroundColor:"red",
+    marginTop: 30
   },
   centerIcon: {
     width: 60,

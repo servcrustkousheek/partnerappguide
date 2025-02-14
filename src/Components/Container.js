@@ -1,6 +1,6 @@
-import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
-import {SCREEN_WIDTH} from '../Utils/Dimensions';
+import { SCREEN_WIDTH } from '../Utils/Dimensions';
 
 const Container = props => {
   const {
@@ -8,6 +8,7 @@ const Container = props => {
     bgColor = 'transparent',
     height = 95,
     justifyContent = 'center',
+    marginVertical=5, // added here
     onPress,
   } = props;
 
@@ -16,6 +17,7 @@ const Container = props => {
       width: SCREEN_WIDTH / 1.08,
       backgroundColor: bgColor,
       height: height,
+      marginVertical:marginVertical,// added here
       borderRadius: 12,
       justifyContent: justifyContent,
     },

@@ -1,31 +1,3 @@
-// // LogisticsTab.js
-// import { View, Text, StyleSheet } from 'react-native';
-// import React from 'react';
-
-// const LogisticsTab = ({ branchId,companyId }) => {
-//   return (
-//     <View style={styles.container}>
-//       <Text style={styles.title}>Logistics</Text>
-//       <Text>Branch ID: {branchId}</Text>
-//       <Text>Company ID: {companyId}</Text>
-//       {/* Add your logistics related components here */}
-//     </View>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     padding: 16,
-//   },
-//   title: {
-//     fontSize: 18,
-//     fontWeight: 'bold',
-//     marginBottom: 16,
-//   },
-// });
-
-// export default LogisticsTab;
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
@@ -38,14 +10,17 @@ import {
   Dimensions,
   Modal,
   ScrollView,
-  SafeAreaView
+  SafeAreaView,
+  KeyboardAvoidingView
 } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
 import BottomSheet from '../CustomBottomSheet';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
+import Loading from '../Loading';
+import { SvgUri } from 'react-native-svg';
 const { width, height } = Dimensions.get('window');
 const BRANDCOLOR = '#00695C';
-
+5
 const formatDate = (dateString) => {
   if (!dateString) return '-';
   const date = new Date(dateString);
@@ -60,6 +35,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [selected, setSelected] = useState(null);
+  const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [logisticsData, setLogisticsData] = useState({
@@ -107,7 +83,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
         setLogisticsData({ bool: false, value: response.data });
       }
     } catch (error) {
-      handleApiError(error);
+      handleApiError(error, 'Error fetching order counts');
     } finally {
       setLoading(false);
     }
@@ -127,47 +103,67 @@ const LogisticsTab = ({ branchId, companyId }) => {
 
   // Vehicle icons mapping
   const vehicleIcons = {
-    'TRACTOR': '🚜',
-    '6 WHEEL': '🚛',
-    '10 WHEEL': '🚚',
-    '12 WHEEL': '🚛'
+    'TRACTOR': 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Tractor%20Black.svg',
+    '6WHEEL': 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/6%20Wheel%20Black.svg',
+    '10WHEEL': 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/10%20Wheel%20Black.svg',
+    '12WHEEL': 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/12%20Wheel%20Black.svg'
   };
 
   const renderVehicleCard = ({ item, index }) => {
     const data = JSON.parse(item?.preferenceValue || '{}');
     const isFirstItem = index === 0;
 
+    // Normalize preferenceName for consistent mapping
+    const preferenceName = item?.preferenceName?.trim().toUpperCase();
+    const vehicleIcon = vehicleIcons[preferenceName];
+
+    // Check if the current item is selected
+    const isSelected = selectedVehicle === preferenceName;
+
     return (
       <TouchableOpacity
         style={[
           styles.vehicleCard,
-          isFirstItem ? { backgroundColor: BRANDCOLOR } : { backgroundColor: '#D9D9D9' }
+          { backgroundColor: isSelected ? BRANDCOLOR : '#D9D9D9' } // Change background on selection
         ]}
         onPress={() => {
           setSelected({ ...item, preferenceValue: data });
+          setSelectedVehicle(preferenceName); // Update selected tab
           setModalVisible(true);
           setOpenModal(true);
         }}
       >
-        <Text style={[
-          styles.vehicleIcon,
-          { color: isFirstItem ? '#FFFFFF' : '#000000' }
-        ]}>
-          {vehicleIcons[item?.preferenceName] || '🚛'}
-        </Text>
-        <Text style={[
-          styles.vehicleType,
-          { color: isFirstItem ? '#FFFFFF' : '#000000' }
-        ]}>
+
+        {/* Render SVG if the vehicleIcon exists, else show a default fallback */}
+        <View>
+          {vehicleIcon ? (
+            <SvgUri
+              uri={vehicleIcon}
+              height={34}
+              width={34}
+            />
+          ) : (
+            <Text style={[
+              styles.vehicleIcon,
+              { color: isFirstItem ? '#FFFFFF' : '#000000' }
+            ]}>
+              🚛
+            </Text>
+          )}
+        </View>
+        {/* </Text> */}
+        <Text style={[styles.vehicleType, { color: isSelected ? '#FFFFFF' : '#000000' }]}>
           {item?.preferenceName}
         </Text>
       </TouchableOpacity>
     );
   };
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <View style={styles.container}>
-   
       <FlatList
         data={logisticsData.value}
         renderItem={renderVehicleCard}
@@ -183,49 +179,66 @@ const LogisticsTab = ({ branchId, companyId }) => {
           />
         }
       />
+      {/* this bottom sheet scrollview problem------ */}
+      {openModal && (
+        <BottomSheet setOpenModal={setOpenModal} close={true} title="Edit" closeOnBackdropPress={true}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ maxHeight: SCREEN_HEIGHT * 0.6 }}
+          // style={{ flex: 1 }}
+          >
+            {/* <View style={{ maxHeight: SCREEN_HEIGHT * 0.4, backgroundColor: "transparent" }}> */}
+            {/* <ScrollView
+              style={}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingHorizontal: 15, paddingBottom: 100 }}
+                nestedScrollEnabled={true}
+              > */}
 
-      {/* <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
-      > */}
+            <ScrollView
+              style={{ maxHeight: SCREEN_HEIGHT * 0.6 }} // Move maxHeight here
+              showsVerticalScrollIndicator={true}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{
+                paddingHorizontal: 15,
+                paddingBottom: 20 // Reduced padding
+              }}
 
+              nestedScrollEnabled={true}
+              bounces={false}
+              scrollEventThrottle={16}
+              overScrollMode="always"
+              directionalLockEnabled={true}
+              alwaysBounceVertical={true}
+            >
 
-      {openModal && (<BottomSheet setOpenModal={setOpenModal} close={true} closeOnBackdropPress={true}>
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={{ height: SCREEN_HEIGHT * 0.45, paddingHorizontal: 15, backgroundColor: "transparent" }}>
-
-
-            <SafeAreaView style={styles.modalContainer}>
-              <View style={styles.modalContent}>
-                <ScrollView style={styles.modalScrollContent}>
-                  {selected && (
-                    <>
-                      <ItemRow head="Vehicle Type" value={selected.preferenceName?.toUpperCase()} index={0} />
-                      <ItemRow head="Base Kms Upto" value={selected.preferenceValue?.base_kms} index={1} />
-                      <ItemRow head="Base Charge" value={`₹${selected.preferenceValue?.base_charge}`} index={2} />
-                      <ItemRow head="Slab1 Kms Upto" value={selected.preferenceValue?.slab1_kms} index={3} />
-                      <ItemRow head="Slab1 Charges/Km" value={`₹${selected.preferenceValue?.slab1_charge}`} index={4} />
-                      <ItemRow head="Slab2 Kms Upto" value={selected.preferenceValue?.slab2_kms} index={5} />
-                      <ItemRow head="Slab2 Charges/Km" value={`₹${selected.preferenceValue?.slab2_charge}`} index={6} />
-                      <ItemRow
-                        head="Last Modified Date"
-                        value={selected.updatedAt ? formatDate(selected.updatedAt) : '-'}
-                        index={7}
-                      />
-                      <ItemRow head="Modified By" value={selected.updatedBy || '-'} index={8} />
-                      <ItemRow head="Round Trip" value={selected.preferenceValue?.round_trip_kms} index={9} />
-                    </>
-                  )}
-                </ScrollView>
+              <View style={{ paddingBottom: 20 }}> {/* Added container View */}
+                {selected && (
+                  <>
+                    <ItemRow head="Vehicle Type" value={selected.preferenceName?.toUpperCase()} index={0} />
+                    <ItemRow head="Base Kms Upto" value={selected.preferenceValue?.base_kms} index={1} />
+                    <ItemRow head="Base Charge" value={`₹${selected.preferenceValue?.base_charge}`} index={2} />
+                    <ItemRow head="Slab1 Kms Upto" value={selected.preferenceValue?.slab1_kms} index={3} />
+                    <ItemRow head="Slab1 Charges/Km" value={`₹${selected.preferenceValue?.slab1_charge}`} index={4} />
+                    <ItemRow head="Slab2 Kms Upto" value={selected.preferenceValue?.slab2_kms} index={5} />
+                    <ItemRow head="Slab2 Charges/Km" value={`₹${selected.preferenceValue?.slab2_charge}`} index={6} />
+                    <ItemRow
+                      head="Last Modified Date"
+                      value={selected.updatedAt ? formatDate(selected.updatedAt) : '-'}
+                      index={7}
+                    />
+                    <ItemRow head="Modified By" value={selected.updatedBy || '-'} index={8} />
+                    <ItemRow head="Round Trip" value={selected.preferenceValue?.round_trip_kms} index={9} />
+                  </>
+                )}
               </View>
-            </SafeAreaView>
-          </View>
-        </ScrollView>
-      </BottomSheet>
-      )}
-
+            </ScrollView>
+            {/* </View> */}
+          </KeyboardAvoidingView>
+        </BottomSheet>
+      )
+      }
     </View >
   );
 };
@@ -233,9 +246,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
-    // padding: 5,
-    // backgroundColor:"red",
+    backgroundColor: 'transparent',
   },
   columnWrapper: {
     justifyContent: 'space-between',
@@ -243,70 +254,40 @@ const styles = StyleSheet.create({
   },
   vehicleCard: {
     flex: 1,
-    margin: 8,
-    padding: 20,
-    // backgroundColor: '#008080',
+    marginTop: 5,
+    padding: 2,
     borderRadius: 12,
     minHeight: 80,
     maxWidth: SCREEN_WIDTH / 2.3,
-    // paddingBottom:50,
-    marginHorizontal:15
+    marginHorizontal: 15,
+    justifyContent: "center",
+    alignItems: "center"
   },
   vehicleIcon: {
     fontSize: 24,
-    marginBottom: 8
+
   },
   vehicleType: {
     fontSize: 16,
-    fontWeight: '500'
+    fontWeight: '500',
+    paddingBottom: 5
   },
-  modalContainer: {
-    flex: 1,
-    // backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    // justifyContent: 'flex-end'
-  },
-  modalContent: {
-    backgroundColor: '#FFF',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    height: height * 0.9,
-    // backgroundColor:"red"
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0'
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: 'rgba(0, 0, 0, 0.87)'
-  },
-  modalScrollContent: {
-    flex: 1
-  },
+
   closeButton: {
     padding: 8
-  },
-  closeButtonText: {
-    fontSize: 20,
-    color: '#000'
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0'
+    borderBottomWidth: 1.5,
+
   },
   evenRow: {
     backgroundColor: '#FFF'
   },
   oddRow: {
-    backgroundColor: '#F4F4F4'
+    backgroundColor: '#FFF'
   },
   rowLabel: {
     fontSize: 15,

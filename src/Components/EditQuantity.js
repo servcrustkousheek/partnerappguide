@@ -55,11 +55,7 @@ const EditQuantity = ({ visible, item, onClose, onSave }) => {
       }
     } catch (err) {
       console.error('Update error:', err);
-      Toast.show({
-        type: "error",
-        text1: "Update Failed",
-        text2: err?.response?.data?.message || "Something went wrong",
-      });
+     handleApiError(err, 'Error fetching order counts');
     }
   };
 

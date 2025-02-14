@@ -134,6 +134,7 @@ const fetchSalesData = async (companyId, dateRange, branchId) => {
     };
   } catch (error) {
     console.error('Error fetching sales data:', error);
+    handleApiError(error, 'Error fetching order counts');
     throw error;
   }
 };
