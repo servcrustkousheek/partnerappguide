@@ -430,6 +430,24 @@ const DispatchBricks = ({route}) => {
             <Text style={styles.bankText}>Net Banking</Text>
           </View>
         )}
+        {SingleOrderDetails?.paymentMode === 'UPI' && (
+          <View
+            style={{
+              paddingHorizontal: 25,
+              marginTop: 10,
+              flexDirection: 'row',
+              gap: 2,
+            }}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+              }
+              height={24}
+              width={24}
+            />
+            <Text style={styles.bankText}>UPI</Text>
+          </View>
+        )}
         {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
           <View
             style={{

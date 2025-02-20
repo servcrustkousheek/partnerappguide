@@ -145,15 +145,34 @@ const ConfirmedIndiviualOrder = props => {
                 marginTop: 10,
                 flexDirection: 'row',
                 gap: 2,
+                alignItems: 'center',
               }}>
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Net%20banking.svg'
                 }
                 height={24}
-          width={24}
+                width={24}
               />
               <Text style={styles.bankText}>Net Banking</Text>
+            </View>
+          )}
+          {SingleOrderDetails?.paymentMode === 'UPI' && (
+            <View
+              style={{
+                paddingHorizontal: 25,
+                marginTop: 10,
+                flexDirection: 'row',
+                gap: 2,
+                alignItems: 'center',
+              }}>
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                }
+                style={{height: 20, width: 20, marginTop: 5}}
+              />
+              <Text style={{fontSize: 10, fontWeight: '400'}}> UPI</Text>
             </View>
           )}
           {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
@@ -163,13 +182,14 @@ const ConfirmedIndiviualOrder = props => {
                 marginTop: 10,
                 flexDirection: 'row',
                 gap: 2,
+                alignItems: 'center',
               }}>
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
                 }
                 height={24}
-          width={24}
+                width={24}
               />
               <Text style={styles.bankText}>Pay on Delivery</Text>
             </View>
@@ -213,7 +233,8 @@ const ConfirmedIndiviualOrder = props => {
         </Card>
       </View>
       {SingleOrderDetails.paymentStatus === 'PENDING' &&
-      SingleOrderDetails?.paymentMode === 'OTHERS' ? (
+      (SingleOrderDetails?.paymentMode === 'OTHERS' ||
+        SingleOrderDetails?.paymentMode === 'UPI') ? (
         <View style={{marginTop: 40, alignSelf: 'center'}}>
           <Button
             bgColor={'gray'}

@@ -3,27 +3,29 @@ import {cognitoPool} from '../Utils/cognito-pool';
 import {store} from '../Redux/store';
 import {logoutSuccess} from '../Redux/slices/AuthSlice';
 import Toast from 'react-native-toast-message';
-import { logoutDashboardall } from '../Redux/slices/DashboardSlice';
+import {logoutDashboardall} from '../Redux/slices/DashboardSlice';
 
 export const handleApiError = async (error, customErrorMessage) => {
   if (error.response) {
     console.log('Error Response:', error.response);
     console.log('Status Code:', error.response.status);
 
-    const errorMessage = error.response.data?.message || error.response.data?.errorMesssge;
+    const errorMessage =
+      error.response.data?.message || error.response.data?.errorMesssge;
 
     // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
-      if 
-        (errorMessage === 'Not Authorized' || errorMessage === 'NotAuthorized' || errorMessage === 'Unauthorized')
-      {
+    if (
+      errorMessage === 'Not Authorized' ||
+      errorMessage === 'NotAuthorized' ||
+      errorMessage === 'Unauthorized'
+    ) {
       Toast.show({
         type: 'error',
         text1: errorMessage,
         text2: 'Please log in again.',
       });
       await logoutUser();
-    } 
-    else {
+    } else {
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -51,7 +53,7 @@ const logoutUser = async () => {
   store.dispatch(logoutSuccess());
   store.dispatch(logoutDashboardall());
   //await AsyncStorage.clear();
-  await AsyncStorage.removeItem( 'REFRESH_TOKEN')
+  await AsyncStorage.removeItem('REFRESH_TOKEN');
   cognitoPool.getCurrentUser().signOut();
 };
 

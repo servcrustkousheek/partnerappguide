@@ -13,6 +13,8 @@ const statusColors = {
   CANCELLEDBYUSER: '#F4694C',
   CANCELLEDBYSERVCRUST: '#F4694C',
   CANCELLEDBYSYSTEM: '#F4694C',
+  CANCELLEDBYCUSTOMER: '#F4694C',
+  UNPAID: 'gray',
 };
 
 const RenderItems = props => {

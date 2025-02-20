@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
   TextInput,
   RefreshControl,
 } from 'react-native';
@@ -34,7 +33,7 @@ import {OrderStatus, PaymentMode, PayStatus} from '../../Utils/Status';
 import moment from 'moment';
 
 import CancelOrderModal from '../../Components/CancelModal';
-import {useBottomSheet, useBottomSheetModal} from '@gorhom/bottom-sheet';
+import {useBottomSheetModal} from '@gorhom/bottom-sheet';
 
 import {IsTabBricksPressed} from '../../Redux/slices/BricksSalesSlice';
 import RenderItems from './BricksRender/RenderItems';
@@ -43,6 +42,7 @@ import ConfirmedIndiviualOrder from './BricksOrdersBottomSheet/ConfirmedIndiviua
 import DispatchIndiviualOrder from './BricksOrdersBottomSheet/DispatchIndiviualOrder';
 import DeliverdIndiviualOrder from './BricksOrdersBottomSheet/DeliverdIndiviualOrder';
 import CancelledIndiviualOrder from './BricksOrdersBottomSheet/CancelledIndiviualOrder';
+import UnpaidBricksIndiviualOrder from './BricksOrdersBottomSheet/UnpaidBricksIndiviualOrder';
 
 const OrdersBricks = props => {
   const {AuthUser, userDetails, BranchesCount} = useSelector(
@@ -164,6 +164,34 @@ const OrdersBricks = props => {
       );
     }
   }, [page]);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    dispatch(EmptyPlacedOrders());
+    SetPage(1);
+
+    try {
+      const response = await dispatch(
+        GetALLOrders(
+          'orders/ordersAlongWithPaginationAndFilters',
+          {...payload, currentPage: 1},
+          'default',
+          1,
+        ),
+      );
+
+      if (response?.status === 'SUCCESS') {
+        setRefreshing(false);
+      } else {
+        console.log('Failed to confirm order');
+      }
+    } catch (error) {
+      console.error('Error confirming order:', error);
+      setRefreshing(false);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   const moreLoadData = () => {
     if (moreData) {
@@ -302,10 +330,6 @@ const OrdersBricks = props => {
       setModalVisible(false);
     }
   };
-  const onRefresh = () => {
-    setRefreshing(true);
-    handleGetDataInitial();
-  };
 
   const dropdownData = [
     {label: 'All', value: null}, // Default option
@@ -386,7 +410,7 @@ const OrdersBricks = props => {
               title="Pull to refresh"
               titleColor="#298573"
               refreshing={refreshing}
-              onRefresh={onRefresh}
+              onRefresh={handleRefresh}
             />
           }
         />
@@ -411,6 +435,9 @@ const OrdersBricks = props => {
             <>
               <DeliverdIndiviualOrder />
             </>
+          )}
+          {SingleOrderDetails?.orderStatus === 'UNPAID' && (
+            <UnpaidBricksIndiviualOrder />
           )}
           {(SingleOrderDetails?.orderStatus === 'CANCELLEDBYADMIN' ||
             SingleOrderDetails?.orderStatus === 'CANCELLEDBYADMIN' ||

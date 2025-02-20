@@ -3,7 +3,6 @@ import React from 'react';
 import Container from '../../../../Components/Container';
 import {SvgUri} from 'react-native-svg';
 import {formatDateToDDMMYYYY} from '../../../../Utils/FormatTime';
-import BottomSheet from '../../../../Components/BottomSheet';
 
 const RenderPlacedBricks = props => {
   const {item, handleAddSingleItem} = props;
@@ -41,6 +40,17 @@ const RenderPlacedBricks = props => {
                       {' '}
                       Net Banking
                     </Text>
+                  </View>
+                )}
+                {item?.paymentMode === 'UPI' && (
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <SvgUri
+                      uri={
+                         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                      }
+                      style={{height: 20, width: 20, marginTop: 5}}
+                    />
+                    <Text style={{fontSize: 10, fontWeight: '400'}}> UPI</Text>
                   </View>
                 )}
                 {item?.paymentMode === 'PAYONDELIVERY' && (

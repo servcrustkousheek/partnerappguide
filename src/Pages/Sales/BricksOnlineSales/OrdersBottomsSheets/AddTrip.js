@@ -222,7 +222,10 @@ const AddTrip = ({title}) => {
             <>
               <View style={styles.container}>
                 <Text style={styles.title}>{title}</Text>
-
+                <Text
+                  style={{fontSize: 16, fontWeight: '900', marginBottom: 10}}>
+                  {SingleOrderDetails?.id}
+                </Text>
                 {/* Vehicle Selection Dropdown */}
                 <Text style={styles.label}>Select Vehicle</Text>
                 <Dropdown
@@ -348,7 +351,7 @@ const AddTrip = ({title}) => {
                       {load ? (
                         <ActivityIndicator size={24} color={'#fff'} />
                       ) : (
-                        <Text style={styles.buttonText}>Add Trip</Text>
+                        <Text style={styles.buttonText}>Confirm</Text>
                       )}
                     </Button>
                   )}
@@ -388,7 +391,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 15,
+    marginBottom: 5,
   },
   dropdown: {
     height: 46,

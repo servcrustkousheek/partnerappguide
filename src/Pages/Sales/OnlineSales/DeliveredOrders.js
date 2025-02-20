@@ -374,7 +374,7 @@ const DeliveredOrders = ({route}) => {
               data={PayStatus}
               labelField="label"
               valueField="value"
-              placeholder="Select Order Status"
+               placeholder="Select Payment Status"
               value={orderStatus}
               dropdownPosition="top"
               onChange={item => setOrderStatus(item.value)}

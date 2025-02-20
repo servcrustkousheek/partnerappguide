@@ -38,7 +38,7 @@ import {useBottomSheetModal} from '@gorhom/bottom-sheet';
 import SuccessBottomSheet from '../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../Components/SuccessPage';
 import CallButtons from '../../../Components/CallButtons';
-import { storeDateRange } from '../../../Redux/slices/DashboardSlice';
+import {storeDateRange} from '../../../Redux/slices/DashboardSlice';
 
 const DispatchOrders = ({route}) => {
   const {userDetails} = useSelector(state => state.Auth);
@@ -105,7 +105,7 @@ const DispatchOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
-      dateRange
+      dateRange,
     ],
   );
 
@@ -168,12 +168,12 @@ const DispatchOrders = ({route}) => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
-     dispatch(
-          storeDateRange({
-            startDate: null,
-            endDate: null,
-          }),
-        );
+    dispatch(
+      storeDateRange({
+        startDate: null,
+        endDate: null,
+      }),
+    );
     dispatch(
       GetDispatchOrders(
         'orders/ordersAlongWithPaginationAndFilters',
@@ -432,6 +432,58 @@ const DispatchOrders = ({route}) => {
             <Text style={styles.bankText}>Net Banking</Text>
           </View>
         )}
+        {SingleOrderDetails?.paymentMode === 'UPI' && (
+          <View
+            style={{
+              paddingHorizontal: 25,
+              marginTop: 10,
+              flexDirection: 'row',
+              gap: 2,
+            }}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+              }
+              style={{height: 24, width: 24}}
+            />
+            <Text style={styles.bankText}>UPI</Text>
+          </View>
+        )}
+        {SingleOrderDetails?.paymentMode === 'UPI' && (
+          <View
+            style={{
+              paddingHorizontal: 25,
+              marginTop: 10,
+              flexDirection: 'row',
+              gap: 2,
+            }}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+              }
+              style={{height: 24, width: 24}}
+            />
+            <Text style={styles.bankText}>Net Banking</Text>
+          </View>
+        )}
+        {SingleOrderDetails?.paymentMode === 'UPI' && (
+          <View
+            style={{
+              paddingHorizontal: 25,
+              marginTop: 10,
+              flexDirection: 'row',
+              gap: 2,
+            }}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+              }
+              height={24}
+              width={24}
+            />
+            <Text style={styles.bankText}>UPI</Text>
+          </View>
+        )}
         {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
           <View
             style={{
@@ -570,7 +622,7 @@ const DispatchOrders = ({route}) => {
               data={PayStatus}
               labelField="label"
               valueField="value"
-              placeholder="Select Order Status"
+              placeholder="Select Payment Status"
               value={orderStatus}
               dropdownPosition="top"
               onChange={item => setOrderStatus(item.value)}

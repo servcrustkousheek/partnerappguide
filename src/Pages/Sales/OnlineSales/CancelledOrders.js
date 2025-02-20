@@ -27,7 +27,7 @@ import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../../Utils/Dimensions';
 
 import DatePicker from 'react-native-date-picker';
 import {Dropdown} from 'react-native-element-dropdown';
-import {PaymentMode, PayStatus} from '../../../Utils/Status';
+import {CancelStatus, PaymentMode, PayStatus} from '../../../Utils/Status';
 import moment from 'moment';
 
 import RenderCancelledItems from './RenderPages/RenderCancelledItems';
@@ -54,6 +54,7 @@ const CancelledOrders = ({route}) => {
   const [dateSelected, setDateSelected] = useState(false);
   const bottomSheetModalRef = useRef(null);
   const FilterBottomSheetModalRef = useRef(null);
+  const [cancelStatus, setCancelStatus] = useState(null);
 
   const payload = useMemo(
     () => ({
@@ -73,7 +74,7 @@ const CancelledOrders = ({route}) => {
         : dateSelected
         ? moment(endDate).format('YYYY-MM-DD')
         : null,
-      orderStatus: name || null,
+      orderStatus: cancelStatus ? cancelStatus : name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
       paymentMode:
         paymentMode === 'All'
@@ -94,6 +95,7 @@ const CancelledOrders = ({route}) => {
       paymentMode,
       orderInput,
       dateRange,
+      cancelStatus,
     ],
   );
 
@@ -320,6 +322,24 @@ const CancelledOrders = ({route}) => {
               <Text style={styles.bankText}>Net Banking</Text>
             </View>
           )}
+          {SingleOrderDetails?.paymentMode === 'UPI' && (
+            <View
+              style={{
+                paddingHorizontal: 25,
+                marginTop: 10,
+                flexDirection: 'row',
+                gap: 2,
+              }}>
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                }
+                height={24}
+                width={24}
+              />
+              <Text style={styles.bankText}>UPI</Text>
+            </View>
+          )}
           {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
             <View
               style={{
@@ -415,8 +435,21 @@ const CancelledOrders = ({route}) => {
                 onChangeText={value => setOrderInput(value)}
               />
             </View>
-
             {/* Order Status Dropdown */}
+            <View style={styles.fieldContainer}>
+              <Text style={styles.label}>Payment Status</Text>
+              <Dropdown
+                style={styles.dropdown}
+                data={CancelStatus}
+                labelField="label"
+                valueField="value"
+                placeholder="Select Cancel Status"
+                value={orderStatus}
+                dropdownPosition="top"
+                onChange={item => setCancelStatus(item.value)}
+              />
+            </View>
+            {/* Payment Status Dropdown */}
             <View style={styles.fieldContainer}>
               <Text style={styles.label}>Payment Status</Text>
               <Dropdown
@@ -424,7 +457,7 @@ const CancelledOrders = ({route}) => {
                 data={PayStatus}
                 labelField="label"
                 valueField="value"
-                placeholder="Select Order Status"
+                placeholder="Select Payment Status"
                 value={orderStatus}
                 dropdownPosition="top"
                 onChange={item => setOrderStatus(item.value)}

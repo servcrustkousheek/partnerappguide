@@ -58,6 +58,22 @@ const slice = createSlice({
     },
     ConfirmedOrdersDataSuccess(state, action) {
       state.isLoading = false;
+
+      // Get today's date (reset time for accurate comparison)
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Get past seven days' date
+      const pastSevenDays = new Date();
+      pastSevenDays.setDate(today.getDate() - 7);
+      pastSevenDays.setHours(0, 0, 0, 0);
+
+      // Function to parse "DD/MM/YYYY" into Date object
+      const parseDate = dateStr => {
+        const [day, month, year] = dateStr.split('/').map(Number);
+        return new Date(year, month - 1, day); // Convert to Date object
+      };
+
       const newRecords = action.payload?.map(newItem => {
         const existingItemIndex = state.ConfirmedOrders?.findIndex(
           existingItem => existingItem?.id === newItem?.id,
@@ -68,10 +84,46 @@ const slice = createSlice({
           return newItem;
         }
       });
-      const filterData = newRecords?.filter(item => item != null);
-      state.ConfirmedOrders = [...state.ConfirmedOrders, ...filterData];
+
+      const filterData = newRecords?.filter(item => item != null) || [];
+
+      // Sort records chronologically based on `expectedDispatchDateStr`
+      const sortedRecords = filterData.sort((a, b) => {
+        return (
+          parseDate(a.expectedDispatchDateStr) -
+          parseDate(b.expectedDispatchDateStr)
+        );
+      });
+
+      // Separate past 7 days' records (including today)
+      const pastSevenDaysAndToday = sortedRecords.filter(item => {
+        const itemDate = parseDate(item.expectedDispatchDateStr);
+        return itemDate >= pastSevenDays && itemDate <= today; // Includes today
+      });
+
+      // Filter future (upcoming) data
+      const futureRecords = sortedRecords.filter(item => {
+        const itemDate = parseDate(item.expectedDispatchDateStr);
+        return itemDate > today; // Future dates
+      });
+
+      // Older records (before past 7 days)
+      const olderRecords = sortedRecords.filter(item => {
+        const itemDate = parseDate(item.expectedDispatchDateStr);
+        return itemDate < pastSevenDays; // Older than past 7 days
+      });
+
+      // Merge past 7 days' data first (sorted), then future data, then older data
+      state.ConfirmedOrders = [
+        ...pastSevenDaysAndToday, // Sorted past 7 days' data (including today)
+        ...futureRecords, // Future records
+        ...state.ConfirmedOrders, // Keep existing pagination intact
+        ...olderRecords, // Older records at the bottom
+      ];
+
       state.error = false;
     },
+
     DispatchOrdersDataSuccess(state, action) {
       state.isLoading = false;
       const newRecords = action.payload?.map(newItem => {

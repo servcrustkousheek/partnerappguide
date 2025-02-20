@@ -532,45 +532,57 @@ const AddTrip = ({title}) => {
           null,
           'default',
         );
-        
+
         if (response && (response.status === 200 || response.status === 201)) {
           const status = response.data;
-          
-          if (status === "INACTIVE") {
-            setDriverStatusMessage("Driver not found with this mobile number. Please try a different number.");
-            setDriverStatusType("error");
-          } else if (status === "ONTRIP") {
-            setDriverStatusMessage("This driver is currently on another trip. Please select a different driver.");
-            setDriverStatusType("error");
+
+          if (status === 'INACTIVE') {
+            setDriverStatusMessage(
+              'Driver not found with this mobile number. Please try a different number.',
+            );
+            setDriverStatusType('error');
+          } else if (status === 'ONTRIP') {
+            setDriverStatusMessage(
+              'This driver is currently on another trip. Please select a different driver.',
+            );
+            setDriverStatusType('error');
           } else {
-            setDriverStatusMessage("Driver available");
-            setDriverStatusType("success");
+            setDriverStatusMessage('Driver available');
+            setDriverStatusType('success');
           }
           return status;
         } else {
           Toast.show({
             type: 'error',
             text1: 'Error',
-            text2: response?.data?.errorMessage || 'Unexpected response from server',
+            text2:
+              response?.data?.errorMessage || 'Unexpected response from server',
           });
-          setDriverStatusMessage(response?.data?.errorMessage || 'Unexpected response from server');
-          setDriverStatusType("error");
+          setDriverStatusMessage(
+            response?.data?.errorMessage || 'Unexpected response from server',
+          );
+          setDriverStatusType('error');
         }
       } catch (error) {
-        console.error("Driver status check error:", error);
+        console.error('Driver status check error:', error);
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: error.response?.data?.errorMessage || 'Unable to verify driver status. Please try again.',
+          text2:
+            error.response?.data?.errorMessage ||
+            'Unable to verify driver status. Please try again.',
         });
-        setDriverStatusMessage(error.response?.data?.errorMessage || 'Unable to verify driver status. Please try again.');
-        setDriverStatusType("error");
+        setDriverStatusMessage(
+          error.response?.data?.errorMessage ||
+            'Unable to verify driver status. Please try again.',
+        );
+        setDriverStatusType('error');
       } finally {
         setLoading(false);
       }
     } else {
-      setDriverStatusMessage("");
-      setDriverStatusType("");
+      setDriverStatusMessage('');
+      setDriverStatusType('');
     }
   };
 
@@ -579,12 +591,12 @@ const AddTrip = ({title}) => {
     // First validate driver status if needed
     if (values.driverContactNumber.length === 10) {
       const driverStatus = await checkDriverStatus(values.driverContactNumber);
-      if (driverStatusType === "error") {
+      if (driverStatusType === 'error') {
         // Don't proceed if driver status check failed
         return;
       }
     }
-    
+
     setLoad(true);
     try {
       const response = await dispatch(
@@ -606,8 +618,8 @@ const AddTrip = ({title}) => {
       if (response?.status === 'SUCCESS') {
         console.log('Trip added successfully:', response.data);
         Toast.show({
-          type: "success",
-          text1: "Trip Added",
+          type: 'success',
+          text1: 'Trip Added',
         });
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
@@ -625,7 +637,9 @@ const AddTrip = ({title}) => {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.response?.data?.errorMessage || 'An error occurred while adding the trip',
+        text2:
+          error.response?.data?.errorMessage ||
+          'An error occurred while adding the trip',
       });
       setLoad(false);
     }
@@ -634,14 +648,17 @@ const AddTrip = ({title}) => {
   // Update trip with validation
   const handleUpdateTrip = async values => {
     // Check driver status if phone number changed
-    if (values.driverContactNumber !== SingleOrderDetails?.tripDetails[0]?.driverContactNumber) {
+    if (
+      values.driverContactNumber !==
+      SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+    ) {
       const driverStatus = await checkDriverStatus(values.driverContactNumber);
-      if (driverStatusType === "error") {
+      if (driverStatusType === 'error') {
         // Don't proceed if driver status check failed
         return;
       }
     }
-    
+
     setLoad(true);
     try {
       const response = await dispatch(
@@ -660,8 +677,8 @@ const AddTrip = ({title}) => {
       if (response?.status === 'SUCCESS') {
         console.log('Trip updated successfully:', response.data);
         Toast.show({
-          type: "success",
-          text1: "Trip Updated",
+          type: 'success',
+          text1: 'Trip Updated',
         });
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
@@ -679,7 +696,9 @@ const AddTrip = ({title}) => {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.response?.data?.errorMessage || 'An error occurred while updating the trip',
+        text2:
+          error.response?.data?.errorMessage ||
+          'An error occurred while updating the trip',
       });
       setLoad(false);
     }
@@ -714,13 +733,19 @@ const AddTrip = ({title}) => {
             <>
               <View style={styles.container}>
                 <Text style={styles.title}>{title}</Text>
+                <Text
+                  style={{fontSize: 16, fontWeight: '900', marginBottom: 10}}>
+                  {SingleOrderDetails?.id}
+                </Text>
 
                 {/* Vehicle Selection Dropdown */}
                 <Text style={styles.label}>Select Vehicle*</Text>
                 <Dropdown
                   style={[
                     styles.dropdown,
-                    touched.vehicleNumber && errors.vehicleNumber && styles.inputError,
+                    touched.vehicleNumber &&
+                      errors.vehicleNumber &&
+                      styles.inputError,
                   ]}
                   placeholderStyle={{fontSize: 16}}
                   selectedTextStyle={{fontSize: 16}}
@@ -772,7 +797,9 @@ const AddTrip = ({title}) => {
                   onBlur={handleBlur('driverName')}
                   style={[
                     styles.input,
-                    touched.driverName && errors.driverName && styles.inputError,
+                    touched.driverName &&
+                      errors.driverName &&
+                      styles.inputError,
                   ]}
                 />
                 {touched.driverName && errors.driverName && (
@@ -790,7 +817,7 @@ const AddTrip = ({title}) => {
                     // Allow only numbers
                     const filteredText = text.replace(/[^0-9]/g, '');
                     handleChange('driverContactNumber')(filteredText);
-                    
+
                     if (filteredText.length === 10) {
                       checkDriverStatus(filteredText);
                     } else {
@@ -801,9 +828,11 @@ const AddTrip = ({title}) => {
                   onBlur={handleBlur('driverContactNumber')}
                   style={[
                     styles.input,
-                    touched.driverContactNumber && errors.driverContactNumber && styles.inputError,
-                    driverStatusType === "error" && styles.inputError,
-                    driverStatusType === "success" && styles.inputSuccess,
+                    touched.driverContactNumber &&
+                      errors.driverContactNumber &&
+                      styles.inputError,
+                    driverStatusType === 'error' && styles.inputError,
+                    driverStatusType === 'success' && styles.inputSuccess,
                   ]}
                 />
                 {touched.driverContactNumber && errors.driverContactNumber && (
@@ -811,13 +840,22 @@ const AddTrip = ({title}) => {
                 )}
 
                 {loading ? (
-                  <ActivityIndicator style={styles.statusIndicator} size="small" color="#0000ff" />
+                  <ActivityIndicator
+                    style={styles.statusIndicator}
+                    size="small"
+                    color="#0000ff"
+                  />
                 ) : (
                   driverStatusMessage && (
                     <Text
                       style={[
                         styles.driverStatus,
-                        {color: driverStatusType === 'error' ? '#FF3B30' : '#34C759'},
+                        {
+                          color:
+                            driverStatusType === 'error'
+                              ? '#FF3B30'
+                              : '#34C759',
+                        },
                       ]}>
                       {driverStatusMessage}
                     </Text>
@@ -825,13 +863,13 @@ const AddTrip = ({title}) => {
                 )}
 
                 {/* Order ID */}
-                <Text style={styles.label}>Order ID*</Text>
+                {/* <Text style={styles.label}>Order ID*</Text>
                 <TextInput
                   placeholder="Order ID"
                   value={tripDetails?.orderId}
                   editable={false}
                   style={styles.input}
-                />
+                /> */}
 
                 <View style={styles.buttonContainer}>
                   <Button
@@ -839,14 +877,14 @@ const AddTrip = ({title}) => {
                     height={60}
                     width={SCREEN_WIDTH / 1.2}
                     onPress={handleSubmit}
-                    disabled={load || driverStatusType === "error"}>
+                    disabled={load || driverStatusType === 'error'}>
                     {load ? (
                       <ActivityIndicator size={24} color={'#fff'} />
                     ) : (
                       <Text style={styles.buttonText}>
                         {SingleOrderDetails?.tripDetails?.length > 0
-                          ? 'Update Trip'
-                          : 'Add Trip'}
+                          ? 'Confirm'
+                          : 'Confirm'}
                       </Text>
                     )}
                   </Button>
@@ -856,7 +894,7 @@ const AddTrip = ({title}) => {
           )}
         </Formik>
       </ScrollView>
-      
+
       {/* Success Modal */}
       <SuccessBottomSheet ref={SuccessBottomSheetRef}>
         <SuccessPage
@@ -887,7 +925,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 5,
   },
   dropdown: {
     height: 54,
