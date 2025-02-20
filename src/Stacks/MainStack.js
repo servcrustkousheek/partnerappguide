@@ -15,6 +15,7 @@ import {
   PlacedOnlineSales,
   Profile,
   Master,
+  NotificationScreen,
   TripDetails,
   Vehicles,
   ViewDocuments,
@@ -39,6 +40,14 @@ const MainStack = () => {
         <Stack.Screen
           name="profile"
           component={Profile}
+          options={{
+            headerShown: false,
+            contentStyle: {backgroundColor: BRANDCOLOR},
+          }}
+        />
+          <Stack.Screen
+          name="NotificationScreen"
+          component={NotificationScreen}
           options={{
             headerShown: false,
             contentStyle: {backgroundColor: BRANDCOLOR},

@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {ScrollView, View, Text, StyleSheet} from 'react-native';
+import {ScrollView, View, Text, StyleSheet, ActivityIndicator, TouchableOpacity,Image, Linking, Platform} from 'react-native';
 import {convertToIST, getCurrentTime} from '../../../../Utils/FormatTime';
 import Button from '../../../../Components/Button';
 import {SCREEN_WIDTH} from '../../../../Utils/Dimensions';
@@ -10,11 +10,12 @@ import {InitializeCall} from '../../../../Redux/slices/DashboardSlice';
 import {useDispatch} from 'react-redux';
 import {useBottomSheetModal} from '@gorhom/bottom-sheet';
 
+
+
 const DeliveryDetails = props => {
   const {SingleOrderDetails} = props;
   const PaymentStatusBottomSheetRef = useRef(null);
   const InvoiceBottomSheetRef = useRef(null);
-  
 
   const [callLoad, setCallLoad] = useState(false);
   const dispatch = useDispatch();
@@ -45,12 +46,26 @@ const DeliveryDetails = props => {
     }
   };
 
+
+  const openMapsApp = (destLatitude, destLongitude) => {
+    let url;
+    if (Platform.OS === "ios") {
+      url = `http://maps.apple.com/?daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === "android") {
+      url = `https://www.google.com/maps/dir/?api=1&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
+  };
+
   const details = [
     {label: 'Product', value: SingleOrderDetails?.productName},
     {label: 'Quantity', value: SingleOrderDetails?.qtyStr},
     {label: 'Per Unit', value: SingleOrderDetails?.pricePerUnit},
-    {label: 'Distance', value: `${SingleOrderDetails?.distance} km`},
-
+    {
+      label: 'Distance',
+      value: `${SingleOrderDetails?.distance} km`,
+      isDistance: true,
+    },
     {label: 'Payment Mode', value: SingleOrderDetails?.paymentMode},
     {label: 'Payment Status', value: SingleOrderDetails?.paymentStatus},
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
@@ -88,13 +103,33 @@ const DeliveryDetails = props => {
     <>
       <ScrollView contentContainerStyle={{paddingBottom: 20, marginTop: 10}}>
         {details.map((item, index) => (
-          <>
-            <View key={item?.id} style={styles.row}>
-              <Text style={styles.label}>{item.label}</Text>
-              <Text style={styles.separator}>:</Text>
+          <View key={index} style={styles.row}>
+            <Text style={styles.label}>{item.label}</Text>
+            <Text style={styles.separator}>:</Text>
+            {item.isDistance ? (
+              <View style={styles.valueWithIcon}>
+                <Text style={styles.value}>{item.value || 'N/A'}</Text>
+                <TouchableOpacity 
+                // onPress={handleMapPress}>
+                onPress={() => {
+                  openMapsApp(
+                    SingleOrderDetails?.destinationAddressLat,
+                    SingleOrderDetails?.destinationAddressLng
+                  );
+                }}>
+                  <Image
+                    source={{
+                      uri: "https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png",
+                    }}
+                    style={styles.mapIcon}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              </View>
+            ) : (
               <Text style={styles.value}>{item.value || 'N/A'}</Text>
-            </View>
-          </>
+            )}
+          </View>
         ))}
         {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' &&
           SingleOrderDetails?.paymentStatus === 'PENDING' && (
@@ -169,6 +204,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#fff',
     fontWeight: '500',
+  },
+  mapIcon: {
+    height: 24,
+    width: 24,
+    marginRight: 65,
+  },
+  valueWithIcon: {
+    flex: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 

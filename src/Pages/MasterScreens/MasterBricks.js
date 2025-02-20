@@ -111,7 +111,7 @@ const MasterBricks = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={styles.linear} >
+      <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.linear} >
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
             <Dropdown

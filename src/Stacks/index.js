@@ -14,6 +14,7 @@ export {default as DashBoard} from '../Pages/DashBoardScreens/DashBoard';
 
 // Profile
 export {default as Profile} from '../Pages/Profile/Profile';
+export {default as NotificationScreen} from '../Pages/NotificationScreen/NotificationScreen'
 
 // Tabs
 export {default as AllOrdersTab} from '../Tabs/AllOrdersTab';

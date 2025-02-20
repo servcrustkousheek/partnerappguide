@@ -35,7 +35,8 @@ const PermissionStack = () => {
         if (sessionToken === JSON.parse(storageToken)?.token) {
           dispatch(storeAuthUser(user));
         } else {
-          await AsyncStorage.clear();
+        //  await AsyncStorage.clear();
+        await AsyncStorage.removeItem( 'REFRESH_TOKEN')
         }
       });
     });

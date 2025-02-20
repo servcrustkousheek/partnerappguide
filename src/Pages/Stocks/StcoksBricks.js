@@ -1,21 +1,5 @@
-// import {View, Text} from 'react-native';
-// import React from 'react';
-
-// const StcoksBricks = () => {
-//   return (
-//     <View>
-//       <Text>StcoksBricks</Text>
-//     </View>
-//   );
-// };
-
-// export default StcoksBricks;
-
-// export default StocksAggregates;
-
-
-import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView, Pressable } from 'react-native';
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { GetDataRequest, PostDataRequest } from '../../Utils/APIKit';
@@ -23,10 +7,12 @@ import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
 import { Dropdown } from 'react-native-element-dropdown';
 import { StyleSheet } from 'react-native';
 import { handleApiError } from '../../ErrorScreens/HandleErrors';
-import BottomSheet from '../../Components/CustomBottomSheet';
-import { SCREEN_HEIGHT } from '../../Utils/Dimensions';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SCREEN_HEIGHT,SCREEN_WIDTH } from '../../Utils/Dimensions';
 import { Alert } from 'react-native';
 import Loading from '../../Components/Loading';
+import { SvgUri } from 'react-native-svg';
+import LinearGradient from 'react-native-linear-gradient';
 const StcoksBricks = () => {
   const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
   const { branchesList } = useSelector((state) => state.Dash);
@@ -54,6 +40,12 @@ const StcoksBricks = () => {
   const [hasSubcategories, setHasSubcategories] = useState(false);
 
   const dispatch = useDispatch();
+
+  //----------------bottomsheet--------------
+  const bottomSheetRef = useRef(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  // Snap points define the BottomSheet height levels
+  const snapPoints = useMemo(() => ['80%', '80%'], []);
 
   useEffect(() => {
     const userRole = userDetails?.["custom:role"]?.toLowerCase();
@@ -101,14 +93,14 @@ const StcoksBricks = () => {
         categoryType: "bricks",
         branchId: isAdmin ? selectedBranch : defaultBranchId,
       };
-      console.log("stock body :",body)
+      console.log("stock body :", body)
 
       PostDataRequest("inventory/inventoryDetails", body, 'default')
         .then(async (res) => {
           setLoading(false);
           console.log("stocks api data:", res)
           if (res?.status === 200 || res?.status === 201) {
-           // console.log("stocks api data:", res)
+            // console.log("stocks api data:", res)
             // Sort the data before setting it to state
             const sortedData = res.data.sort((a, b) => {
               // Sort by status (ACTIVE first)
@@ -198,6 +190,7 @@ const StcoksBricks = () => {
     if (!selectedProduct) {
       setError("Please select a product");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
     // Get the selected product data
@@ -208,6 +201,7 @@ const StcoksBricks = () => {
     if (requiresSubcategories && !selectedSubcategory) {
       setError("Please select a subcategory");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
@@ -215,17 +209,20 @@ const StcoksBricks = () => {
     if (!selectedDimension) {
       setError("Please select dimensions");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
     if (!quantity) {
       setError("Please enter quantity");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
     if (isNaN(quantity)) {
       setError("Please enter only a number");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
@@ -241,6 +238,7 @@ const StcoksBricks = () => {
     if (decimalParts.length > 1 && decimalParts[1].length > 2) {
       setError("Maximum 2 decimal places allowed");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
@@ -248,11 +246,13 @@ const StcoksBricks = () => {
     if (decimalParts[0].length > 5) {
       setError("Maximum 5 digits allowed before decimal");
       setOpenModal(true);
+      bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
     setError("");
     setOpenModal(false);
+    bottomSheetRef.current?.close(); // Open the BottomSheet
     setLoading(true);
     // {loading && <Loading />}
     const requestBody = {
@@ -295,6 +295,7 @@ const StcoksBricks = () => {
           setSelectedDimension(null);
           setQuantity('');
           getStock(); // Refresh stock data
+          bottomSheetRef.current?.close(); // Open the BottomSheet
         }
       })
       .catch((err) => {
@@ -364,7 +365,7 @@ const StcoksBricks = () => {
                   styles.unitButton,
                   selectedUnit === 'BUNDLE' && styles.selectedUnit
                 ]}
-                //onPress={() => setSelectedUnit('BUNDLE')}
+              //onPress={() => setSelectedUnit('BUNDLE')}
               >
                 <Text style={selectedUnit === 'BUNDLE' ? styles.selectedUnitText : styles.unitText}>
                   BUNDLE
@@ -381,6 +382,7 @@ const StcoksBricks = () => {
                 // setShowModal(true);
                 setOpenModal(true)
                 setOpenSheet("AddStock");
+                bottomSheetRef.current?.expand(); // Open the BottomSheet
               }}
             >
               <Text style={styles.addButtonText}>+</Text>
@@ -406,11 +408,12 @@ const StcoksBricks = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ImageBackground
+       <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.safeArea} >
+      {/* <ImageBackground
         source={{ uri: 'bricksbg' }}
         style={{ width: '100%', height: '100%' }}
         resizeMode="stretch"
-      >
+      > */}
         {loading && <Loading />}
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
@@ -435,234 +438,182 @@ const StcoksBricks = () => {
         ) : (
           renderStockGrid()
         )}
+</LinearGradient>
+      {/* </ImageBackground> */}
 
-      </ImageBackground>
+      {/*--------------------------------------------bottom sheet section------------------------------------- */}
+      {openModal && (
+        <>
 
+          <View style={styles.overlay}>
+            <Pressable
+              style={styles.transparentBackground}
+              onPress={() => {
+                setIsSheetOpen(false);
+                setOpenModal(false);
+                bottomSheetRef.current?.close();
+              }} />
+          </View>
 
-
-      // Modal component section
-      {/* {showModal && (
-        <View style={[StyleSheet.absoluteFill, modalStyles.overlay]}>
-          <View style={modalStyles.modalContent}>
-            <View style={modalStyles.closeIconContainer}>
+          <BottomSheet
+            ref={bottomSheetRef}
+            index={1}
+            snapPoints={snapPoints}
+            handleComponent={null}
+            style={{ paddingHorizontal: 15 }}
+            onChange={(index) => {
+              if (index === -1) {
+                setOpenModal(false);
+                setIsSheetOpen(false);
+              }
+            }}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Add Manual Stock</Text>
               <TouchableOpacity
                 onPress={() => {
-                  setShowModal(false);
-                  setSelectedProduct(null);
-                  setQuantity('');
-                  setError('');
-                }}
-              >
-                <Text style={modalStyles.closeIcon}>X</Text>
+                  setIsSheetOpen(false);
+                  bottomSheetRef.current?.close();
+                }}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/compressclose.svg'
+                  }
+
+                  height={32}
+                  width={32}
+                />
               </TouchableOpacity>
             </View>
 
-            <Text style={modalStyles.modalTitle}>Add Manual Stock</Text>
 
-            <Text style={modalStyles.label}>Select a product *</Text>
-            <Dropdown
-              style={modalStyles.dropdown}
-              data={products.map(product => ({
-                label: product.productName,
-                value: product.productMasterId
-              }))}
-              labelField="label"
-              valueField="value"
-              placeholder="Select product"
-              value={selectedProduct}
-              onChange={item => {
-                setSelectedProduct(item.value);
-                setError('');
-              }}
-            />
+            <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
 
-            <Text style={modalStyles.label}>Quantity (In Tons) *</Text>
-            <TextInput
-              style={modalStyles.input}
-              value={quantity}
-              onChangeText={(v) => {
-                setError('');
-                const sanitizedValue = v.replace(/[^0-9.]/g, '');
-                const parts = sanitizedValue.split('.');
-                let validValue = sanitizedValue;
+              {/* add this to code */}
+              <View style={{ paddingHorizontal: 5, backgroundColor: "transparent", paddingBottom: 50 }}>
+                <Text style={modalStyles.label}>Select a product *</Text>
+                <Dropdown
+                  style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                  data={products.map(product => ({ label: product.productName, value: product.productMasterId }))}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select product"
+                  value={selectedProduct}
+                  onChange={item => {
+                    setSelectedProduct(item.value);
+                    const selectedProductData = products.find(p => p.productMasterId === item.value);
+                    setHasSubcategories(selectedProductData?.subCategoryExists === 'yes');
+                    if (selectedProductData?.subCategoryExists === 'yes') {
+                      GetDataRequest(`productSubcategoryMaster/allProductSubcategoryMasters/${item.value}`, null, 'default')
+                        .then(async (res) => {
+                          if (res?.status === 200 || res?.status === 201) {
+                            setSubcategories(res.data);
+                          }
+                        })
+                        .catch((err) => {
+                          handleApiError(err);
+                          console.error(err);
+                        });
+                    } else {
+                      setSelectedSubcategory(null);
+                    }
+                    setError('');
+                  }}
+                />
 
-                if (parts[0]) {
-                  parts[0] = parts[0].slice(0, 5);
-                }
+                {hasSubcategories && (
+                  <>
+                    <Text style={modalStyles.label}>Select Subcategory *</Text>
+                    <Dropdown
+                      style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                      data={subcategories.map(sub => ({ label: sub.subcategoryName, value: sub.id }))}
+                      labelField="label"
+                      valueField="value"
+                      placeholder="Select subcategory"
+                      value={selectedSubcategory}
+                      onChange={item => {
+                        setSelectedSubcategory(item.value);
+                        setError('');
+                      }}
+                    />
+                  </>
+                )}
 
-                if (parts.length > 1) {
-                  parts[1] = parts[1].slice(0, 2);
-                  validValue = `${parts[0]}.${parts[1]}`;
-                }
+                <Text style={modalStyles.label}>Select Dimensions *</Text>
+                <Dropdown
+                  style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                  data={dimensions
+                    .filter(dim => dim.dimensionStatus === 'ACTIVE')
+                    .map(dim => ({ label: dim.dimensionValue, value: dim.dimensionMasterId }))}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select dimensions"
+                  value={selectedDimension}
+                  onChange={item => {
+                    setSelectedDimension(item.value);
+                    setError('');
+                  }}
+                />
 
-                if (validValue === '' || /^\d{1,5}(\.\d{0,2})?$/.test(validValue)) {
-                  setQuantity(validValue);
-                }
-              }}
-              keyboardType="numeric"
-              placeholder="Enter quantity"
-            />
+                <Text style={modalStyles.label}>Quantity (In BUNDLE) *</Text>
+                <TextInput
+                  style={[modalStyles.input, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                  value={quantity}
+                  onChangeText={(v) => {
+                    setError('');
+                    const sanitizedValue = v.replace(/[^0-9.]/g, '');
+                    const parts = sanitizedValue.split('.');
+                    let validValue = sanitizedValue;
 
-            {error ? <Text style={modalStyles.errorText}>{error}</Text> : null}
+                    if (parts[0]) {
+                      parts[0] = parts[0].slice(0, 5);
+                    }
 
-            <TouchableOpacity
-              style={modalStyles.saveButton}
-              onPress={addStock}
-            >
-              <Text style={modalStyles.saveButtonText}>SAVE</Text>
-            </TouchableOpacity>
+                    if (parts.length > 1) {
+                      parts[1] = parts[1].slice(0, 2);
+                      validValue = `${parts[0]}.${parts[1]}`;
+                    }
 
-            <TouchableOpacity
-              style={modalStyles.closeButton}
-              onPress={() => {
-                setShowModal(false);
-                setSelectedProduct(null);
-                setQuantity('');
-                setError('');
-              }}
-            >
-              <Text style={modalStyles.closeButtonText}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )} */}
+                    if (validValue === '' || /^\d{1,5}(\.\d{0,2})?$/.test(validValue)) {
+                      setQuantity(validValue);
+                    }
+                  }}
+                  keyboardType="numeric"
+                  placeholder="Enter quantity"
+                />
+
+                {error ? <Text style={modalStyles.errorText}>{error}</Text> : null}
+
+                <TouchableOpacity
+                  style={modalStyles.saveButton}
+                  onPress={() => {
+                    addStock();
+                  }}>
+                  <Text style={modalStyles.saveButtonText}>SAVE</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[modalStyles.closeButton, { marginBottom: 20 }]}
+                  onPress={() => {
+                    setOpenModal(false);
+                    setSelectedProduct(null);
+                    setSelectedSubcategory(null);
+                    setSelectedDimension(null);
+                    setQuantity('');
+                    setError('');
+                  }}
+                >
+                  <Text style={modalStyles.closeButtonText}>CLOSE</Text>
+                </TouchableOpacity>
+
+              </View>
 
 
-//       {/*--------------------------------------------bottom sheet section------------------------------------- */}
 
-      {/* this bottom sheet scrollview problem------ */}
-      {openModal && openSheet === "AddStock" && (
- <BottomSheet setOpenModal={setOpenModal} title="Add Manual Stock" close={true}>
- <KeyboardAvoidingView
-   behavior={Platform.OS === "ios" ? "padding" : "height"}
-   style={{ maxHeight: SCREEN_HEIGHT * 0.6 }}
- >
-   <View style={{ maxHeight: SCREEN_HEIGHT * 0.7, backgroundColor: "transparent" }}>
-     <ScrollView
-       showsVerticalScrollIndicator={false}
-       keyboardShouldPersistTaps="handled"
-       contentContainerStyle={{ paddingHorizontal: 15, paddingBottom: 100 }}
-     >
-       <Text style={modalStyles.label}>Select a product *</Text>
-       <Dropdown
-         style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-         data={products.map(product => ({ label: product.productName, value: product.productMasterId }))}
-         labelField="label"
-         valueField="value"
-         placeholder="Select product"
-         value={selectedProduct}
-         onChange={item => {
-           setSelectedProduct(item.value);
-           const selectedProductData = products.find(p => p.productMasterId === item.value);
-           setHasSubcategories(selectedProductData?.subCategoryExists === 'yes');
-           if (selectedProductData?.subCategoryExists === 'yes') {
-             GetDataRequest(`productSubcategoryMaster/allProductSubcategoryMasters/${item.value}`, null, 'default')
-               .then(async (res) => {
-                 if (res?.status === 200 || res?.status === 201) {
-                   setSubcategories(res.data);
-                 }
-               })
-               .catch((err) => {
-                 handleApiError(err);
-                 console.error(err);
-               });
-           } else {
-             setSelectedSubcategory(null);
-           }
-           setError('');
-         }}
-       />
 
-       {hasSubcategories && (
-         <>
-           <Text style={modalStyles.label}>Select Subcategory *</Text>
-           <Dropdown
-             style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-             data={subcategories.map(sub => ({ label: sub.subcategoryName, value: sub.id }))}
-             labelField="label"
-             valueField="value"
-             placeholder="Select subcategory"
-             value={selectedSubcategory}
-             onChange={item => {
-               setSelectedSubcategory(item.value);
-               setError('');
-             }}
-           />
-         </>
-       )}
-
-       <Text style={modalStyles.label}>Select Dimensions *</Text>
-       <Dropdown
-         style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-         data={dimensions
-           .filter(dim => dim.dimensionStatus === 'ACTIVE')
-           .map(dim => ({ label: dim.dimensionValue, value: dim.dimensionMasterId }))}
-         labelField="label"
-         valueField="value"
-         placeholder="Select dimensions"
-         value={selectedDimension}
-         onChange={item => {
-           setSelectedDimension(item.value);
-           setError('');
-         }}
-       />
-
-       <Text style={modalStyles.label}>Quantity (In BUNDLE) *</Text>
-       <TextInput
-         style={[modalStyles.input, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-         value={quantity}
-         onChangeText={(v) => {
-           setError('');
-           const sanitizedValue = v.replace(/[^0-9.]/g, '');
-           const parts = sanitizedValue.split('.');
-           let validValue = sanitizedValue;
-
-           if (parts[0]) {
-             parts[0] = parts[0].slice(0, 5);
-           }
-
-           if (parts.length > 1) {
-             parts[1] = parts[1].slice(0, 2);
-             validValue = `${parts[0]}.${parts[1]}`;
-           }
-
-           if (validValue === '' || /^\d{1,5}(\.\d{0,2})?$/.test(validValue)) {
-             setQuantity(validValue);
-           }
-         }}
-         keyboardType="numeric"
-         placeholder="Enter quantity"
-       />
-
-       {error ? <Text style={modalStyles.errorText}>{error}</Text> : null}
-
-       <TouchableOpacity
-         style={modalStyles.saveButton}
-         onPress={() => {
-           addStock();
-         }}>
-         <Text style={modalStyles.saveButtonText}>SAVE</Text>
-       </TouchableOpacity>
-
-       <TouchableOpacity
-         style={[modalStyles.closeButton, { marginBottom: 20 }]}
-         onPress={() => {
-           setOpenModal(false);
-           setSelectedProduct(null);
-           setSelectedSubcategory(null);
-           setSelectedDimension(null);
-           setQuantity('');
-           setError('');
-         }}
-       >
-         <Text style={modalStyles.closeButtonText}>CLOSE</Text>
-       </TouchableOpacity>
-     </ScrollView>
-   </View>
- </KeyboardAvoidingView>
-</BottomSheet>
-
-)}
+            </BottomSheetScrollView>
+          </BottomSheet>
+        </>
+      )}
 
 
 
@@ -864,7 +815,57 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     lineHeight: 24,
-  }
+  },
+  sheetscroll: {
+    // paddingHorizontal: 15,
+    paddingBottom: 40,
+    // backgroundColor:"green"
+  },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent overlay
+    justifyContent: "flex-end", // Ensures BottomSheet stays at the bottom
+  },
+  transparentBackground: {
+    flex: 1, // Takes full space above the BottomSheet
+  },
+  closeIconWrapper: {
+    // width: 50,
+    // height: 50,
+    borderRadius: 25,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    // backgroundColor: 'white',
+  },
+  closeIcon: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: 'white',
+    color: "black"
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 10,
+    // borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
+    // backgroundColor: "red"
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#000',
+  },
+  closeIcon: {
+    width: 24,
+    height: 24,
+    tintColor: '#000',
+  },
 });
 
 export default StcoksBricks;

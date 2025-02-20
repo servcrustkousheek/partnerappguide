@@ -29,57 +29,68 @@ function ManualDCNumber() {
 
   // Dynamic validation schema based on qtyUnit
   // Dynamic validation schema based on qtyUnit
-  const validationSchema = Yup.object().shape({
-    manualDcNo: Yup.string().required('Manual DC Number is required'),
+ // Dynamic validation schema based on qtyUnit
+const validationSchema = Yup.object().shape({
+  manualDcNo: Yup.string().notRequired(), // Make manual DC number not required
 
-    qtyDiff:
-      SingleOrderDetails?.qtyUnit === 'TON'
-        ? Yup.number()
-            .typeError('Differential Quantity must be a number')
-            .required('Differential Quantity is required')
-            .positive('Differential Quantity must be positive')
-            .min(0, 'Differential Quantity must be at least 0')
-            .max(6, 'Differential Quantity must not exceed 6')
-        : Yup.number().notRequired(), // Don't require qtyDiff if qtyUnit isn't TON
-  });
-  const handleAddManualDc = async values => {
-    Keyboard.dismiss();
-    setLoad(true);
-    let body = {};
-    if (values?.qtyDiff?.length > 0) {
-      body['qtyDiff'] = values?.qtyDiff;
-    }
-    try {
-      const response = await dispatch(
-        AddManualDcNumber(
-          '/orders',
-          {
-            ...SingleOrderDetails,
-            id: SingleOrderDetails?.id,
-            orderStatus: 'dispatched',
-            transportOpted: SingleOrderDetails?.transportOpted,
-            manualDcNo: values.manualDcNo,
-            ...body,
-          },
-          'default',
-        ),
-      );
-
-      if (response?.status === 'SUCCESS') {
-        console.log('Order Confirmed Successfully:', response.data);
-        setLoad(false);
-        SuccessBottomSheetRef.current?.present();
-      } else {
-        console.log('Failed to confirm order');
-        setLoad(false);
+  qtyDiff: Yup.number()
+    .typeError('Differential Quantity must be a number')
+    .notRequired() // Make it not required
+    .test(
+      'is-valid-range',
+      'Differential Quantity must be between 0 and 6',
+      function(value) {
+        // If value is not provided (undefined, null, empty string), it's valid
+        if (value === undefined || value === null || value === '') {
+          return true;
+        }
+        // If a value is provided, ensure it's between 0 and 6
+        return value >= 0 && value <= 6;
       }
-    } catch (error) {
-      console.error('Error confirming order:', error);
+    ),
+});
+const handleAddManualDc = async values => {
+  Keyboard.dismiss();
+  setLoad(true);
+  let body = {};
+  
+  // Make sure qtyDiff is a number if provided
+  if (values?.qtyDiff !== undefined && values?.qtyDiff !== null && values?.qtyDiff !== '') {
+    body['qtyDiff'] = parseFloat(values.qtyDiff);
+  }
+  
+  try {
+    const response = await dispatch(
+      AddManualDcNumber(
+        '/orders',
+        {
+          ...SingleOrderDetails,
+          id: SingleOrderDetails?.id,
+          orderStatus: 'dispatched',
+          transportOpted: SingleOrderDetails?.transportOpted,
+          manualDcNo: values.manualDcNo || '',  // Send empty string if not provided
+          ...body,
+        },
+        'default',
+      ),
+    );
+
+    if (response?.status === 'SUCCESS') {
+      console.log('Order Confirmed Successfully:', response.data);
       setLoad(false);
-    } finally {
+      SuccessBottomSheetRef.current?.present();
+    } else {
+      console.log('Failed to confirm order');
       setLoad(false);
     }
-  };
+  } catch (error) {
+    console.error('Error confirming order:', error);
+    setLoad(false);
+  } finally {
+    setLoad(false);
+  }
+};
+
 
   // Formik setup
   const formik = useFormik({
@@ -113,7 +124,7 @@ function ManualDCNumber() {
           </Text>
         </View>
         <ScrollView style={styles.tcContainer}>
-          <Text style={styles.inputHead}>Manual DC Number*</Text>
+          <Text style={styles.inputHead}>Manual DC Number</Text>
           <TextInput
             style={[
               styles.textInput,
@@ -123,7 +134,7 @@ function ManualDCNumber() {
             onChangeText={formik.handleChange('manualDcNo')}
             onBlur={formik.handleBlur('manualDcNo')}
           />
-          {formik.touched.manualDcNo && formik.errors.manualDcNo && (
+          {/* {formik.touched.manualDcNo && formik.errors.manualDcNo && (
             <Text
               style={{
                 color: 'red',
@@ -133,7 +144,7 @@ function ManualDCNumber() {
               }}>
               {formik.errors.manualDcNo}
             </Text>
-          )}
+          )} */}
 
           {SingleOrderDetails?.qtyUnit === 'TON' && (
             <>

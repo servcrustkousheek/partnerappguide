@@ -34,6 +34,7 @@ import Button from '../../Components/Button';
 import {SCREEN_WIDTH} from '../../Utils/Dimensions';
 import {SvgUri} from 'react-native-svg';
 import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import LinearGradient from 'react-native-linear-gradient';
 
 const DashAggregates = () => {
   const dispatch = useDispatch();
@@ -507,12 +508,13 @@ const DashAggregates = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ImageBackground
+   <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.linear} >
+      {/* <ImageBackground
         source={{
           uri: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks+Bg+Image.png',
         }}
         style={{width: '100%', height: '100%'}}
-        resizeMode="stretch">
+        resizeMode="stretch"> */}
         {loading && <Loading />}
         {/*-------------------------------------top branchselector code---------------------------------------------  */}
         {/* date and day selector */}
@@ -625,7 +627,7 @@ const DashAggregates = () => {
           </View>
         </ScrollView>
         {renderCalendarModal()}
-      </ImageBackground>
+        </LinearGradient>
     </SafeAreaView>
   );
 };
@@ -634,6 +636,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  linear: {
+    flex: 1,
   },
   header: {
     flexDirection: 'row',

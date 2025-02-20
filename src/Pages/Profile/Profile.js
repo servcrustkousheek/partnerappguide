@@ -1,14 +1,5 @@
-import {
-  View,
-  Text,
-  StatusBar,
-  Image,
-  StyleSheet,
-  Pressable,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
-import React from 'react';
+import { View, Text, StatusBar, Image, StyleSheet, Pressable, TouchableOpacity, Alert, } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import { BRANDCOLOR, COLORS } from '../../Utils/Colors';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
 import { useNavigation } from '@react-navigation/native';
@@ -18,18 +9,106 @@ import { logoutSuccess } from '../../Redux/slices/AuthSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SvgUri } from 'react-native-svg';
 import { logoutDashboardall } from '../../Redux/slices/DashboardSlice';
+import { GetDataRequest } from '../../Utils/APIKit';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import Loading from '../../Components/Loading';
+
 
 const Profile = () => {
-  const { rewardShow, rewardsData } = useSelector(state => state.Profile);
+  // const { rewardShow, rewardsData } = useSelector(state => state.Profile);
   const { userDetails, BranchesCount } = useSelector(state => state.Auth);
 
-  console.log("rewardsData1:", rewardsData, rewardShow);
+  const [userRole, setUserRole] = useState(null);
+  const [showRewards, setShowRewards] = useState(false);
+  const [rewards, setRewards] = useState({});
+  const [loading,setLoading]= useState(false);
 
-  console.log("showrewards1:", rewardShow);
+
+  console.log("userdetails1020", userDetails);
+
+  // useEffect(() => {
+  //   setUserRole(userDetails["custom:role"]);
+  // }, [])
+
+  useEffect(() => {
+    if (userDetails && userDetails["custom:role"]) {
+      setUserRole(userDetails["custom:role"]);
+    }
+  }, []);
+
+  console.log("role of the user", userRole);
+
   const navigation = useNavigation();
   const dispatch = useDispatch();
+
+
+
+
+  const fetchRewards = async () => {
+    setLoading(true);
+
+    if (!userRole) return setLoading(false); // Ensure userRole is available before calling the API
+    // Only fetch rewards if showRewards is true (non-admin users)
+    // Only fetch rewards if user is NOT an admin
+    const isAdmin = userRole?.toLowerCase() === 'admin';
+    if (isAdmin) {
+      console.log("fetchdata", userRole)
+      setShowRewards(false);
+      setLoading(false)
+      return;
+    }
+
+    try {
+      const res = await GetDataRequest(
+        'dashBoard/operatorRewardsForDashBoard',
+        null,
+        'default',
+      );
+      if (res && (res.status === 200 || res.status === 201)) {
+        console.log('Rewards data:', res.data);
+        if (res.data && res.data.operatorRewardsJson) {
+          setRewards(res.data.operatorRewardsJson);
+          setShowRewards(true);
+          console.log("json data:", res.data.operatorRewardsJson)
+          console.log("datain the api", showRewards)
+          console.log("res", res)
+        }
+      }
+    } catch (err) {
+      console.error('Rewards data error:', err);
+
+      handleApiError(err, 'Error fetching rewards data');
+    } finally{
+      setLoading(false);
+    }
+  };
+
+  console.log("datain the apiout", rewards)
+
+  // // Only add fetchRewards to apiCalls if user is not an admin
+  // const isAdmin = userRole?.toLowerCase() === 'admin';
+  // if (!isAdmin) {
+  //   console.log("fetchdata1", userRole)
+  //   fetchRewards();
+  // }
+
+  // Run fetchRewards when component mounts
+  // useEffect(() => {
+  //   fetchRewards();
+  // }, []);
+  // Run fetchRewards only when userRole is available
+  useEffect(() => {
+    if (userRole) {
+      fetchRewards();
+    }
+  }, [userRole]); // Depend on userRole so it runs after it's set
+
+  console.log("showrewards", showRewards);
+  console.log("datain the api", rewards)
+
   return (
     <>
+    {loading&& <Loading/>}
       <StatusBar
         backgroundColor={BRANDCOLOR}
         barStyle={'light-content'}
@@ -59,8 +138,6 @@ const Profile = () => {
               height={100}
               width={100}
             />
-            {/* <Text>
-              image</Text>*/}
           </View>
         </View>
 
@@ -73,7 +150,7 @@ const Profile = () => {
             <Text style={styles.gamiltext}>{userDetails?.email}</Text>
           </View>
         </View>
-        {rewardShow && <View style={styles.rewardsContainer}>
+        {showRewards && <View style={styles.rewardsContainer}>
           <View style={styles.rewardBox}>
             <Text
               style={{
@@ -84,7 +161,7 @@ const Profile = () => {
               }}>
               {/* {rewardsData?.totalReferralEarningsPoints
               } */}
-              ₹{Math.round(rewardsData?.totalReferralEarningsAmount)}
+              ₹{Math.round(rewards?.totalReferralEarningsAmount)}
 
 
             </Text>
@@ -215,7 +292,8 @@ const Profile = () => {
                       cognitoPool.getCurrentUser().signOut();
                       dispatch(logoutSuccess());
                       dispatch(logoutDashboardall());
-                      await AsyncStorage.clear();
+                      //await AsyncStorage.clear();
+                      await AsyncStorage.removeItem( 'REFRESH_TOKEN')
                     }
                   }
                 ]

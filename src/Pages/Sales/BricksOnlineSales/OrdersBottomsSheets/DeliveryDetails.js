@@ -5,6 +5,8 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
+  TouchableOpacity,
+  Image
 } from 'react-native';
 import {convertToIST, getCurrentTime} from '../../../../Utils/FormatTime';
 import Button from '../../../../Components/Button';
@@ -15,6 +17,7 @@ import InvoiceBottomSheet from './InvoiceBottomSheet';
 import {useDispatch} from 'react-redux';
 import {InitializeCall} from '../../../../Redux/slices/DashboardSlice';
 import {useBottomSheetModal} from '@gorhom/bottom-sheet';
+
 
 const DeliveryDetails = props => {
   const {SingleOrderDetails} = props;
@@ -49,13 +52,20 @@ const DeliveryDetails = props => {
       setCallLoad(false);
     }
   };
-
+  const handleMapPress = () => {
+    // Handle map icon press action here
+    console.log('Map icon pressed for location:', SingleOrderDetails?.distance);
+    // Add your navigation logic or map opening functionality here
+  };
   const details = [
     {label: 'Product', value: SingleOrderDetails?.productName},
     {label: 'Quantity', value: SingleOrderDetails?.qtyStr},
     {label: 'Per Unit', value: SingleOrderDetails?.pricePerUnit},
-    {label: 'Distance', value: `${SingleOrderDetails?.distance} km`},
-
+    {
+      label: 'Distance',
+      value: `${SingleOrderDetails?.distance} km`,
+      isDistance: true,
+    },
     {label: 'Payment Mode', value: SingleOrderDetails?.paymentMode},
     {label: 'Payment Status', value: SingleOrderDetails?.paymentStatus},
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
@@ -93,13 +103,26 @@ const DeliveryDetails = props => {
     <>
       <ScrollView contentContainerStyle={{paddingBottom: 20, marginTop: 10}}>
         {details.map((item, index) => (
-          <>
-            <View key={item?.id} style={styles.row}>
-              <Text style={styles.label}>{item.label}</Text>
-              <Text style={styles.separator}>:</Text>
+          <View key={index} style={styles.row}>
+            <Text style={styles.label}>{item.label}</Text>
+            <Text style={styles.separator}>:</Text>
+            {item.isDistance ? (
+              <View style={styles.valueWithIcon}>
+                <Text style={styles.value}>{item.value || 'N/A'}</Text>
+                <TouchableOpacity onPress={handleMapPress}>
+                  <Image
+                    source={{
+                      uri: "https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png",
+                    }}
+                    style={styles.mapIcon}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
+              </View>
+            ) : (
               <Text style={styles.value}>{item.value || 'N/A'}</Text>
-            </View>
-          </>
+            )}
+          </View>
         ))}
         {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' &&
           SingleOrderDetails?.paymentStatus === 'PENDING' && (
@@ -145,7 +168,6 @@ const DeliveryDetails = props => {
     </>
   );
 };
-
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
@@ -175,6 +197,10 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '500',
   },
+  mapIcon: {
+    height: 24,
+    width: 24,
+    marginLeft: 5,
+  },
 });
-
 export default DeliveryDetails;

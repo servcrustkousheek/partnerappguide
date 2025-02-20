@@ -147,11 +147,7 @@ const DashAggregates = () => {
   const [showRewards, setShowRewards] = useState(false);
 
   
-  const logoutUser = async () => {
-    cognitoPool.getCurrentUser().signOut();
-    dispatch(logoutSuccess());
-    await AsyncStorage.clear();
-  };
+
 
   // useEffect(()=>{
   //   setLoading(true)

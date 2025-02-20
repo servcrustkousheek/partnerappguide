@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,8 +8,8 @@ import {
   ScrollView,
   Dimensions,
 } from 'react-native';
-import {useDispatch, useSelector} from 'react-redux';
-import {Dropdown} from 'react-native-element-dropdown';
+import { useDispatch, useSelector } from 'react-redux';
+import { Dropdown } from 'react-native-element-dropdown';
 import {
   createUpdateVehicle,
   fetchCftData,
@@ -19,29 +19,29 @@ import Toast from 'react-native-toast-message';
 import Loading from '../../Components/Loading';
 import VehicleBottomSheet from '../../Components/VehicleBottomSheet';
 
-const {width} = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 // Constants for dropdowns
 const VEHICLES = [
-  {label: 'TRACTOR', value: 'TRACTOR'},
-  {label: '6 Wheel', value: 'WHEEL_6'},
-  {label: '10 Wheel', value: 'WHEEL_10'},
-  {label: '12 Wheel', value: 'WHEEL_12'},
+  { label: 'TRACTOR', value: 'TRACTOR' },
+  { label: '6 Wheel', value: 'WHEEL_6' },
+  { label: '10 Wheel', value: 'WHEEL_10' },
+  { label: '12 Wheel', value: 'WHEEL_12' },
 ];
 
-const VEHICLECATEGORY = [{label: 'Shipping', value: 'SHIPPING'}];
+const VEHICLECATEGORY = [{ label: 'Shipping', value: 'SHIPPING' }];
 
 const STATUS = [
-  {label: 'Active', value: 'ACTIVE'},
-  {label: 'Inactive', value: 'INACTIVE'},
+  { label: 'Active', value: 'ACTIVE' },
+  { label: 'Inactive', value: 'INACTIVE' },
 ];
 
-const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
+const AddVehicle = ({ setOpenModal, editMode, onSuccess, branches, isAdmin }) => {
   const dispatch = useDispatch();
-  const {selectedVehicle, cftOptions, isLoading} = useSelector(
+  const { selectedVehicle, cftOptions, isLoading, vehicles } = useSelector(
     state => state.Vehicle,
   );
-  const {userDetails} = useSelector(state => state.Auth);
+  const { userDetails,BranchesCount } = useSelector(state => state.Auth);
 
   // Check if admin has single branch
   const [hasSingleBranch] = useState(
@@ -64,10 +64,18 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
     branchId: isManager
       ? defaultBranchId
       : hasSingleBranch
-      ? branches[0]?.value
-      : '',
+        ? branches[0]?.value
+        : '',
     companyId: userDetails?.['custom:companyId'],
   });
+
+
+  const checkVehicleExists = (vehicleNo, vehicles) => {
+    return vehicles.some(
+      vehicle => vehicle.vehicleNo.toLowerCase() === vehicleNo.toLowerCase()
+    );
+  };
+
 
   // UI State
   const [errors, setErrors] = useState({});
@@ -76,30 +84,50 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
   const [selectedBranchType, setSelectedBranchType] = useState(null);
 
   // Initialize CFT data for single branch admin
+  // useEffect(() => {
+  //   const initializeData = async () => {
+  //     const branchToUse = isManager
+  //       ? defaultBranchId
+  //       : hasSingleBranch
+  //       ? branches[0]?.value
+  //       : selectedBranch;
+
+  //     if (branchToUse) {
+  //       try {
+  //         await dispatch(fetchCftData(branchToUse));
+  //       } catch (error) {
+  //         console.error('Error fetching CFT data:', error);
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: 'Error',
+  //           text2: 'Failed to fetch CFT data',
+  //         });
+  //       }
+  //     }
+  //   };
+
+  //   initializeData();
+  // }, [hasSingleBranch, branches, dispatch, isManager, defaultBranchId]);
+
   useEffect(() => {
-    const initializeData = async () => {
-      const branchToUse = isManager
-        ? defaultBranchId
-        : hasSingleBranch
-        ? branches[0]?.value
-        : selectedBranch;
+    if (isManager || (isAdmin && hasSingleBranch)) {
+      const branchId = isManager ? defaultBranchId : branches[0]?.value;
+      const branchDetails = branches.find(branch => branch.value === branchId);
+      setSelectedBranchType(branchDetails?.categoryType);
 
-      if (branchToUse) {
-        try {
-          await dispatch(fetchCftData(branchToUse));
-        } catch (error) {
-          console.error('Error fetching CFT data:', error);
-          Toast.show({
-            type: 'error',
-            text1: 'Error',
-            text2: 'Failed to fetch CFT data',
-          });
-        }
+      // Set initial formData with branchId
+      setFormData(prev => ({
+        ...prev,
+        branchId: branchId
+      }));
+
+      // Only fetch CFT data if not a bricks branch
+      if (branchDetails?.categoryType !== 'bricks') {
+        dispatch(fetchCftData(branchId));
       }
-    };
+    }
+  }, [isManager, isAdmin, hasSingleBranch, defaultBranchId, branches]);
 
-    initializeData();
-  }, [hasSingleBranch, branches, dispatch, isManager, defaultBranchId]);
 
   // Initialize edit mode data
   useEffect(() => {
@@ -142,30 +170,65 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
   }, [isManager, isAdmin, hasSingleBranch, defaultBranchId, branches]);
 
   // Handle form input changes
+  // const handleInputChange = (field, value) => {
+  //   setFormData(prev => ({...prev, [field]: value}));
+  //   setHasChanges(true);
+  //   if (errors[field]) {
+  //     setErrors(prev => ({...prev, [field]: null}));
+  //   }
+  // };
+
+
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({...prev, [field]: value}));
-    setHasChanges(true);
-    if (errors[field]) {
-      setErrors(prev => ({...prev, [field]: null}));
+    const formattedValue = field === 'vehicleNo' ? value.toUpperCase() : value;
+
+    if (field === 'vehicleNo' && !editMode) {
+      // Vehicle number format validation
+      const vehicleNoRegex = /^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{1,4}$/;
+
+      // Clear previous vehicle number error
+      setErrors(prev => ({ ...prev, vehicleNo: null }));
+
+      if (formattedValue && !vehicleNoRegex.test(formattedValue)) {
+        setErrors(prev => ({
+          ...prev,
+          vehicleNo: 'Enter valid vehicle number (e.g., MH02AB1234)'
+        }));
+      }
+
+      // Check for duplicate vehicle number
+      if (formattedValue && checkVehicleExists(formattedValue, vehicles)) {
+        setErrors(prev => ({
+          ...prev,
+          vehicleNo: 'Vehicle already exists'
+        }));
+      }
     }
+
+    setFormData(prev => ({ ...prev, [field]: formattedValue }));
+    setHasChanges(true);
   };
 
   // Form validation
   const validateForm = () => {
     let newErrors = {};
     const vehicleNoRegex = /^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{1,4}$/;
-    const phoneRegex = /^[0-9]{10}$/;
-
+    const phoneRegex = /^[6789]\d{9}$/; // Starts with 6,7,8,9 and must be 10 digits
+    const nameRegex = /^[a-zA-Z]+(?:\.[a-zA-Z]+)?$/;
     if (!editMode) {
       if (isAdmin && !hasSingleBranch && !formData.branchId) {
         newErrors.branch = 'Branch is required';
       }
-      if (!formData.vehicleNo || !vehicleNoRegex.test(formData.vehicleNo)) {
+      if (!formData.vehicleNo) {
+        newErrors.vehicleNo = 'Vehicle number is required';
+      } else if (!vehicleNoRegex.test(formData.vehicleNo)) {
         newErrors.vehicleNo = 'Enter valid vehicle number (e.g., MH02AB1234)';
+      } else if (checkVehicleExists(formData.vehicleNo, vehicles)) {
+        newErrors.vehicleNo = 'Vehicle already exists';
       }
     }
 
-    if (!formData.ownerName?.trim()) {
+    if (!formData.ownerName?.trim() || !nameRegex.test(formData.ownerName)) {
       newErrors.ownerName = 'Owner name is required';
     }
 
@@ -173,11 +236,25 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
       newErrors.phoneNo = 'Enter valid 10-digit phone number';
     }
 
+    //   if (field === 'phoneNo') {
+    //     let errorMessage = '';
+
+    //     if (!value || !phoneRegex.test(value)) {
+    //       errorMessage = 'Enter a valid 10-digit phone number starting with 6, 7, 8, or 9';
+    //     } else if (/(\d)\1{8}/.test(value)) {
+    //       errorMessage = 'Phone number cannot have any digit repeated 9 or more times';
+    //     }
+
+    //     setErrors({ ...errors, [field]: errorMessage });
+    //   }
+    // };
+
+
     if (!formData.vehicleType) {
       newErrors.vehicleType = 'Select vehicle type';
     }
 
-    if (selectedBranchType !== 'bricks' && !formData.vehicleCapacityCft) {
+   if (selectedBranchType !== 'bricks' && !formData.vehicleCapacityCft && BranchesCount[0].userBranchCategoryType !== "bricks") {
       newErrors.vehicleCapacityCft = 'Select CFT';
     }
 
@@ -224,6 +301,11 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
 
   // Handle form submission
   const handleSubmit = async () => {
+    if (selectedBranchType === 'bricks') {
+      delete errors.vehicleCapacityCft;
+    }
+
+
     if (!validateForm()) return;
 
     try {
@@ -257,7 +339,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
             <View style={styles.inputContainer}>
               <Text style={styles.label}>Branch</Text>
               <TextInput
-                style={[styles.input, {backgroundColor: '#f5f5f5'}]}
+                style={[styles.input, { backgroundColor: '#f5f5f5' }]}
                 value={branches[0]?.label || ''}
                 editable={false}
               />
@@ -415,7 +497,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
           </View> */}
 
           {/* CFT Selection */}
-          {selectedBranchType !== 'bricks' && (
+          {selectedBranchType !== 'bricks' && BranchesCount[0].userBranchCategoryType !== "bricks" && (
             <View style={styles.inputContainer}>
               <Text style={styles.label}>CFT*</Text>
               <Dropdown
@@ -502,7 +584,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               style={[
                 styles.submitButton,
                 (isLoading || (editMode && !hasChanges)) &&
-                  styles.disabledButton,
+                styles.disabledButton,
               ]}
               onPress={handleSubmit}
               disabled={isLoading || (editMode && !hasChanges)}>

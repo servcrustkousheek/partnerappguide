@@ -10,24 +10,24 @@ export const handleApiError = async (error, customErrorMessage) => {
     console.log('Error Response:', error.response);
     console.log('Status Code:', error.response.status);
 
-    const errorMessage = error.response.data?.errorMessage || error.response.data?.errorMesssge;
+    const errorMessage = error.response.data?.message || error.response.data?.errorMesssge;
 
     // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
-      if (
-        error.response.status === 400 &&
+      if 
         (errorMessage === 'Not Authorized' || errorMessage === 'NotAuthorized' || errorMessage === 'Unauthorized')
-      ){
+      {
       Toast.show({
         type: 'error',
-        text1: 'Not Authorized',
+        text1: errorMessage,
         text2: 'Please log in again.',
       });
       await logoutUser();
-    } else {
+    } 
+    else {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.response.data || customErrorMessage,
+        text2: errorMessage || customErrorMessage,
       });
     }
   } else if (error.request) {
@@ -41,7 +41,7 @@ export const handleApiError = async (error, customErrorMessage) => {
     console.log('Error setting up the request:', error.message);
     Toast.show({
       type: 'error',
-      text1: 'Request Error',
+      text1: error.message,
       text2: 'An error occurred while setting up the request.',
     });
   }
@@ -50,7 +50,8 @@ export const handleApiError = async (error, customErrorMessage) => {
 const logoutUser = async () => {
   store.dispatch(logoutSuccess());
   store.dispatch(logoutDashboardall());
-  await AsyncStorage.clear();
+  //await AsyncStorage.clear();
+  await AsyncStorage.removeItem( 'REFRESH_TOKEN')
   cognitoPool.getCurrentUser().signOut();
 };
 

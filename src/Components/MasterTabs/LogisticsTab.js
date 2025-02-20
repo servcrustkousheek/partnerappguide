@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,15 +11,17 @@ import {
   Modal,
   ScrollView,
   SafeAreaView,
-  KeyboardAvoidingView
+  KeyboardAvoidingView,
+  Pressable
 } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
-import BottomSheet from '../CustomBottomSheet';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
 import Loading from '../Loading';
 import { SvgUri } from 'react-native-svg';
-const { width, height } = Dimensions.get('window');
-const BRANDCOLOR = '#00695C';
+import { BRANDCOLOR } from '../../Utils/Colors';
+// const { width, height } = Dimensions.get('window');
+
 5
 const formatDate = (dateString) => {
   if (!dateString) return '-';
@@ -37,11 +39,17 @@ const LogisticsTab = ({ branchId, companyId }) => {
   const [selected, setSelected] = useState(null);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [openModal, setOpenModal] = useState(false);
   const [logisticsData, setLogisticsData] = useState({
     bool: false,
     value: []
   });
+
+  const bottomSheetRef = useRef(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  // Snap points define the BottomSheet height levels
+  const snapPoints = useMemo(() => ['80%', '80%'], []);
+  const [openModal, setOpenModal] = useState(false);
+
 
   useEffect(() => {
     console.log('Component mounted with:', { branchId, companyId });
@@ -73,7 +81,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
     const body = {
       companyId: companyId,
       categoryType: "stoneaggregate",
-      branchId: branchId
+      branchId: branchId,
     };
     console.log("logistic body :: ", body);
     try {
@@ -131,6 +139,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
           setSelectedVehicle(preferenceName); // Update selected tab
           setModalVisible(true);
           setOpenModal(true);
+          bottomSheetRef.current?.expand(); // Open the BottomSheet
         }}
       >
 
@@ -181,39 +190,54 @@ const LogisticsTab = ({ branchId, companyId }) => {
       />
       {/* this bottom sheet scrollview problem------ */}
       {openModal && (
-        <BottomSheet setOpenModal={setOpenModal} close={true} title="Edit" closeOnBackdropPress={true}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            style={{ maxHeight: SCREEN_HEIGHT * 0.6 }}
-          // style={{ flex: 1 }}
-          >
-            {/* <View style={{ maxHeight: SCREEN_HEIGHT * 0.4, backgroundColor: "transparent" }}> */}
-            {/* <ScrollView
-              style={}
-                showsVerticalScrollIndicator={true}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingHorizontal: 15, paddingBottom: 100 }}
-                nestedScrollEnabled={true}
-              > */}
+        <>
 
-            <ScrollView
-              style={{ maxHeight: SCREEN_HEIGHT * 0.6 }} // Move maxHeight here
-              showsVerticalScrollIndicator={true}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{
-                paddingHorizontal: 15,
-                paddingBottom: 20 // Reduced padding
-              }}
+          <View style={styles.overlay}>
+            <Pressable
+              style={styles.transparentBackground}
+              onPress={() => {
+                setIsSheetOpen(false);
+                setOpenModal(false);
+                bottomSheetRef.current?.close();
+              }} />
+          </View>
 
-              nestedScrollEnabled={true}
-              bounces={false}
-              scrollEventThrottle={16}
-              overScrollMode="always"
-              directionalLockEnabled={true}
-              alwaysBounceVertical={true}
-            >
+          <BottomSheet
+            ref={bottomSheetRef}
+            index={1}
+            snapPoints={snapPoints}
+            handleComponent={null}
+            style={{ paddingHorizontal: 15 }}
+            onChange={(index) => {
+              if (index === -1) {
+                setOpenModal(false);
+                setIsSheetOpen(false);
+              }
+            }}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Logistics Details</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsSheetOpen(false);
+                  bottomSheetRef.current?.close();
+                }}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/compressclose.svg'
+                  }
+                  height={32}
+                  width={32}
+                />
+              </TouchableOpacity>
+            </View>
 
-              <View style={{ paddingBottom: 20 }}> {/* Added container View */}
+
+
+            <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
+
+              {/* add this to code */}
+
+              <View style={{ paddingBottom: 0 }}> {/* Added container View */}
                 {selected && (
                   <>
                     <ItemRow head="Vehicle Type" value={selected.preferenceName?.toUpperCase()} index={0} />
@@ -233,14 +257,18 @@ const LogisticsTab = ({ branchId, companyId }) => {
                   </>
                 )}
               </View>
-            </ScrollView>
-            {/* </View> */}
-          </KeyboardAvoidingView>
-        </BottomSheet>
-      )
-      }
-    </View >
-  );
+
+
+
+
+            </BottomSheetScrollView>
+          </BottomSheet>
+
+        </>
+      )}
+    </View>
+
+  )
 };
 
 const styles = StyleSheet.create({
@@ -280,7 +308,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: 16,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 0.5,
+    borderColor: "gray"
 
   },
   evenRow: {
@@ -298,7 +327,57 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#000',
     fontWeight: '500'
-  }
+  },
+  sheetscroll: {
+    // paddingHorizontal: 15,
+    paddingBottom: 100,
+    // backgroundColor:"green"
+  },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent overlay
+    justifyContent: "flex-end", // Ensures BottomSheet stays at the bottom
+  },
+  transparentBackground: {
+    flex: 1, // Takes full space above the BottomSheet
+  },
+  closeIconWrapper: {
+    // width: 50,
+    // height: 50,
+    borderRadius: 25,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-end',
+    // backgroundColor: 'white',
+  },
+  closeIcon: {
+    fontSize: 25,
+    fontWeight: 'bold',
+    color: 'white',
+    color: "black"
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E5E5',
+    // backgroundColor: "red"
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#000',
+  },
+  closeIcon: {
+    width: 24,
+    height: 24,
+    tintColor: '#000',
+  },
 });
 
 export default LogisticsTab;

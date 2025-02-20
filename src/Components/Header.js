@@ -142,18 +142,17 @@ const Header = props => {
               resizeMode="contain"
             />
           </Pressable> */}
-          <Pressable>
+            <TouchableOpacity
+       onPress={() => navigation.navigate('NotificationScreen')}
+            >
             <SvgUri
               uri={
-                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Notification.svg'
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/notification.svg'
               }
-              // source={{
-              //   uri: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Notification.svg',
-              // }}
-              style={{width: 26, height: 26, borderWidth: 1}}
+              style={{ width: 24, height: 24 }}
               resizeMode="contain"
             />
-          </Pressable>
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate('profile')}  >
             <SvgUri
               uri={
