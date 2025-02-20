@@ -33,7 +33,7 @@ import Container from '../../Components/Container';
 import Button from '../../Components/Button';
 import {SCREEN_WIDTH} from '../../Utils/Dimensions';
 import {SvgUri} from 'react-native-svg';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
 import LinearGradient from 'react-native-linear-gradient';
 
 const DashAggregates = () => {
@@ -141,8 +141,6 @@ const DashAggregates = () => {
   });
 
   const [showRewards, setShowRewards] = useState(false);
-
-
 
   // useEffect(()=>{
   //   setLoading(true)
@@ -508,8 +506,8 @@ const DashAggregates = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-   <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.linear} >
-      {/* <ImageBackground
+      <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.linear}>
+        {/* <ImageBackground
         source={{
           uri: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Bricks+Bg+Image.png',
         }}
@@ -627,7 +625,7 @@ const DashAggregates = () => {
           </View>
         </ScrollView>
         {renderCalendarModal()}
-        </LinearGradient>
+      </LinearGradient>
     </SafeAreaView>
   );
 };

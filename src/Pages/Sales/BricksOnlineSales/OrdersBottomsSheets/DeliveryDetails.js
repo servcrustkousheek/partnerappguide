@@ -6,7 +6,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   TouchableOpacity,
-  Image
+  Image,
 } from 'react-native';
 import {convertToIST, getCurrentTime} from '../../../../Utils/FormatTime';
 import Button from '../../../../Components/Button';
@@ -17,7 +17,6 @@ import InvoiceBottomSheet from './InvoiceBottomSheet';
 import {useDispatch} from 'react-redux';
 import {InitializeCall} from '../../../../Redux/slices/DashboardSlice';
 import {useBottomSheetModal} from '@gorhom/bottom-sheet';
-
 
 const DeliveryDetails = props => {
   const {SingleOrderDetails} = props;
@@ -112,7 +111,7 @@ const DeliveryDetails = props => {
                 <TouchableOpacity onPress={handleMapPress}>
                   <Image
                     source={{
-                      uri: "https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png",
+                      uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
                     }}
                     style={styles.mapIcon}
                     resizeMode="contain"
@@ -200,7 +199,13 @@ const styles = StyleSheet.create({
   mapIcon: {
     height: 24,
     width: 24,
-    marginLeft: 5,
+    marginRight: 65,
+  },
+  valueWithIcon: {
+    flex: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+
   },
 });
 export default DeliveryDetails;

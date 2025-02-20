@@ -47,6 +47,7 @@ const PlacedIndiviualOrder = props => {
             marginTop: 10,
             flexDirection: 'row',
             gap: 2,
+            alignItems: 'center',
           }}>
           <SvgUri
             uri={
@@ -58,6 +59,24 @@ const PlacedIndiviualOrder = props => {
           <Text style={styles.bankText}>Net Banking</Text>
         </View>
       )}
+      {SingleOrderDetails?.paymentMode === 'UPI' && (
+        <View
+          style={{
+            paddingHorizontal: 25,
+            marginTop: 10,
+            flexDirection: 'row',
+            gap: 2,
+            alignItems: 'center',
+          }}>
+          <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+            }
+            style={{height: 20, width: 20, marginTop: 5}}
+          />
+          <Text style={{fontSize: 10, fontWeight: '400'}}> UPI</Text>
+        </View>
+      )}
       {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
         <View
           style={{
@@ -65,6 +84,7 @@ const PlacedIndiviualOrder = props => {
             marginTop: 10,
             flexDirection: 'row',
             gap: 2,
+            alignItems: 'center',
           }}>
           <SvgUri
             uri={
@@ -79,7 +99,8 @@ const PlacedIndiviualOrder = props => {
       <View style={styles.buttons}>
         <CallButtons />
         {SingleOrderDetails.paymentStatus === 'PENDING' &&
-        SingleOrderDetails?.paymentMode === 'OTHERS' ? (
+        (SingleOrderDetails?.paymentMode === 'OTHERS' ||
+          SingleOrderDetails?.paymentMode === 'UPI') ? (
           <View>
             <Card bgColor={'gray'} height={72} disabled={true}>
               <View
@@ -125,7 +146,8 @@ const PlacedIndiviualOrder = props => {
         )}
       </View>
       {SingleOrderDetails.paymentStatus === 'PENDING' &&
-      SingleOrderDetails?.paymentMode === 'OTHERS' ? (
+      (SingleOrderDetails?.paymentMode === 'OTHERS' ||
+        SingleOrderDetails?.paymentMode === 'UPI') ? (
         <View style={{marginTop: 40, alignSelf: 'center'}}>
           <Button
             bgColor={'gray'}

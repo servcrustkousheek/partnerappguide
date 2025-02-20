@@ -28,8 +28,24 @@ const OrderStatus = [
     value: 'DELIVERED',
   },
   {
-    label: 'Cancelled',
+    label: 'Cancelled By Admin',
     value: 'CANCELLEDBYADMIN',
+  },
+  {
+    label: 'Cancelled By ServCrust',
+    value: 'CANCELLEDBYSERVCRUST',
+  },
+  {
+    label: 'Cancelled By Customer',
+    value: 'CANCELLEDBYCUSTOMER',
+  },
+  {
+    label: 'Cancelled By System',
+    value: 'CANCELLEDBYSYSTEM',
+  },
+  {
+    label: 'Unpaid',
+    value: 'UNPAID',
   },
 ];
 
@@ -44,4 +60,26 @@ const PaymentMode = [
   {label: 'EPOD', value: 'EPOD'},
 ];
 
-export {PayStatus, PaymentMode,OrderStatus};
+const CancelStatus = [
+  {
+    label: 'Cancelled By Admin',
+    value: 'CANCELLEDBYADMIN',
+  },
+  {
+    label: 'Cancelled By ServCrust',
+    value: 'CANCELLEDBYSERVCRUST',
+  },
+  {
+    label: 'Cancelled By Customer',
+    value: 'CANCELLEDBYCUSTOMER',
+  },
+  {
+    label: 'Cancelled By System',
+    value: 'CANCELLEDBYSYSTEM',
+  },
+  {
+    label: 'Unpaid',
+    value: 'UNPAID',
+  },
+];
+export {PayStatus, PaymentMode, OrderStatus, CancelStatus};

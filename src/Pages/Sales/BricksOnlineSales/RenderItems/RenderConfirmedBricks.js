@@ -44,6 +44,17 @@ const RenderConfirmedBricks = props => {
                     </Text>
                   </View>
                 )}
+                {item?.paymentMode === 'UPI' && (
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <SvgUri
+                      uri={
+                         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                      }
+                      style={{height: 20, width: 20, marginTop: 5}}
+                    />
+                    <Text style={{fontSize: 10, fontWeight: '400'}}> UPI</Text>
+                  </View>
+                )}
                 {item?.paymentMode === 'PAYONDELIVERY' && (
                   <View style={{flexDirection: 'row', alignItems: 'center'}}>
                     <SvgUri

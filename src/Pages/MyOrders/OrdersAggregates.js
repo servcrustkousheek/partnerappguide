@@ -42,6 +42,7 @@ import ConfirmedIndiviualOrder from './OrderBottomSheets.js/ConfirmedIndiviualOr
 import DispatchIndiviualOrder from './OrderBottomSheets.js/DispatchIndiviualOrder';
 import DeliverdIndiviualOrder from './OrderBottomSheets.js/DeliverdIndiviualOrder';
 import CancelledIndiviualOrder from './OrderBottomSheets.js/CancelledIndiviualOrder';
+import UnpaidIndiviualOrder from './OrderBottomSheets.js/UnpaidIndiviualOrder';
 
 const OrdersAggregates = props => {
   const {AuthUser, userDetails, BranchesCount} = useSelector(
@@ -147,6 +148,34 @@ const OrdersAggregates = props => {
     }
     setRefreshing(false);
   };
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    dispatch(EmptyPlacedOrders());
+    SetPage(1);
+
+    try {
+      const response = await dispatch(
+        GetALLOrders(
+          'orders/ordersAlongWithPaginationAndFilters',
+          {...payload, currentPage: 1},
+          'default',
+          1,
+        ),
+      );
+
+      if (response?.status === 'SUCCESS') {
+        setRefreshing(false);
+      } else {
+        console.log('Failed to confirm order');
+      }
+    } catch (error) {
+      console.error('Error confirming order:', error);
+      setRefreshing(false);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -304,10 +333,6 @@ const OrdersAggregates = props => {
       setModalVisible(false);
     }
   };
-  const onRefresh = () => {
-    setRefreshing(true);
-    handleGetDataInitial();
-  };
 
   const dropdownData = [
     {label: 'All', value: null}, // Default option
@@ -316,6 +341,8 @@ const OrdersAggregates = props => {
       value: branch.id,
     })) || []),
   ];
+
+  console.log(SingleOrderDetails, 'kllk;kl;lk;l');
 
   return (
     <ImageBackground
@@ -386,7 +413,7 @@ const OrdersAggregates = props => {
               title="Pull to refresh"
               titleColor="#298573"
               refreshing={refreshing}
-              onRefresh={onRefresh}
+              onRefresh={handleRefresh}
             />
           }
         />
@@ -412,11 +439,14 @@ const OrdersAggregates = props => {
               <DeliverdIndiviualOrder />
             </>
           )}
+          {SingleOrderDetails?.orderStatus === 'UNPAID' && (
+            <UnpaidIndiviualOrder />
+          )}
           {(SingleOrderDetails?.orderStatus === 'CANCELLEDBYADMIN' ||
             SingleOrderDetails?.orderStatus === 'CANCELLEDBYADMIN' ||
             SingleOrderDetails?.orderStatus === 'CANCELLEDBYSERVCRUST' ||
             SingleOrderDetails?.orderStatus === 'CANCELLEDBYSYSTEM' ||
-            SingleOrderDetails?.orderStatus === 'CANCELLEDBYSERVCUSTOMER') && (
+            SingleOrderDetails?.orderStatus === 'CANCELLEDBYCUSTOMER') && (
             <CancelledIndiviualOrder />
           )}
         </BottomSheet>

@@ -57,7 +57,6 @@ const ConfirmedOrders = ({route}) => {
   const {name} = route.params;
   const [page, SetPage] = useState(1);
   const [openSheet, setOpenSheet] = React.useState(false);
-
   const [startDate, setStartDate] = useState(moment());
   const [endDate, setEndDate] = useState(moment());
   const [isStartDatePickerOpen, setStartDatePickerOpen] = useState(false);
@@ -162,7 +161,6 @@ const ConfirmedOrders = ({route}) => {
         <RenderConfirmedItems
           item={item}
           index={index}
-          setOpenSheet={setOpenSheet}
           handleAddSingleItem={handleAddSingleItem}
         />
       );
@@ -462,6 +460,23 @@ const ConfirmedOrders = ({route}) => {
                 <Text style={styles.bankText}>Net Banking</Text>
               </View>
             )}
+            {SingleOrderDetails?.paymentMode === 'UPI' && (
+              <View
+                style={{
+                  paddingHorizontal: 25,
+                  marginTop: 10,
+                  flexDirection: 'row',
+                  gap: 2,
+                }}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                  }
+                  style={{height: 24, width: 24}}
+                />
+                <Text style={styles.bankText}>UPI</Text>
+              </View>
+            )}
             {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
               <View
                 style={{
@@ -517,8 +532,17 @@ const ConfirmedOrders = ({route}) => {
             )}
           </Card>
         </View>
+        <View style={{paddingHorizontal: 20}}>
+          <Text style={{fontSize: 14, color: 'red'}}>
+            * Expected Delivery Date:{' '}
+            <Text style={{fontSize: 14, color: 'red'}}>
+              {SingleOrderDetails?.expectedDispatchDateStr}
+            </Text>
+          </Text>
+        </View>
         {SingleOrderDetails.paymentStatus === 'PENDING' &&
-        SingleOrderDetails?.paymentMode === 'OTHERS' ? (
+        (SingleOrderDetails?.paymentMode === 'OTHERS' ||
+          SingleOrderDetails?.paymentMode === 'UPI') ? (
           <View style={{marginTop: 40, alignSelf: 'center'}}>
             <Button
               bgColor={'gray'}
@@ -622,7 +646,7 @@ const ConfirmedOrders = ({route}) => {
               data={PayStatus}
               labelField="label"
               valueField="value"
-              placeholder="Select Order Status"
+              placeholder="Select Payment Status"
               value={orderStatus}
               dropdownPosition="top"
               onChange={item => setOrderStatus(item.value)}

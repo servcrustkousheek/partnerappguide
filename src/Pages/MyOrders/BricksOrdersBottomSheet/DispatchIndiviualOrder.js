@@ -159,6 +159,7 @@ const DispatchIndiviualOrder = () => {
             marginTop: 10,
             flexDirection: 'row',
             gap: 2,
+            alignItems: 'center',
           }}>
           <SvgUri
             uri={
@@ -170,6 +171,24 @@ const DispatchIndiviualOrder = () => {
           <Text style={styles.bankText}>Net Banking</Text>
         </View>
       )}
+      {SingleOrderDetails?.paymentMode === 'UPI' && (
+        <View
+          style={{
+            paddingHorizontal: 25,
+            marginTop: 10,
+            flexDirection: 'row',
+            gap: 2,
+            alignItems: 'center',
+          }}>
+          <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+            }
+            style={{height: 20, width: 20, marginTop: 5}}
+          />
+          <Text style={{fontSize: 10, fontWeight: '400'}}> UPI</Text>
+        </View>
+      )}
       {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
         <View
           style={{
@@ -177,6 +196,7 @@ const DispatchIndiviualOrder = () => {
             marginTop: 10,
             flexDirection: 'row',
             gap: 2,
+            alignItems: 'center',
           }}>
           <SvgUri
             uri={
