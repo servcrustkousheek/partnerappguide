@@ -333,6 +333,8 @@ const AddVehicle = ({ setOpenModal, editMode, onSuccess, branches, isAdmin }) =>
       title={editMode ? 'Update Vehicle' : 'Add New Vehicle'}
       close={true}>
       <ScrollView showsVerticalScrollIndicator={false}>
+
+        
         <View style={styles.form}>
           {/* Branch display for single branch admin */}
           {isAdmin && hasSingleBranch && !editMode && (

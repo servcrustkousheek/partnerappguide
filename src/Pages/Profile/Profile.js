@@ -161,7 +161,7 @@ const Profile = () => {
               }}>
               {/* {rewardsData?.totalReferralEarningsPoints
               } */}
-              ₹{Math.round(rewards?.totalReferralEarningsAmount)}
+              {Math.round(rewards?.totalReferralEarningsAmount)}
 
 
             </Text>
@@ -176,7 +176,7 @@ const Profile = () => {
                 fontWeight: '600',
                 textAlign: 'center',
               }}>
-              23
+              --
             </Text>
 
             <Text style={styles.rewardstext}>Total Orders</Text>

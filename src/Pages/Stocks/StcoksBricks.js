@@ -285,6 +285,7 @@ const StcoksBricks = () => {
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           //           // added popup message
+          console.log("save stocke data :", res)
           Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
           setLoading(true)
           setShowModal(false);

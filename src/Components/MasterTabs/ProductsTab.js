@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
 import Loading from '../Loading';
 import { PostDataRequest } from '../../Utils/APIKit';
@@ -21,6 +22,8 @@ import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 import { SvgUri } from 'react-native-svg';
 
 const ProductsTab = ({ branchId, companyId }) => {
+
+  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [products, setProducts] = useState([]);
@@ -28,13 +31,33 @@ const ProductsTab = ({ branchId, companyId }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [openSheet, setOpenSheet] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
-
+ 
   // for bottomsheet 
   const bottomSheetRef = useRef(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   // Snap points define the BottomSheet height levels
   const snapPoints = useMemo(() => ['80%', '80%'], []);
   const [openModal, setOpenModal] = useState(false);
+
+
+  // for manager role
+
+  console.log("userdetails", userDetails);
+  const [userRole, setUserRole] = useState(null);
+  const [modalManager, setModalManager] = useState(false);
+  useEffect(() => {
+    if (userDetails && userDetails["custom:role"]) {
+      setUserRole(userDetails["custom:role"]);
+    }
+    if (userDetails["custom:role"] === "manager") {
+      setModalManager(true);
+      setModalVisible(true);
+    }
+
+  }, [openModal, modalManager, modalVisible]);
+  console.log("role of the user", userRole);
+
+//-------------------end --------------------------
 
   const handleApiError = (error) => {
     if (error.response) {
@@ -128,6 +151,7 @@ const ProductsTab = ({ branchId, companyId }) => {
       onPress={() => {
         setSelectedProduct(item);
         setOpenModal(true);
+        // setModalVisible(true);
         bottomSheetRef.current?.expand(); // Open the BottomSheet
       }}
     >
@@ -158,119 +182,146 @@ const ProductsTab = ({ branchId, companyId }) => {
         }
       />
 
-      {openModal && (
-        <>
+      {openModal && modalManager && userRole === "manager" ? (
+        <EditProduct
+          onClose={() => {
+            setEditModalVisible(false);
+            setModalVisible(false);
+            setModalManager(false);
+            setOpenModal(false); // Ensure modal closes completely
 
-          <View style={styles.overlay}>
-            <Pressable
-              style={styles.transparentBackground}
-              onPress={() => {
-                setIsSheetOpen(false);
-                setOpenModal(false);
-                bottomSheetRef.current?.close();
-              }} />
-          </View>
+          }}
+          onConfirm={() => {
+            setEditModalVisible(false);
+            setModalVisible(false);
+            setModalManager(false);
+            setOpenModal(false); // Ensure modal closes completely
+            getProducts();
+          }}
+          changes={{
+            ...selectedProduct,
+            visibility: editModalVisible,
+          }}
+          setChanges={(changes) => {
+            setSelectedProduct((prev) => ({
+              ...prev,
+              ...changes,
+            }));
+          }}
+          setLoading={setLoading}
+        />
+      ) : (
+        openModal && (
+          <>
 
-          <BottomSheet
-            ref={bottomSheetRef}
-            index={1}
-            snapPoints={snapPoints}
-            handleComponent={null}
-            style={{ paddingHorizontal: 15 }}
-            onChange={(index) => {
-              if (index === -1) {
-                setOpenModal(false);
-                setIsSheetOpen(false);
-              }
-            }}>
-
-
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Product Details</Text>
-              <TouchableOpacity
+            <View style={styles.overlay}>
+              <Pressable
+                style={styles.transparentBackground}
                 onPress={() => {
                   setIsSheetOpen(false);
+                  setOpenModal(false);
                   bottomSheetRef.current?.close();
-                }}>
-                <SvgUri
-                  uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/compressclose.svg'
-                  }
-
-                  height={32}
-                  width={32}
-                />
-              </TouchableOpacity>
+                }} />
             </View>
 
+            <BottomSheet
+              ref={bottomSheetRef}
+              // index={1}
+              snapPoints={snapPoints}
+              handleComponent={null}
+              style={{ paddingHorizontal: 15 }}
+              onChange={(index) => {
+                if (index === -1) {
+                  setOpenModal(false);
+                  setIsSheetOpen(false);
+                }
+              }}>
 
-            <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
 
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Product Details</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsSheetOpen(false);
+                    bottomSheetRef.current?.close();
+                  }}>
+                  <SvgUri
+                    uri={
+                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
+                    }
 
-              {/* add this to code */}
-              <View>
-                <View style={styles.modalContent}>
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Status</Text>
-                    <Text style={styles.detailValue}>{selectedProduct?.productStatus}</Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Price Per Unit (₹)</Text>
-                    <Text style={styles.detailValue}>{selectedProduct?.pricePerUnitExclPfCharges}</Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Last Modified Date</Text>
-                    <Text style={styles.detailValue}>{formatDate(selectedProduct?.updatedAt)}</Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Time</Text>
-                    <Text style={styles.detailValue}>{formatTime(selectedProduct?.updatedAt)}</Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Modified By</Text>
-                    <Text style={styles.detailValue}>{selectedProduct?.updatedBy || '-'}</Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Created on</Text>
-                    <Text style={styles.detailValue}>{formatDate(selectedProduct?.createdAt)}</Text>
-                  </View>
-
-                  <TouchableOpacity
-                    style={styles.editButton}
-                    onPress={() => {
-                      setModalVisible(true);
-                      setOpenSheet("edit");
-                      setEditModalVisible(true);
-                      setOpenModal(false);
-                      bottomSheetRef.current?.close();
-                    }}>
-                    <Text style={styles.editButtonText}>Edit</Text>
-                  </TouchableOpacity>
-                </View>
+                    height={32}
+                    width={32}
+                  />
+                </TouchableOpacity>
               </View>
 
 
+              <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
 
 
-            </BottomSheetScrollView>
-          </BottomSheet>
-        </>
-      )}
+                {/* add this to code */}
+                <View>
+                  <View style={styles.modalContent}>
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Status</Text>
+                      <Text style={styles.detailValue}>{selectedProduct?.productStatus}</Text>
+                    </View>
+
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Price Per Unit (₹)</Text>
+                      <Text style={styles.detailValue}>{selectedProduct?.pricePerUnitExclPfCharges}</Text>
+                    </View>
+
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Last Modified Date</Text>
+                      <Text style={styles.detailValue}>{formatDate(selectedProduct?.updatedAt)}</Text>
+                    </View>
+
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Time</Text>
+                      <Text style={styles.detailValue}>{formatTime(selectedProduct?.updatedAt)}</Text>
+                    </View>
+
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Modified By</Text>
+                      <Text style={styles.detailValue}>{selectedProduct?.updatedBy || '-'}</Text>
+                    </View>
+
+                    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Created on</Text>
+                      <Text style={styles.detailValue}>{formatDate(selectedProduct?.createdAt)}</Text>
+                    </View>
+
+                    <TouchableOpacity
+                      style={styles.editButton}
+                      onPress={() => {
+                        setModalVisible(true);
+                        setOpenSheet("edit");
+                        setEditModalVisible(true);
+                        setOpenModal(false);
+                        bottomSheetRef.current?.close();
+                      }}>
+                      <Text style={styles.editButtonText}>Edit</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </BottomSheetScrollView>
+            </BottomSheet>
+          </>
+        ))}
 
       {modalVisible && openSheet === "edit" && (
         <EditProduct
           onClose={() => {
             setEditModalVisible(false);
             setModalVisible(false);
+            setOpenModal(false); // Ensure complete closure
           }}
           onConfirm={() => {
             setEditModalVisible(false);
             setModalVisible(false);
+            setOpenModal(false); // Ensure complete closure
             getProducts();
           }}
           changes={{

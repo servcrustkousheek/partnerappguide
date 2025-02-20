@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "910739597238",
-    "project_id": "oms-staging-c991a",
-    "storage_bucket": "oms-staging-c991a.appspot.com"
+    "project_number": "827557406572",
+    "project_id": "oms-prepord",
+    "storage_bucket": "oms-prepord.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:910739597238:android:c4196e55904b71ed130317",
+        "mobilesdk_app_id": "1:827557406572:android:01b74a3266c3eb93943549",
         "android_client_info": {
           "package_name": "com.servcrust.oms"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBaVLJC_CTCtATAw4wuVAer6ol6MO3AYyU"
+          "current_key": "AIzaSyCk5Kn1hB7xEKskltv_-vMawl035DIP5TE"
         }
       ],
       "services": {
