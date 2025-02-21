@@ -234,7 +234,6 @@ const OrdersAggregates = props => {
         1,
       ),
     );
-    console.log(payload);
   };
 
   const clearFilters = () => {
@@ -342,8 +341,6 @@ const OrdersAggregates = props => {
     })) || []),
   ];
 
-  console.log(SingleOrderDetails, 'kllk;kl;lk;l');
-
   return (
     <ImageBackground
       source={{
@@ -403,9 +400,9 @@ const OrdersAggregates = props => {
           }
           renderItem={renderItem}
           contentContainerStyle={{paddingBottom: 150}}
-          onEndReached={GetAllOrders?.length > 0 && moreLoadData}
+          onEndReached={GetAllOrders?.length > 0 ? moreLoadData : null}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={FooterLoader}
+          ListFooterComponent={moreData ? FooterLoader : null}
           refreshControl={
             <RefreshControl
               colors={['#298573']}

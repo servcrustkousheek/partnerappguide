@@ -113,7 +113,6 @@ const ConfirmedOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
-      dateRange,
     ],
   );
 
@@ -177,20 +176,33 @@ const ConfirmedOrders = ({route}) => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
-    dispatch(
-      storeDateRange({
-        startDate: null,
-        endDate: null,
-      }),
-    );
+
+    let updatedPayload = {
+      ...payload,
+      currentPage: 1,
+      startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
+      endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
+    };
+
+    // If custom date is selected, remove the existing date range from Redux
+    if (dateSelected) {
+      dispatch(
+        storeDateRange({
+          startDate: null,
+          endDate: null,
+        }),
+      );
+    }
+
     dispatch(
       GetConfirmedOrders(
         'orders/ordersAlongWithPaginationAndFilters',
-        {...payload, currentPage: 1},
+        updatedPayload,
         'default',
         1,
       ),
     );
+
     dismissAll();
   };
 
@@ -352,9 +364,9 @@ const ConfirmedOrders = ({route}) => {
           }
           renderItem={renderItem}
           contentContainerStyle={{paddingBottom: 80}}
-          onEndReached={ConfirmedOrders?.length > 0 && moreLoadData}
+          onEndReached={ConfirmedOrders?.length > 0 ? moreLoadData : null} // Ensure it's only triggered when data exists
           onEndReachedThreshold={0.5}
-          ListFooterComponent={FooterLoader}
+          ListFooterComponent={moreData ? <FooterLoader /> : null}
         />
       </View>
       {/* Showing Single Order Details Bottom sheet */}

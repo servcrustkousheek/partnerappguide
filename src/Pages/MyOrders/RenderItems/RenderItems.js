@@ -23,7 +23,7 @@ const RenderItems = props => {
   const getStatusColor = status => statusColors[status] || '#35AFFB'; // Default color
 
   return (
-    <View style={{alignSelf: 'center', marginTop: 12}}>
+    <View style={{alignSelf: 'center', marginTop: 6}}>
       <Container bgColor={'#FFFFFF'} onPress={() => handleAddSingleItem(item)}>
         <View style={styles.container}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>

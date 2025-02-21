@@ -400,9 +400,9 @@ const OrdersBricks = props => {
           }
           renderItem={renderItem}
           contentContainerStyle={{paddingBottom: 150}}
-          onEndReached={GetAllOrders?.length > 0 && moreLoadData}
+          onEndReached={GetAllOrders?.length > 0 ? moreLoadData : null}
           onEndReachedThreshold={0.5}
-          ListFooterComponent={FooterLoader}
+          ListFooterComponent={moreData ? FooterLoader : null}
           refreshControl={
             <RefreshControl
               colors={['#298573']}

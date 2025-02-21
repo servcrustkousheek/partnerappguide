@@ -158,17 +158,26 @@ const CancelledOrders = ({route}) => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
-    dispatch(
-      storeDateRange({
-        startDate: null,
-        endDate: null,
-      }),
-    );
-    console.log(payload);
+    let updatedPayload = {
+      ...payload,
+      currentPage: 1,
+      startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
+      endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
+    };
+
+    // If custom date is selected, remove the existing date range from Redux
+    if (dateSelected) {
+      dispatch(
+        storeDateRange({
+          startDate: null,
+          endDate: null,
+        }),
+      );
+    }
     dispatch(
       GetCancelledOrders(
         'orders/ordersAlongWithPaginationAndFilters',
-        {...payload, currentPage: 1},
+        updatedPayload,
         'default',
         1,
       ),
@@ -185,6 +194,7 @@ const CancelledOrders = ({route}) => {
     setOrderStatus(null);
     setStartDate(moment());
     setEndDate(moment());
+    setCancelStatus(null);
 
     dispatch(
       GetCancelledOrders(
@@ -272,9 +282,9 @@ const CancelledOrders = ({route}) => {
             }
             renderItem={renderItem}
             contentContainerStyle={{paddingBottom: 80}}
-            onEndReached={CancelledOrders?.length > 0 && moreLoadData}
+            onEndReached={CancelledOrders?.length > 0 ? moreLoadData : null}
             onEndReachedThreshold={0.5}
-            ListFooterComponent={FooterLoader}
+            ListFooterComponent={moreData ? FooterLoader : null}
           />
         </View>
         {/* Showing Single Order Details Bottom sheet */}
@@ -437,14 +447,14 @@ const CancelledOrders = ({route}) => {
             </View>
             {/* Order Status Dropdown */}
             <View style={styles.fieldContainer}>
-              <Text style={styles.label}>Payment Status</Text>
+              <Text style={styles.label}>Cancel Status</Text>
               <Dropdown
                 style={styles.dropdown}
                 data={CancelStatus}
                 labelField="label"
                 valueField="value"
                 placeholder="Select Cancel Status"
-                value={orderStatus}
+                value={cancelStatus}
                 dropdownPosition="top"
                 onChange={item => setCancelStatus(item.value)}
               />
