@@ -180,7 +180,8 @@ const styles = StyleSheet.create({
         borderRadius: 25,
         borderWidth: 1,
         backgroundColor: "#EFEFF4",
-        borderColor: "#4E4B6659"
+        borderColor: "#4E4B6659",
+        color:'#000',
     },
     dropdown: {
         height: 48,

@@ -136,6 +136,9 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
     if (!name.trim()) {
       newErrors.name = "Name is required";
       isValid = false;
+    } else if (!/^[a-zA-Z\s]+$/.test(name)) {
+      newErrors.name = "Name should contain only letters and spaces";
+      isValid = false;
     }
 
     if (!phoneNumber.trim()) {
@@ -361,7 +364,22 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
                 placeholder="Enter customer name"
                 placeholderTextColor="#C0C0C0"
                 value={name}
-                onChangeText={setName}
+                onChangeText={(text) => {
+                  // Only allow letters and spaces
+                  const formattedName = text.replace(/[^a-zA-Z\s]/g, '');
+                  setName(formattedName);
+                  
+                  if (formattedName === '') {
+                    setErrors({ ...errors, name: null });
+                  } else if (!/^[a-zA-Z\s]+$/.test(formattedName)) {
+                    setErrors({
+                      ...errors,
+                      name: 'Name should contain only letters and spaces'
+                    });
+                  } else {
+                    setErrors({ ...errors, name: null });
+                  }
+                }}
               />
               {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
             </View>

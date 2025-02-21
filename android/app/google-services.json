@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "827557406572",
-    "project_id": "oms-prepord",
-    "storage_bucket": "oms-prepord.firebasestorage.app"
+    "project_number": "866633617231",
+    "project_id": "oms-servcrust-prod",
+    "storage_bucket": "oms-servcrust-prod.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:827557406572:android:01b74a3266c3eb93943549",
+        "mobilesdk_app_id": "1:866633617231:android:39b805d02b85b8c003ff3a",
         "android_client_info": {
           "package_name": "com.servcrust.oms"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCk5Kn1hB7xEKskltv_-vMawl035DIP5TE"
+          "current_key": "AIzaSyD2X2PWhuqEFDZbUKWkeXOL7RxQxQnB1_Q"
         }
       ],
       "services": {

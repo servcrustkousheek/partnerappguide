@@ -1,4 +1,4 @@
-import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView, Pressable } from 'react-native';
+import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView, Pressable, RefreshControl } from 'react-native';
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -13,6 +13,7 @@ import { Alert } from 'react-native';
 import Loading from '../../Components/Loading';
 import { SvgUri } from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
+import Toast from 'react-native-toast-message';
 const StcoksBricks = () => {
   const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
   const { branchesList } = useSelector((state) => state.Dash);
@@ -39,6 +40,9 @@ const StcoksBricks = () => {
   const [selectedDimension, setSelectedDimension] = useState(null);
   const [hasSubcategories, setHasSubcategories] = useState(false);
 
+  const [refreshing, setRefreshing] = useState(false);
+
+
   const dispatch = useDispatch();
 
   //----------------bottomsheet--------------
@@ -46,6 +50,41 @@ const StcoksBricks = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   // Snap points define the BottomSheet height levels
   const snapPoints = useMemo(() => ['80%', '80%'], []);
+
+
+  // Update the onRefresh callback:
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    let body = {
+      companyId: userDetails?.["custom:companyId"],
+      categoryType: "bricks",
+    
+      branchId: isAdmin ? selectedBranch : defaultBranchId,
+    };
+
+    PostDataRequest("inventory/inventoryDetails", body, 'default')
+      .then(async (res) => {
+        if (res?.status === 200 || res?.status === 201) {
+          const sortedData = res.data.sort((a, b) => {
+            if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') return -1;
+            if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') return 1;
+            return a.productName.localeCompare(b.productName);
+          });
+          setStocks({ bool: false, value: sortedData });
+        } else {
+          console.error(new Error("Unexpected response from server"));
+        }
+      })
+      .catch((err) => {
+        console.error(err?.status);
+        handleApiError(err);
+        console.error(err);
+      })
+      .finally(() => {
+        setRefreshing(false);
+      });
+  }, [selectedBranch, isAdmin, defaultBranchId, userDetails]);
+
 
   useEffect(() => {
     const userRole = userDetails?.["custom:role"]?.toLowerCase();
@@ -286,7 +325,7 @@ const StcoksBricks = () => {
         if (res?.status === 200 || res?.status === 201) {
           //           // added popup message
           console.log("save stocke data :", res)
-          Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
+         // Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
           setLoading(true)
           setShowModal(false);
           setOpenModal(false);
@@ -297,12 +336,23 @@ const StcoksBricks = () => {
           setQuantity('');
           getStock(); // Refresh stock data
           bottomSheetRef.current?.close(); // Open the BottomSheet
+
+                     Toast.show({
+                              type: 'success',
+                              text1: "Success",
+                              text2: "Stock has been added successfully!",
+                            });
         }
       })
       .catch((err) => {
         handleApiError(err);
         console.error(err);
-        Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
+          Toast.show({
+                        type: 'error',
+                        text1: err,
+                        text2: '"Failed to add stock. Please try again."',
+                      });
+       // Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
       })
       .finally(() => {
         setLoading(false);
@@ -331,6 +381,12 @@ const StcoksBricks = () => {
       <View style={[styles.stockCard, { backgroundColor }]}>
         <Text style={[styles.productName, { color: textColor }]}>
           {item.productName}
+        </Text>
+        <Text style={[styles.subproductName, { color: textColor }]}>
+          {item.subcategoryName}
+        </Text>
+        <Text style={[styles.subproductName, { color: textColor }]}>
+          {item.dimensionValue}
         </Text>
         <Text style={[styles.stockValue, { color: textColor }]}>
           {stockValue?.toFixed(0) || 0} {selectedUnit.toLowerCase()}
@@ -393,7 +449,16 @@ const StcoksBricks = () => {
 
 
           <ScrollView contentContainerStyle={{ paddingBottom: 120 }}
-            showsVerticalScrollIndicator={false}          >
+            showsVerticalScrollIndicator={false}  
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={['#08776E']} // Android
+                tintColor="#08776E" // iOS
+              />
+            }
+            >
             <View style={styles.gridContainer}>
               {stocks.value.map((item, index) => (
                 <View key={item.id} style={styles.gridItem}>
@@ -679,6 +744,7 @@ const modalStyles = StyleSheet.create({
     height: 48,
     backgroundColor: '#F5F5F5',
     borderRadius: 8,
+    color:'#000',
     padding: 12,
     marginBottom: 24,
   },
@@ -767,15 +833,22 @@ const styles = StyleSheet.create({
   stockCard: {
     padding: 16,
     borderRadius: 8,
-    height: 100,
     justifyContent: 'space-between',
   },
   productName: {
+    
     fontSize: 16,
     fontWeight: 'bold',
+     flexWrap:'wrap'
+  },
+  subproductName: {
+    paddingVertical:5,
+    fontSize: 16,
+    flexWrap:'wrap'
   },
   stockValue: {
     fontSize: 14,
+    paddingVertical:5,
   },
   dropdownContainer: {
     padding: 16,

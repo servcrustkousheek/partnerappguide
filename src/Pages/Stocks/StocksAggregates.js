@@ -1,4 +1,4 @@
-import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, Pressable } from 'react-native';
+import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, Pressable ,RefreshControl} from 'react-native';
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -14,6 +14,8 @@ import Loading from '../../Components/Loading';
 import { SvgUri } from 'react-native-svg';
 import Svg, { Path } from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
+import Toast from 'react-native-toast-message';
+
 const StocksAggregates = () => {
   const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
   const { branchesList } = useSelector((state) => state.Dash);
@@ -32,6 +34,8 @@ const StocksAggregates = () => {
   const [quantity, setQuantity] = useState('');
   const [error, setError] = useState('');
   const [products, setProducts] = useState([]);
+
+  const [refreshing, setRefreshing] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -90,6 +94,40 @@ const StocksAggregates = () => {
       getStock();
     }
   }, [selectedBranch]);
+
+  
+// Update the onRefresh callback:
+const onRefresh = useCallback(() => {
+  setRefreshing(true);
+  let body = {
+    companyId: userDetails?.["custom:companyId"],
+    categoryType: "stoneaggregate",
+    branchId: isAdmin ? selectedBranch : defaultBranchId,
+  };
+
+  PostDataRequest("inventory/inventoryDetails", body, 'default')
+    .then(async (res) => {
+      if (res?.status === 200 || res?.status === 201) {
+        const sortedData = res.data.sort((a, b) => {
+          if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') return -1;
+          if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') return 1;
+          return a.productName.localeCompare(b.productName);
+        });
+        setStocks({ bool: false, value: sortedData });
+      } else {
+        console.error(new Error("Unexpected response from server"));
+      }
+    })
+    .catch((err) => {
+      console.error(err?.status);
+      handleApiError(err);
+      console.error(err);
+    })
+    .finally(() => {
+      setRefreshing(false);
+    });
+}, [selectedBranch, isAdmin, defaultBranchId, userDetails]);
+
 
   const getStock = () => {
     return new Promise(() => {
@@ -215,7 +253,8 @@ const StocksAggregates = () => {
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           //           // added popup message
-          Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
+         // Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
+
 
           setShowModal(false);
           setOpenModal(false);
@@ -224,13 +263,25 @@ const StocksAggregates = () => {
           getStock(); // Refresh stock data
           setLoading(true);
           bottomSheetRef.current?.close(); // Open the BottomSheet
+
+           Toast.show({
+                    type: 'success',
+                    text1: "Success",
+                    text2: "Stock has been added successfully!",
+                  });
         }
       })
       .catch((err) => {
         handleApiError(err);
         console.error(err);
         setLoading(false)
-        Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
+          Toast.show({
+                type: 'error',
+                text1: err,
+                text2: '"Failed to add stock. Please try again."',
+              });
+       // Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
+       
       })
       .finally(() => {
         setLoading(false);
@@ -318,7 +369,16 @@ const StocksAggregates = () => {
 
 
           <ScrollView contentContainerStyle={{ paddingBottom: 120 }}
-            showsVerticalScrollIndicator={false}          >
+            showsVerticalScrollIndicator={false} 
+            refreshControl={
+              <RefreshControl
+              refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={['#25786D']} // Android
+                tintColor="#08776E" // iOS
+              />
+            }
+                     >
             <View style={styles.gridContainer}>
               {stocks.value.map((item, index) => (
                 <View key={item.id} style={styles.gridItem}>
@@ -557,6 +617,7 @@ const modalStyles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
     borderRadius: 8,
     padding: 12,
+    color:'#000',
     marginBottom: 24,
   },
   errorText: {

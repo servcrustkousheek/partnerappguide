@@ -626,6 +626,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     borderRadius: 25,
     borderWidth: 1,
+    color:'#000',
     backgroundColor: '#EFEFF4',
     borderColor: '#4E4B6659',
   },

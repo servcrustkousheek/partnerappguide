@@ -101,6 +101,7 @@ const styles = StyleSheet.create({
     height: 100,
     width: '100%',
     borderColor: '#ccc',
+    color:'#000',
     borderWidth: 1,
     borderRadius: 5,
     padding: 10,
