@@ -1,9 +1,33 @@
-import {View, Text, StyleSheet, Image, StatusBar} from 'react-native';
-import React from 'react';
+import {View, Text, StyleSheet, Image, StatusBar, Platform} from 'react-native';
+import React, { useEffect } from 'react';
 import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
 import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
+import SpInAppUpdates, { IAUUpdateKind } from 'sp-react-native-in-app-updates';
+import DeviceInfo from 'react-native-device-info';
 
 const SplashScreen = () => {
+  const appVersion = DeviceInfo.getVersion();
+
+  useEffect(() => {
+    const inAppUpdates = new SpInAppUpdates(false);
+    inAppUpdates
+      .checkNeedsUpdate({ curVersion: appVersion })
+      .then((result) => {
+        if (result.shouldUpdate) {
+          let updateOptions = {};
+          if (Platform.OS === 'android') {
+            updateOptions = {
+              updateType: IAUUpdateKind.IMMEDIATE,
+            };
+          }
+          inAppUpdates.startUpdate(updateOptions);
+          // inAppUpdates.addStatusUpdateListener(listener);
+        }
+      })
+      .catch((error) => {
+        console.log('Error', error);
+      });
+  }, [appVersion]);
   return (
     <>
       <StatusBar backgroundColor={BRANDCOLOR} barStyle="light-content" />

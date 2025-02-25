@@ -535,20 +535,20 @@ const StcoksBricks = () => {
             }}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Manual Stock</Text>
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 onPress={() => {
                   setIsSheetOpen(false);
                   bottomSheetRef.current?.close();
                 }}>
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/compressclose.svg'
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
                   }
 
                   height={32}
                   width={32}
                 />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
 
 

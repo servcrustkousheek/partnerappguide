@@ -46,13 +46,12 @@ const DeliveryDetails = props => {
     }
   };
 
-
-  const openMapsApp = (destLatitude, destLongitude) => {
+  const openMapsApp = (sourceLatitude, sourceLongitude, destLatitude, destLongitude) => {
     let url;
     if (Platform.OS === "ios") {
-      url = `http://maps.apple.com/?daddr=${destLatitude},${destLongitude}`;
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
     } else if (Platform.OS === "android") {
-      url = `https://www.google.com/maps/dir/?api=1&destination=${destLatitude},${destLongitude}`;
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
     }
     Linking.openURL(url);
   };
@@ -113,6 +112,8 @@ const DeliveryDetails = props => {
                 // onPress={handleMapPress}>
                 onPress={() => {
                   openMapsApp(
+                    SingleOrderDetails?.sourceAddressLat,  // Add source latitude
+                    SingleOrderDetails?.sourceAddressLng,  // Add source longitude
                     SingleOrderDetails?.destinationAddressLat,
                     SingleOrderDetails?.destinationAddressLng
                   );

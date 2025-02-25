@@ -223,7 +223,7 @@ const LogisticsTab = ({ branchId, companyId }) => {
                 }}>
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/compressclose.svg'
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
                   }
                   height={32}
                   width={32}
