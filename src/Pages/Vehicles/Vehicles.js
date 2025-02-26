@@ -70,6 +70,8 @@ const VehicleItem = memo(({ item, index, onPress, branches }) => {
 
   const getStatusColor = status => {
     switch (status) {
+      case 'ONTRIP':
+          return '#E3E3E3';
       case 'ACTIVE':
         return '#B0EDB0'; // Light green background
       case 'INACTIVE':

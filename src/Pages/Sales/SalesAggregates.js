@@ -1,28 +1,26 @@
-
-
 // // import { View, Text, ImageBackground } from 'react-native';
 // // import React, { useEffect } from 'react';
 // // import { useDispatch, useSelector } from 'react-redux';
 // // import { GetDataRequest } from '../../Utils/APIKit';
 // // import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
- 
- 
+
+
 // // const SalesAggregates = () => {
 // //   const { userDetails,BranchesCount } = useSelector((state) => state.Auth)
 // //   const {branchesList} = useSelector((state)=>state.Dash)
- 
+
 // //   const dispatch = useDispatch()
- 
+
 // //   useEffect(() => {
 // //     console.log("userdetails data :: ",userDetails,"Braches cout: ",BranchesCount)
-   
+
 // //     if(BranchesCount !== null){
 // //       dispatch(GetBranchesList(`companybranches/getBranches/${userDetails?.["custom:companyId"]}`, null, 'onboard'))
 // //       console.log("getbranches res :: ", branchesList);
 // //     }
-   
+
 // //   }, [])
- 
+
 // //   return (
 // //     <>
 // //       <ImageBackground
@@ -34,7 +32,7 @@
 // //     </>
 // //   );
 // // };
- 
+
 // // export default SalesAggregates;
 
 // import React, { useState, useEffect } from 'react';
@@ -136,7 +134,7 @@
 //     <CustomModal visible={visible} onClose={onClose}>
 //       <View style={styles.filterContainer}>
 //         <Text style={styles.filterTitle}>Filters</Text>
-        
+
 //         <View style={styles.filterSection}>
 //           <Text style={styles.filterLabel}>Start Date</Text>
 //           <TouchableOpacity 
@@ -303,7 +301,7 @@
 //               />
 //             </TouchableOpacity>
 //           </View>
-          
+
 //           <ScrollView style={styles.modalBody}>
 //             {renderDetailRow('Name', orderDetails?.customerName || null)}
 //             {renderDetailRow('ProductName', orderDetails?.productName || null)}
@@ -313,9 +311,9 @@
 //             {renderDetailRow('Pay Status', orderDetails?.paymentStatus || null)}
 //             {renderDetailRow('Vehicle No', orderDetails?.vehicleNo || null)}
 //             {renderDetailRow('Created On', orderDetails?.createdAt || null)}
-            
+
 //           </ScrollView>
-          
+
 //           <TouchableOpacity style={styles.dcButton} onPress={getDeliveryChallan}>
 //             <Text style={styles.dcButtonText}>DC</Text>
 //           </TouchableOpacity>
@@ -343,9 +341,9 @@
 //   const { branchesList } = useSelector((state) => state.Dash);
 //   const dispatch = useDispatch();
 
- 
 
- 
+
+
 
 //   // useEffect(() => {
 //   //   const userRole = userDetails?.["custom:role"]?.toLowerCase();
@@ -391,13 +389,13 @@
 //     fetchSalesData(selectedBranch);
 //   }, [selectedBranch]);
 
-  
+
 
 //   const handleSaleAdded = () => {
 //     setLoading(true);
 //     fetchSalesData(selectedBranch);
 //   };
- 
+
 //   const fetchSalesData = async (branchId, filters = null) => {
 //     try {
 //       const body = {
@@ -409,7 +407,7 @@
 //           branch: filters.branch
 //         })
 //       };
-     
+
 //       setLoading(true);
 //       const response = await PostDataRequest(
 //         "orders/directSalesAlongWithFilters",
@@ -468,7 +466,7 @@
 //           height={28}
 //           width={28}
 //         />
- 
+
 //       </TouchableOpacity>
 //     </TouchableOpacity>
 //   );
@@ -525,7 +523,7 @@
 //         </View>
 //       ) : (
 //         <View style={styles.noDataContainer}>
-         
+
 //           <SvgUri 
 //           uri={'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/nodata.svg'}
 //           style={styles.noDataImage}
@@ -551,7 +549,7 @@
 //             fetchSalesData(filters.branch, {
 //               startDate: filters.startDate,
 //               endDate: filters.endDate,
-             
+
 //             });
 //              // Update the selected branch state to keep UI consistent
 //       setSelectedBranch(filters.branch);
@@ -716,7 +714,7 @@
 //   },
 //   modalBody: {
 //     padding: 16,
-    
+
 //    // marginBottom:100
 //   },
 //   detailRow: {
@@ -831,11 +829,11 @@
 //     height: 120,
 //     marginBottom: 16,
 //    // opacity: 0.7,
-   
+
 //   },
 
 // });
-  
+
 
 // export default SalesAggregates;
 import React, { useState, useEffect, useCallback } from 'react';
@@ -893,7 +891,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
     setEndDate(today);
     setSelectedBranch(null);
   };
-  
+
   const formatDate = (date) => {
     return date.toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -910,7 +908,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
       const day = String(date.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
     };
-    
+
     onApplyFilters({
       startDate: formatToDateString(startDate),
       endDate: formatToDateString(endDate),
@@ -918,7 +916,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
     });
     onClose();
   };
-  
+
   const clearFilters = () => {
     resetToDefaults();
     onApplyFilters({
@@ -941,10 +939,10 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
     <CustomModal visible={visible} onClose={onClose}>
       <View style={styles.filterContainer}>
         <Text style={styles.filterTitle}>Filters</Text>
-        
+
         <View style={styles.filterSection}>
           <Text style={styles.filterLabel}>Start Date</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.dateInput}
             onPress={() => setShowStartDatePicker(true)}
           >
@@ -954,7 +952,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
 
         <View style={styles.filterSection}>
           <Text style={styles.filterLabel}>End Date</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.dateInput}
             onPress={() => setShowEndDatePicker(true)}
           >
@@ -979,14 +977,14 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
           </View>
         )}
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.submitButton}
           onPress={handleSubmit}
         >
           <Text style={styles.submitButtonText}>Submit</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.clearButton}
           onPress={clearFilters}
         >
@@ -1066,13 +1064,16 @@ const OrderDetailsModal = ({ visible, onClose, orderDetails }) => {
     }
   };
 
+  // Render a detail row with label and value
   const renderDetailRow = (label, value) => (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>: {value}</Text>
+      <Text style={styles.detailColon}>:</Text>
+      <Text style={styles.detailValue}>{value || 'N/A'}</Text>
     </View>
   );
 
+  
   return (
     <Modal
       visible={visible}
@@ -1085,14 +1086,18 @@ const OrderDetailsModal = ({ visible, onClose, orderDetails }) => {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{orderDetails?.id}</Text>
             <TouchableOpacity onPress={onClose}>
-              <Image
-                source={{ uri: 'close' }}
-                style={styles.closeIcon}
-                resizeMode="contain"
+
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
+                }
+
+                height={30}
+                width={30}
               />
             </TouchableOpacity>
           </View>
-          
+
           <ScrollView style={styles.modalBody}>
             {renderDetailRow('Name', orderDetails?.customerName || null)}
             {renderDetailRow('ProductName', orderDetails?.productName || null)}
@@ -1102,8 +1107,9 @@ const OrderDetailsModal = ({ visible, onClose, orderDetails }) => {
             {renderDetailRow('Pay Status', orderDetails?.paymentStatus || null)}
             {renderDetailRow('Vehicle No', orderDetails?.vehicleNo || null)}
             {renderDetailRow('Created On', orderDetails?.createdAt || null)}
+
           </ScrollView>
-          
+
           <TouchableOpacity style={styles.dcButton} onPress={getDeliveryChallan}>
             <Text style={styles.dcButtonText}>DC</Text>
           </TouchableOpacity>
@@ -1138,7 +1144,7 @@ const SalesAggregates = ({ navigation }) => {
   useEffect(() => {
     console.log('Component mounted - initializing data');
     setupByUserRole();
-    
+
     // Add navigation listener as a backup method
     const unsubscribe = navigation?.addListener('focus', () => {
       if (!isFirstLoad) {
@@ -1201,7 +1207,7 @@ const SalesAggregates = ({ navigation }) => {
       };
 
       refreshOnFocus();
-      
+
       return () => {
         // Cleanup when screen loses focus
         console.log('Screen unfocused');
@@ -1227,20 +1233,20 @@ const SalesAggregates = ({ navigation }) => {
     console.log('Refreshing data without filters');
     setRefreshing(true);
     setCurrentFilters(null); // Clear any active filters
-    
+
     try {
       const body = {
         companyId: userDetails?.["custom:companyId"],
         branchId: isAdmin ? selectedBranch : defaultBranchId
       };
-      
+
       console.log('Fetching fresh data with body:', JSON.stringify(body));
       const response = await PostDataRequest(
         "orders/directSalesAlongWithFilters",
         body,
         'default'
       );
-      
+
       if (response?.status === 200 || response?.status === 201) {
         console.log('Data refresh successful, items:', response.data.length);
         setSalesData(response.data);
@@ -1253,10 +1259,10 @@ const SalesAggregates = ({ navigation }) => {
     } finally {
       setRefreshing(false);
     }
-    
+
     return true; // Return to indicate completion
   };
- 
+
   const fetchSalesData = async (branchId, filters = null) => {
     try {
       const body = {
@@ -1268,14 +1274,14 @@ const SalesAggregates = ({ navigation }) => {
           branch: filters.branch
         })
       };
-     
+
       setLoading(true);
       const response = await PostDataRequest(
         "orders/directSalesAlongWithFilters",
         body,
         'default'
       );
-      
+
       if (response?.status === 200 || response?.status === 201) {
         setSalesData(response.data);
       }
@@ -1365,7 +1371,7 @@ const SalesAggregates = ({ navigation }) => {
               resizeMode="contain"
             />
           </TouchableOpacity>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.addButton}
             onPress={() => setShowAddSale(true)}
           >
@@ -1374,9 +1380,9 @@ const SalesAggregates = ({ navigation }) => {
         </View>
 
         {loading && <Loading />}
-        
+
         {salesData.length > 0 ? (
-          <View style={{paddingBottom:80, flex: 1}}>
+          <View style={{ paddingBottom: 80, flex: 1 }}>
             <FlatList
               data={filteredSales}
               renderItem={renderSaleItem}
@@ -1398,7 +1404,7 @@ const SalesAggregates = ({ navigation }) => {
         ) : (
           <View style={styles.noDataContainer}>
             <ScrollView
-              contentContainerStyle={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+              contentContainerStyle={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
@@ -1408,7 +1414,7 @@ const SalesAggregates = ({ navigation }) => {
                 />
               }
             >
-              <SvgUri 
+              <SvgUri
                 uri={'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/nodata.svg'}
                 style={styles.noDataImage}
               />
@@ -1421,7 +1427,7 @@ const SalesAggregates = ({ navigation }) => {
           onClose={() => setShowOrderDetails(false)}
           orderDetails={selectedOrder}
         />
-        
+
         <FilterModal
           visible={showFilter}
           onClose={() => setShowFilter(false)}
@@ -1445,13 +1451,13 @@ const SalesAggregates = ({ navigation }) => {
             }
           }}
         />
-        
+
         <AddSaleModal
           visible={showAddSale}
           onClose={() => setShowAddSale(false)}
           onSaleAdded={handleSaleAdded}
         />
-      </LinearGradient> 
+      </LinearGradient>
     </SafeAreaView>
   );
 };
@@ -1467,7 +1473,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical:5,
+    paddingVertical: 5,
     gap: 8,
   },
   searchContainer: {
@@ -1568,6 +1574,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+
+
   // Modal Styles
   modalOverlay: {
     flex: 1,
@@ -1578,7 +1586,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    height: '76%',
+    maxHeight: '80%',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1589,14 +1597,14 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E5E5E5',
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 24,
+    fontWeight: '700',
     color: '#000',
   },
   closeIcon: {
-    width: 24,
-    height: 24,
-    tintColor: '#000',
+    width: 28,
+    height: 28,
+    tintColor: 'black',
   },
   modalBody: {
     padding: 16,
@@ -1604,20 +1612,29 @@ const styles = StyleSheet.create({
   detailRow: {
     flexDirection: 'row',
     paddingVertical: 8,
+
   },
   detailLabel: {
-    width: 120,
-    fontSize: 14,
+    width: 140,
+    fontSize: 18,
+ 
+    color: '#333',
+    fontWeight: '400',
+  },
+  detailColon: {
+    width: 15,
+    fontSize: 18,
     color: '#666',
   },
   detailValue: {
     flex: 1,
-    fontSize: 14,
-    color: '#000',
+    fontSize: 18,
+    color: '#333',
+    fontWeight: '500',
   },
   dcButton: {
     backgroundColor: '#298573',
-    margin: 10,
+    margin: 16,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -1627,6 +1644,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+
+
+
   dropdownContainer: {
     padding: 16,
   },

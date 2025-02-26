@@ -82,7 +82,9 @@ const MasterAggregates = () => {
   };
 
   const renderTabs = () => {
-    const tabs = ['Products', 'QUANTITY', 'LOGISTICS'];
+   
+    const tabs = ['Products', 'Quantity', 'Logistics'];
+
 
     return (
       <View style={styles.tabsContainer}>

@@ -8,6 +8,7 @@ import ProductsTab from '../../Components/MasterBrickTab/ProductsTab';
 import QuantityTab from '../../Components/MasterBrickTab/QuantityTab';
 import LogisticsTab from '../../Components/MasterBrickTab/LogisticsTab';
 import LinearGradient from 'react-native-linear-gradient';
+import { SCREEN_WIDTH } from '../../Utils/Dimensions';
 
 
 
@@ -82,7 +83,8 @@ const MasterBricks = () => {
   };
 
   const renderTabs = () => {
-    const tabs = ['Products', 'QUANTITY', 'LOGISTICS'];
+    // const tabs = ['Products', 'QUANTITY', 'LOGISTICS'];
+    const tabs = ['Products', 'Quantity', 'Logistics'];
 
     return (
       <View style={styles.tabsContainer}>
@@ -174,14 +176,22 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     paddingHorizontal: 16,
     paddingVertical: 8,
+    // backgroundColor: "red",
+    width: SCREEN_WIDTH,
+    justifyContent: 'space-between', // Ensures equal spacing
+    alignItems: 'center',
   },
   tab: {
     paddingVertical: 8,
-    paddingHorizontal: 23,
-    marginRight: 16,
+    paddingHorizontal: 15,
+    // marginRight: 16,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#008080'
+    borderColor: '#008080',
+    // backgroundColor: "blue",
+    width: (SCREEN_WIDTH - 64) / 3, // Adjusting for padding and spacing
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   activeTab: {
     backgroundColor: '#008080',

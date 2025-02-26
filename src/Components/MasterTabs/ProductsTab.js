@@ -250,8 +250,8 @@ const ProductsTab = ({ branchId, companyId }) => {
                       'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
                     }
 
-                    height={32}
-                    width={32}
+                    height={30}
+                    width={30}
                   />
                 </TouchableOpacity>
               </View>

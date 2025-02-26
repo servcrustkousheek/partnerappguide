@@ -212,8 +212,8 @@ import { SvgUri } from 'react-native-svg';
                   uri={
                     'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
                   }
-                  height={32}
-                  width={32}
+                  height={30}
+                  width={30}
                 />
               </TouchableOpacity>
             </View>
@@ -256,7 +256,7 @@ import { SvgUri } from 'react-native-svg';
                     <Text style={styles.detailValue}>{formatDate(selectedProduct?.createdAt)}</Text>
                   </View>
  
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     style={styles.editButton}
                     onPress={() => {
                       setModalVisible(true);
@@ -266,7 +266,7 @@ import { SvgUri } from 'react-native-svg';
                       bottomSheetRef.current?.close();
                     }}>
                     <Text style={styles.editButtonText}>Edit</Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                 </View>
               </View>
  
