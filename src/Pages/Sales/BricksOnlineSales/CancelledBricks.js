@@ -7,6 +7,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
+  Platform,
+  Linking,
+  Image,
 } from 'react-native';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
@@ -240,6 +243,20 @@ const CancelledBricks = ({route}) => {
       </>
     );
   };
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
+    let url;
+    if (Platform.OS === 'ios') {
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === 'android') {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
+  };
 
   if (isLoading && page == 1) {
     return <LoadingScreen />;
@@ -299,8 +316,43 @@ const CancelledBricks = ({route}) => {
               </Text>
               <View style={styles.verticalLine} />
               <Text style={styles.productText}>
+                {SingleOrderDetails?.dimensionValue}
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 10,
+                marginTop: 10,
+                alignItems: 'center',
+              }}>
+              {SingleOrderDetails?.subcategoryName && (
+                <Text style={styles.productText}>
+                  {SingleOrderDetails?.subcategoryName}
+                </Text>
+              )}
+              <View style={styles.verticalLine} />
+              <Text style={styles.productText}>
                 {SingleOrderDetails?.distance} Kms
               </Text>
+              <TouchableOpacity
+                // onPress={handleMapPress}>
+                onPress={() => {
+                  openMapsApp(
+                    SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                    SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                    SingleOrderDetails?.destinationAddressLat,
+                    SingleOrderDetails?.destinationAddressLng,
+                  );
+                }}>
+                <Image
+                  source={{
+                    uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
+                  }}
+                  style={{height: 24, width: 24}}
+                  resizeMode="contain"
+                />
+              </TouchableOpacity>
             </View>
             <View style={styles.totalContainer}>
               <Text style={styles.totalText}>
@@ -589,7 +641,7 @@ const styles = StyleSheet.create({
   input: {
     padding: 10,
     borderWidth: 1,
-    color:'#000',
+    color: '#000',
     borderColor: '#4E4B6659',
     borderRadius: 16,
     backgroundColor: '#EFEFF4',

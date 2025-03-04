@@ -4,6 +4,7 @@ import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
 import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
 import SpInAppUpdates, { IAUUpdateKind } from 'sp-react-native-in-app-updates';
 import DeviceInfo from 'react-native-device-info';
+import { SvgUri } from 'react-native-svg';
 
 const SplashScreen = () => {
   const appVersion = DeviceInfo.getVersion();
@@ -32,10 +33,9 @@ const SplashScreen = () => {
     <>
       <StatusBar backgroundColor={BRANDCOLOR} barStyle="light-content" />
       <View style={[styles.container]}>
-        <Image
-          source={{uri: 'brand_logo'}}
-          style={{height: SCREEN_HEIGHT / 3, width: SCREEN_WIDTH / 1.5}}
-          resizeMode="contain"
+        <SvgUri
+          uri={"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/verticallogo.svg"}
+          
         />
         <Text style={[styles.textFont]}>Partner</Text>
       </View>
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: COLORS.white,
     textAlign: 'center',
-    position: 'absolute',
-    bottom: SCREEN_HEIGHT / 6,
+   
     paddingHorizontal: 20,
     fontWeight: 'semibold',
     lineHeight: 30,
     letterSpacing: 0.5,
+    marginVertical:20
   },
 });
 

@@ -58,8 +58,11 @@ const DeliveryDetails = props => {
   };
   const details = [
     {label: 'Product', value: SingleOrderDetails?.productName},
+    {label: 'Sub-Category', value: SingleOrderDetails?.subcategoryName},
+    {label: 'Dimensions', value: SingleOrderDetails?.dimensionValue},
     {label: 'Quantity', value: SingleOrderDetails?.qtyStr},
     {label: 'Per Unit', value: SingleOrderDetails?.pricePerUnit},
+    
     {
       label: 'Distance',
       value: `${SingleOrderDetails?.distance} km`,
@@ -70,13 +73,16 @@ const DeliveryDetails = props => {
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Aggregate Amount(Rs)',
-      value: `${Math.round(SingleOrderDetails?.metalAmount)}/-`,
+      value: `${SingleOrderDetails?.metalAmount}/-`,
     },
     {
       label: 'Logistic Amount(Rs)',
-      value: `${Math.round(SingleOrderDetails?.logisticsAmount)}/-`,
+      value: `${SingleOrderDetails?.logisticsAmount}/-`,
     },
-    {label: 'Total Amount(Rs)', value: `${SingleOrderDetails?.billAmount}/-`},
+    {
+      label: 'Total Amount(Rs)',
+      value: `${SingleOrderDetails?.totalOrderValue}/-`,
+    },
     {
       label: 'Vehicle No',
       value: SingleOrderDetails?.tripDetails[0]?.vehicleNumber,
@@ -205,7 +211,6 @@ const styles = StyleSheet.create({
     flex: 4,
     flexDirection: 'row',
     alignItems: 'center',
-
   },
 });
 export default DeliveryDetails;

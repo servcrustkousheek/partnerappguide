@@ -1,4 +1,12 @@
-import {View, Text, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Platform,
+  Linking,
+} from 'react-native';
 import React, {useRef} from 'react';
 import {useSelector} from 'react-redux';
 import Card from '../../../Components/Card';
@@ -14,6 +22,21 @@ const PlacedIndiviualOrder = props => {
   const {SingleOrderDetails} = useSelector(state => state.Bricks);
   const DateBottomSheetModalRef = useRef(null);
   const {setModalVisible} = props;
+
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
+    let url;
+    if (Platform.OS === 'ios') {
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === 'android') {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
+  };
   return (
     <>
       <View style={styles.container}>
@@ -26,8 +49,43 @@ const PlacedIndiviualOrder = props => {
           <Text style={styles.productText}>{SingleOrderDetails?.qtyStr}</Text>
           <View style={styles.verticalLine} />
           <Text style={styles.productText}>
+            {SingleOrderDetails?.dimensionValue}
+          </Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 10,
+            marginTop: 10,
+            alignItems: 'center',
+          }}>
+          {SingleOrderDetails?.subcategoryName && (
+            <Text style={styles.productText}>
+              {SingleOrderDetails?.subcategoryName}
+            </Text>
+          )}
+          <View style={styles.verticalLine} />
+          <Text style={styles.productText}>
             {SingleOrderDetails?.distance} Kms
           </Text>
+          <TouchableOpacity
+            // onPress={handleMapPress}>
+            onPress={() => {
+              openMapsApp(
+                SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                SingleOrderDetails?.destinationAddressLat,
+                SingleOrderDetails?.destinationAddressLng,
+              );
+            }}>
+            <Image
+              source={{
+                uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
+              }}
+              style={{height: 24, width: 24}}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
         </View>
         <View style={styles.totalContainer}>
           <Text style={styles.totalText}>

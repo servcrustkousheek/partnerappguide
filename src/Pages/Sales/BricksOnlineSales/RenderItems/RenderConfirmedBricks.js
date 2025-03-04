@@ -48,7 +48,7 @@ const RenderConfirmedBricks = props => {
                   <View style={{flexDirection: 'row', alignItems: 'center'}}>
                     <SvgUri
                       uri={
-                         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
                       }
                       style={{height: 20, width: 20, marginTop: 5}}
                     />
@@ -69,6 +69,12 @@ const RenderConfirmedBricks = props => {
                     </Text>
                   </View>
                 )}
+                <Text style={{fontSize: 10, color: 'red'}}>
+                  * Expected Delivery Date:{' '}
+                  <Text style={{fontSize: 10, color: 'red'}}>
+                    {item?.expectedDispatchDateStr}
+                  </Text>
+                </Text>
               </View>
             </View>
             <View>
