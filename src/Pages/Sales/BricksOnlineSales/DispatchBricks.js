@@ -396,7 +396,7 @@ const DispatchBricks = ({route}) => {
               </Text>
             )}
             <View style={styles.verticalLine} />
-          
+
             <View style={styles.verticalLine} />
             <Text style={styles.productText}>
               {SingleOrderDetails?.distance} Kms

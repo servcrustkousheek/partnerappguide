@@ -62,7 +62,7 @@ const DeliveryDetails = props => {
     {label: 'Dimensions', value: SingleOrderDetails?.dimensionValue},
     {label: 'Quantity', value: SingleOrderDetails?.qtyStr},
     {label: 'Per Unit', value: SingleOrderDetails?.pricePerUnit},
-    
+
     {
       label: 'Distance',
       value: `${SingleOrderDetails?.distance} km`,

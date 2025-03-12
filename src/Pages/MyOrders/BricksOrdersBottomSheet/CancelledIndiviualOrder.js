@@ -44,9 +44,9 @@ const CancelledIndiviualOrder = () => {
           <View style={styles.verticalLine} />
           <Text style={styles.productText}>{SingleOrderDetails?.qtyStr}</Text>
           <View style={styles.verticalLine} />
-           <Text style={styles.productText}>
-                        {SingleOrderDetails?.dimensionValue}
-                      </Text>
+          <Text style={styles.productText}>
+            {SingleOrderDetails?.dimensionValue}
+          </Text>
         </View>
         <View
           style={{

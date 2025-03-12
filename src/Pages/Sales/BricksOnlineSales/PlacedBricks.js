@@ -368,7 +368,13 @@ const PlacedBricks = ({route}) => {
             <Text style={styles.productText}>{SingleOrderDetails?.qtyStr}</Text>
             <View style={styles.verticalLine} />
           </View>
-          <View style={{flexDirection: 'row', gap: 10, marginTop: 10,alignItems:"center"}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              marginTop: 10,
+              alignItems: 'center',
+            }}>
             {SingleOrderDetails?.subcategoryName && (
               <Text style={styles.productText}>
                 {SingleOrderDetails?.subcategoryName}
