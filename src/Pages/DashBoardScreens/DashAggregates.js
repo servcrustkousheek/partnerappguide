@@ -471,7 +471,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-
+        categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -501,6 +501,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
+        categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -533,6 +534,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
+        categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -563,6 +565,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
+        categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -593,6 +596,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
+        categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -660,6 +664,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
+        categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),

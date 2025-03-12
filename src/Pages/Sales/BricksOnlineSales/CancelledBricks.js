@@ -29,7 +29,7 @@ import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../../Utils/Dimensions';
 
 import DatePicker from 'react-native-date-picker';
 import {Dropdown} from 'react-native-element-dropdown';
-import {PaymentMode, PayStatus} from '../../../Utils/Status';
+import {CancelStatus, PaymentMode, PayStatus} from '../../../Utils/Status';
 import moment from 'moment';
 
 import RenderCancelledBricks from './RenderItems/RenderCancelledBricks';
@@ -56,6 +56,7 @@ const CancelledBricks = ({route}) => {
   const [dateSelected, setDateSelected] = useState(false);
   const bottomSheetModalRef = useRef(null);
   const FilterBottomSheetModalRef = useRef(null);
+   const [cancelStatus, setCancelStatus] = useState(null);
 
   const payload = useMemo(
     () => ({
@@ -75,7 +76,7 @@ const CancelledBricks = ({route}) => {
         : dateSelected
         ? moment(endDate).format('YYYY-MM-DD')
         : null,
-      orderStatus: name || null,
+        orderStatus: cancelStatus ? cancelStatus : name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
       paymentMode:
         paymentMode === 'All'
@@ -96,6 +97,7 @@ const CancelledBricks = ({route}) => {
       paymentMode,
       orderInput,
       dateRange,
+      cancelStatus
     ],
   );
 
@@ -195,7 +197,7 @@ const CancelledBricks = ({route}) => {
     setOrderStatus(null);
     setStartDate(moment());
     setEndDate(moment());
-
+    setCancelStatus(null);
     dispatch(
       GetCancelledOrders(
         'orders/ordersAlongWithPaginationAndFilters',
@@ -492,6 +494,20 @@ const CancelledBricks = ({route}) => {
                 value={orderInput}
                 placeholder="Enter Order ID"
                 onChangeText={value => setOrderInput(value)}
+              />
+            </View>
+            {/* Order Status Dropdown */}
+            <View style={styles.fieldContainer}>
+              <Text style={styles.label}>Cancel Status</Text>
+              <Dropdown
+                style={styles.dropdown}
+                data={CancelStatus}
+                labelField="label"
+                valueField="value"
+                placeholder="Select Cancel Status"
+                value={cancelStatus}
+                dropdownPosition="top"
+                onChange={item => setCancelStatus(item.value)}
               />
             </View>
 
