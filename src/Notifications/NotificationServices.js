@@ -1,3 +1,4 @@
+// import AsyncStorage from '@react-native-community/async-storage';
 import messaging from "@react-native-firebase/messaging";
 import { Alert } from "react-native";
 import Toast from "react-native-toast-message";
@@ -20,7 +21,11 @@ export const getFCMToken = async () => {
     let token = null;
     if (!token) {
       try {
+        
+        const APNSToken=await messaging().registerDeviceForRemoteMessages()
+        const APNTokenIOS=await messaging().getAPNSToken();
         const FcmToken = await messaging().getToken();
+        console.log(APNTokenIOS,"hello")
         if (FcmToken) {
           token = FcmToken;
           // await AsyncStorage.setItem('FCM_TOKEN', FcmToken);

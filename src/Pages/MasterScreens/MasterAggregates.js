@@ -66,12 +66,12 @@ const MasterAggregates = () => {
           branchId={currentBranchId}
           companyId={companyId}  // Fixed prop name from comapany to companyId
         />;
-      case 'QUANTITY':
+      case 'Quantity':
         return <QuantityTab
           branchId={currentBranchId}
           companyId={companyId}
         />;
-      case 'LOGISTICS':
+      case 'Logistics':
         return <LogisticsTab
           branchId={currentBranchId}
           companyId={companyId}

@@ -42,7 +42,7 @@ const QuantityTab = ({ branchId, companyId }) => {
       console.error("Missing companyId or branchId");
       return;
     }
-
+console.warn("Quantities api hit")
     setLoading(true);
     const body = {
       companyId: companyId,
@@ -51,6 +51,7 @@ const QuantityTab = ({ branchId, companyId }) => {
     };
     PostDataRequest("quantity/allQuantitiesBasedOnBranch", body, 'default')
       .then(res => {
+        console.log("Quantities api hit",res)
         if (res?.status === 200 || res?.status === 201) {
           const sortedData = sortByStatus(res?.data);
           setQuantities(sortedData);
@@ -328,6 +329,7 @@ const styles = StyleSheet.create({
   sheetscroll: {
     paddingBottom: 40
   },
+  
   overlay: {
     position: "absolute",
     top: 0,

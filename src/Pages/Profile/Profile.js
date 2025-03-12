@@ -1,4 +1,4 @@
-import { View, Text, StatusBar, Image, StyleSheet, Pressable, TouchableOpacity, Alert, } from 'react-native';
+import { View, Text, StatusBar, Image, StyleSheet, Pressable, TouchableOpacity, Alert, SafeAreaView, } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { BRANDCOLOR, COLORS } from '../../Utils/Colors';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
@@ -114,6 +114,7 @@ const Profile = () => {
         barStyle={'light-content'}
         animated
       />
+       <SafeAreaView>
       <Pressable
         style={styles.container}
         onPress={() => navigation.navigate('footer')}>
@@ -125,6 +126,8 @@ const Profile = () => {
           width={28}
         />
       </Pressable>
+     </SafeAreaView>
+
       <View style={styles.bottomsSheet}>
 
 
@@ -315,7 +318,6 @@ const Profile = () => {
 const styles = StyleSheet.create({
   container: {
     marginHorizontal: 20,
-    marginVertical: 20,
   },
   icon: {
     width: 24,

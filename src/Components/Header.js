@@ -1,4 +1,4 @@
-import {View, Text, StyleSheet, StatusBar, Pressable, TouchableOpacity} from 'react-native';
+import {View, Text, StyleSheet, StatusBar, Pressable, TouchableOpacity, SafeAreaView} from 'react-native';
 import React from 'react';
 
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
@@ -96,8 +96,11 @@ const Header = props => {
   });
 
   return (
+
     <>
+    
       <StatusBar barStyle="dark-content" />
+      <SafeAreaView>
       <View style={styles.headerContainer}>
         {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
           route?.name,
@@ -167,6 +170,7 @@ const Header = props => {
           </TouchableOpacity>
         </View>
       </View>
+      </SafeAreaView>
     </>
   );
 };

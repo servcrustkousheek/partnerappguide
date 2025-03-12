@@ -339,13 +339,16 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Add Sale</Text>
-            <TouchableOpacity onPress={handleClose}> {/* Use handleClose instead of onClose */}
+            {/* <TouchableOpacity onPress={handleClose}> 
               <Image
                 source={{ uri: 'close' }}
                 style={styles.closeIcon}
                 resizeMode="contain"
               />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
+            <TouchableOpacity onPress={handleClose}>
+  <Text style={styles.closeButtonText}>✕</Text>
+</TouchableOpacity>
           </View>
           
           <ScrollView style={styles.modalBody}
@@ -582,6 +585,11 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     height: '76%',
+  },
+  closeButtonText: {
+    fontSize: 24,
+    color: '#000',
+    fontWeight: 'bold',
   },
   modalHeader: {
     flexDirection: 'row',

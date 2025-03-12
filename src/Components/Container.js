@@ -10,6 +10,7 @@ const Container = props => {
     justifyContent = 'center',
     marginVertical=5, // added here
     onPress,
+    disabled = false,
   } = props;
 
   const styles = StyleSheet.create({
@@ -24,8 +25,9 @@ const Container = props => {
   });
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
-      {children}
+ 
+    <TouchableOpacity onPress={onPress} style={[styles.container]} disabled={disabled}>
+                {children}
     </TouchableOpacity>
   );
 };

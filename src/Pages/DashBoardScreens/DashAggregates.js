@@ -146,7 +146,7 @@ const DashAggregates = () => {
 
   const [showRewards, setShowRewards] = useState(false);
 
-  
+
 
 
   // useEffect(()=>{
@@ -179,15 +179,15 @@ const DashAggregates = () => {
         })),
       ];
       setBranches(formattedBranches);
-      
-       // Only set default selection if it hasn't been done before
-    if (!isInitialBranchSetup && userRole?.toLowerCase() === 'admin' && BranchesCount?.[0]?.branchesCount > 1) {
-      setSelectedBranch(null);
-      dispatch(StoreSelectedBranchId(null));
-      setIsInitialBranchSetup(true);
+
+      // Only set default selection if it hasn't been done before
+      if (!isInitialBranchSetup && userRole?.toLowerCase() === 'admin' && BranchesCount?.[0]?.branchesCount > 1) {
+        setSelectedBranch(null);
+        dispatch(StoreSelectedBranchId(null));
+        setIsInitialBranchSetup(true);
+      }
     }
-  }
-}, [branchesList, isInitialBranchSetup, userRole, BranchesCount]);
+  }, [branchesList, isInitialBranchSetup, userRole, BranchesCount]);
 
   const initializeUserData = async () => {
     if (!userDetails) return;
@@ -205,9 +205,9 @@ const DashAggregates = () => {
 
     const isAdmin = role === 'admin';
     const hasMultipleBranches = branchCount > 1;
-    
-     // Show branch selector only for admin with multiple branches
-  setShowBranchSelector(isAdmin && hasMultipleBranches);
+
+    // Show branch selector only for admin with multiple branches
+    setShowBranchSelector(isAdmin && hasMultipleBranches);
 
     // Set selected branch based on conditions
     if (isAdmin && hasMultipleBranches) {
@@ -442,7 +442,7 @@ const DashAggregates = () => {
     // If user is Admin and has multiple branches, and "All" is selected
     if (isAdmin && hasMultipleBranches) {
       // return null;
-      return selectedBranch||null;
+      return selectedBranch || null;
     }
     // Otherwise use selected branch or default branch
     return selectedBranch || defaultBranchId;
@@ -755,7 +755,7 @@ const DashAggregates = () => {
       }
     } catch (err) {
       console.error('Rewards data error:', err);
-      
+
       handleApiError(err, 'Error fetching rewards data');
     }
   };
@@ -916,7 +916,7 @@ const DashAggregates = () => {
               alignItems: 'center',
               marginTop: 5,
             }}>
-            <Container>
+            <Container disabled={true}>
               <View
                 style={{
                   justifyContent: 'center',
@@ -924,7 +924,7 @@ const DashAggregates = () => {
                   borderRadius: 12,
                   padding: 0,
                 }}>
-                <TouchableOpacity
+                <View
                   style={styles.imagebutton}
                 // onPress={() => Alert.alert('Image  pressed!')}
                 >
@@ -935,7 +935,7 @@ const DashAggregates = () => {
                     width={SCREEN_WIDTH}
                     height={SCREEN_HEIGHT}
                   />
-                </TouchableOpacity>
+                </View>
               </View>
 
             </Container>
@@ -1041,8 +1041,8 @@ const DashAggregates = () => {
               alignItems: 'center',
               marginBottom: 10,
             }}>
-            <Container bgColor={'white'}>
-              <TouchableOpacity
+            <Container bgColor={'white'} disabled={true} >
+              <View
                 style={[styles.button, { backgroundColor: 'white' }]}>
                 <View
                   style={{
@@ -1101,7 +1101,7 @@ const DashAggregates = () => {
                   </Text>
                   <Text>200,000</Text>
                 </View>
-              </TouchableOpacity>
+              </View>
             </Container>
           </View>
 
@@ -1115,11 +1115,13 @@ const DashAggregates = () => {
                 <Container
                   bgColor="#FFE0E0"
                   height={230}
-                  style={styles.largeContainer}>
+                  style={styles.largeContainer}
+                  disabled={true}
+                >
                   <View style={styles.cancellationContent}>
                     {/* Small Container */}
                     <View style={{ marginVertical: -5 }}>
-                      <Container bgColor="#FF9D89" height={50}>
+                      <Container bgColor="#FF9D89" height={50} disabled={true}>
                         <View style={styles.cancellationHeader}>
                           <Text style={styles.cancellationTitle}>
                             Total Cancelled
@@ -1180,14 +1182,15 @@ const DashAggregates = () => {
               {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
               {/* Revenue Section */}
               <View style={{ paddingHorizontal: 15 }}>
-                <Container height={150} style={styles.largeContainer}>
+                <Container height={150} style={styles.largeContainer} disabled={true}>
                   <View style={styles.revenueSection}>
                     <Text style={styles.sectionTitle}>Revenue</Text>
                     <View style={styles.revenueCards}>
                       <Card
                         bgColor="#4CAF50"
                         height={80}
-                        width={SCREEN_WIDTH / 2.3}>
+                        width={SCREEN_WIDTH / 2.3}
+                        disabled={true}>
                         <View style={styles.revenueCardContent}>
                           <View style={styles.revenueInfo}>
                             <Text style={styles.revenueAmount}>
@@ -1209,7 +1212,8 @@ const DashAggregates = () => {
                       <Card
                         bgColor="#2196F3"
                         height={80}
-                        width={SCREEN_WIDTH / 2.3}>
+                        width={SCREEN_WIDTH / 2.3}
+                        disabled={true}>
                         <View style={styles.revenueCardContent}>
                           <View style={styles.revenueInfo}>
                             <Text style={styles.revenueAmount}>
@@ -1277,7 +1281,7 @@ const DashAggregates = () => {
                 {activeTab === 'online' ? (
                   <View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1303,7 +1307,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1326,7 +1330,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1350,7 +1354,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1375,7 +1379,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1399,7 +1403,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1426,7 +1430,7 @@ const DashAggregates = () => {
                 ) : (
                   <View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1450,7 +1454,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1476,7 +1480,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1501,7 +1505,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1528,7 +1532,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                      <Container height={70} bgColor="white">
+                      <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
                             uri={
@@ -1707,48 +1711,6 @@ const styles = StyleSheet.create({
     // paddingLeft: 10,
     flex: 1,
   },
-
-  // branchSelector: {
-  //   width: SCREEN_WIDTH * 0.35, // Takes 35% of screen width
-  //   marginRight: 10, // Adds spacing from date selector
-  // },
-  // dropdowns: {
-  //   height: 40,
-  //   borderWidth: 1,
-  //   borderColor: '#ccc',
-  //   borderRadius: 8,
-  //   paddingHorizontal: 10,
-  //   backgroundColor: '#fff',
-  // },
-  // dateSelector: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   justifyContent: 'space-between',
-  //   width: SCREEN_WIDTH,
-  //   padding: 10,
-  // },
-  // dateRange: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   flexWrap: 'wrap', // Adjust layout for small screens
-  // },
-  // dateRange1: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   justifyContent: 'space-between',
-  //   padding: 10,
-  //   borderWidth: 1,
-  //   borderRadius: 8,
-  //   borderColor: '#008080',
-  //   backgroundColor: '#fff',
-  // },
-  // dateRangeText: {
-  //   fontSize: 14,
-  //   marginRight: 8,
-  // },
-  // fullWidthDateRange: {
-  //   width: SCREEN_WIDTH * 0.9, // Adjust width when no branch selector is shown
-  // },
 
 
   // -----------------------add hdfc------------
