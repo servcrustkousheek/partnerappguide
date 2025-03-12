@@ -1,5 +1,15 @@
 import React, {useRef, useState} from 'react';
-import {ScrollView, View, Text, StyleSheet, ActivityIndicator, TouchableOpacity,Image, Linking, Platform} from 'react-native';
+import {
+  ScrollView,
+  View,
+  Text,
+  StyleSheet,
+  ActivityIndicator,
+  TouchableOpacity,
+  Image,
+  Linking,
+  Platform,
+} from 'react-native';
 import {convertToIST, getCurrentTime} from '../../../../Utils/FormatTime';
 import Button from '../../../../Components/Button';
 import {SCREEN_WIDTH} from '../../../../Utils/Dimensions';
@@ -9,8 +19,6 @@ import InvoiceBottomSheet from './InvoiceBottomSheet';
 import {InitializeCall} from '../../../../Redux/slices/DashboardSlice';
 import {useDispatch} from 'react-redux';
 import {useBottomSheetModal} from '@gorhom/bottom-sheet';
-
-
 
 const DeliveryDetails = props => {
   const {SingleOrderDetails} = props;
@@ -46,11 +54,16 @@ const DeliveryDetails = props => {
     }
   };
 
-  const openMapsApp = (sourceLatitude, sourceLongitude, destLatitude, destLongitude) => {
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
     let url;
-    if (Platform.OS === "ios") {
+    if (Platform.OS === 'ios') {
       url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
-    } else if (Platform.OS === "android") {
+    } else if (Platform.OS === 'android') {
       url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
     }
     Linking.openURL(url);
@@ -70,13 +83,16 @@ const DeliveryDetails = props => {
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Aggregate Amount(Rs)',
-      value: `${Math.round(SingleOrderDetails?.metalAmount)}/-`,
+      value: `${SingleOrderDetails?.metalAmount}/-`,
     },
     {
       label: 'Logistic Amount(Rs)',
-      value: `${Math.round(SingleOrderDetails?.logisticsAmount)}/-`,
+      value: `${SingleOrderDetails?.logisticsAmount}/-`,
     },
-    {label: 'Total Amount(Rs)', value: `${SingleOrderDetails?.billAmount}/-`},
+    {
+      label: 'Total Amount(Rs)',
+      value: `${SingleOrderDetails?.totalOrderValue}/-`,
+    },
     {
       label: 'Vehicle No',
       value: SingleOrderDetails?.tripDetails[0]?.vehicleNumber,
@@ -90,6 +106,8 @@ const DeliveryDetails = props => {
       value: SingleOrderDetails?.tripDetails[0]?.driverContactNumber,
     },
   ];
+
+  console.log(SingleOrderDetails, 'hello');
 
   const handleUpdatePaymentStatus = () => {
     PaymentStatusBottomSheetRef?.current?.present();
@@ -108,19 +126,19 @@ const DeliveryDetails = props => {
             {item.isDistance ? (
               <View style={styles.valueWithIcon}>
                 <Text style={styles.value}>{item.value || 'N/A'}</Text>
-                <TouchableOpacity 
-                // onPress={handleMapPress}>
-                onPress={() => {
-                  openMapsApp(
-                    SingleOrderDetails?.sourceAddressLat,  // Add source latitude
-                    SingleOrderDetails?.sourceAddressLng,  // Add source longitude
-                    SingleOrderDetails?.destinationAddressLat,
-                    SingleOrderDetails?.destinationAddressLng
-                  );
-                }}>
+                <TouchableOpacity
+                  // onPress={handleMapPress}>
+                  onPress={() => {
+                    openMapsApp(
+                      SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                      SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                      SingleOrderDetails?.destinationAddressLat,
+                      SingleOrderDetails?.destinationAddressLng,
+                    );
+                  }}>
                   <Image
                     source={{
-                      uri: "https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png",
+                      uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
                     }}
                     style={styles.mapIcon}
                     resizeMode="contain"

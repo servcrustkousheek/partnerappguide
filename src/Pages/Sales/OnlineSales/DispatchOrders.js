@@ -9,6 +9,8 @@ import {
   ScrollView,
   TextInput,
   Linking,
+  Image,
+  Platform,
 } from 'react-native';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
@@ -314,6 +316,21 @@ const DispatchOrders = ({route}) => {
     }
   };
 
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
+    let url;
+    if (Platform.OS === 'ios') {
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === 'android') {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
+  };
+
   return (
     <ImageBackground
       source={{
@@ -368,6 +385,24 @@ const DispatchOrders = ({route}) => {
             <Text style={styles.productText}>
               {SingleOrderDetails?.distance} Kms
             </Text>
+            <TouchableOpacity
+              // onPress={handleMapPress}>
+              onPress={() => {
+                openMapsApp(
+                  SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                  SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                  SingleOrderDetails?.destinationAddressLat,
+                  SingleOrderDetails?.destinationAddressLng,
+                );
+              }}>
+              <Image
+                source={{
+                  uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
+                }}
+                style={{height: 24, width: 24}}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
           </View>
           <View style={styles.totalContainer}>
             <Text style={styles.totalText}>
@@ -383,7 +418,7 @@ const DispatchOrders = ({route}) => {
             <View style={{marginTop: 10, flexDirection: 'row', gap: 5}}>
               <SvgUri
                 uri={
-                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/vehicle.svg'
                 }
                 height={24}
                 width={24}
@@ -397,7 +432,7 @@ const DispatchOrders = ({route}) => {
             <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
               <SvgUri
                 uri={
-                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/person.svg'
                 }
                 height={24}
                 width={24}
@@ -411,7 +446,7 @@ const DispatchOrders = ({route}) => {
             <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
               <SvgUri
                 uri={
-                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/call.svg'
                 }
                 height={24}
                 width={24}
@@ -782,7 +817,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderWidth: 1,
     borderColor: '#4E4B6659',
-    color:'#000',
+    color: '#000',
     borderRadius: 16,
     backgroundColor: '#EFEFF4',
   },

@@ -1,7 +1,6 @@
 import { View, Text, StyleSheet, Pressable, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { SCREEN_WIDTH } from '../Utils/Dimensions';
-
 const Card = props => {
   const {
     children,
@@ -10,7 +9,6 @@ const Card = props => {
     marginBottom = 15, //added here
     onPress,
     justifyContent = 'center',
-
     disabled = false,
     width = SCREEN_WIDTH / 2.5,
   } = props;
@@ -25,7 +23,6 @@ const Card = props => {
       marginBottom: marginBottom, //added here
       borderColor: '#FFFFFF6E',
       justifyContent: justifyContent,
-   
     },
   });
 

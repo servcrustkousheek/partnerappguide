@@ -8,6 +8,9 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Platform,
+  Image,
+  Linking,
 } from 'react-native';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
@@ -257,6 +260,21 @@ const PlacedOrders = ({route}) => {
     return <LoadingScreen loading={isLoading} />;
   }
 
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
+    let url;
+    if (Platform.OS === 'ios') {
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === 'android') {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
+  };
+
   const handleCancelOrder = async reason => {
     try {
       const response = await dispatch(
@@ -335,6 +353,7 @@ const PlacedOrders = ({route}) => {
       <BottomSheet ref={bottomSheetModalRef}>
         <View style={styles.container}>
           <Text style={styles.largeText}>{SingleOrderDetails?.id}</Text>
+
           <View style={styles.innerContainer}>
             <Text style={styles.productText}>
               {SingleOrderDetails?.productName}
@@ -345,7 +364,26 @@ const PlacedOrders = ({route}) => {
             <Text style={styles.productText}>
               {SingleOrderDetails?.distance} Kms
             </Text>
+            <TouchableOpacity
+              // onPress={handleMapPress}>
+              onPress={() => {
+                openMapsApp(
+                  SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                  SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                  SingleOrderDetails?.destinationAddressLat,
+                  SingleOrderDetails?.destinationAddressLng,
+                );
+              }}>
+              <Image
+                source={{
+                  uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
+                }}
+                style={{height: 24, width: 24}}
+                resizeMode="contain"
+              />
+            </TouchableOpacity>
           </View>
+
           <View style={styles.totalContainer}>
             <Text style={styles.totalText}>
               Total:{' '}
@@ -712,7 +750,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#4E4B6659',
     borderRadius: 16,
-    color:'#000',
+    color: '#000',
     backgroundColor: '#EFEFF4',
   },
   dropdown: {

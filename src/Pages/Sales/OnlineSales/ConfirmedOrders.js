@@ -8,6 +8,9 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Platform,
+  Linking,
+  Image,
 } from 'react-native';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
@@ -330,7 +333,20 @@ const ConfirmedOrders = ({route}) => {
     // Dispatch your action here
     DispatchBottomSheetModalRef?.current?.present();
   };
-
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
+    let url;
+    if (Platform.OS === 'ios') {
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === 'android') {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
+  };
   return (
     <ImageBackground
       source={{
@@ -380,10 +396,10 @@ const ConfirmedOrders = ({route}) => {
               <View style={{marginTop: 10, flexDirection: 'row', gap: 5}}>
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/vehicle.svg'
                   }
-                  height={24}
-                  width={24}
+                  height={20}
+                  width={20}
                 />
                 <Text style={styles.textTrip}>
                   {SingleOrderDetails?.tripDetails[0]?.vehicleNumber}
@@ -392,10 +408,10 @@ const ConfirmedOrders = ({route}) => {
               <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/person.svg'
                   }
-                  height={24}
-                  width={24}
+                  height={20}
+                  width={20}
                 />
                 <Text style={styles.textTrip}>
                   {SingleOrderDetails?.tripDetails[0]?.driverName}
@@ -404,10 +420,10 @@ const ConfirmedOrders = ({route}) => {
               <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
                 <SvgUri
                   uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Trucks.svg'
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/call.svg'
                   }
-                  height={24}
-                  width={24}
+                  height={20}
+                  width={20}
                 />
                 <Text style={styles.textTrip}>
                   {SingleOrderDetails?.tripDetails[0]?.driverContactNumber}
@@ -444,6 +460,25 @@ const ConfirmedOrders = ({route}) => {
                 <Text style={styles.productText}>
                   {SingleOrderDetails?.distance} Kms
                 </Text>
+
+                <TouchableOpacity
+                  // onPress={handleMapPress}>
+                  onPress={() => {
+                    openMapsApp(
+                      SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                      SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                      SingleOrderDetails?.destinationAddressLat,
+                      SingleOrderDetails?.destinationAddressLng,
+                    );
+                  }}>
+                  <Image
+                    source={{
+                      uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
+                    }}
+                    style={{height: 24, width: 24}}
+                    resizeMode="contain"
+                  />
+                </TouchableOpacity>
               </View>
               <View style={styles.totalContainer}>
                 <Text style={styles.totalText}>
@@ -820,7 +855,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#4E4B6659',
     borderRadius: 16,
-    color:'#000',
+    color: '#000',
     backgroundColor: '#EFEFF4',
   },
   dropdown: {
