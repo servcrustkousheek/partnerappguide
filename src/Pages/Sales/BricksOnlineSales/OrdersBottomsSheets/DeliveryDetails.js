@@ -72,7 +72,7 @@ const DeliveryDetails = props => {
     {label: 'Payment Status', value: SingleOrderDetails?.paymentStatus},
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
-      label: 'Aggregate Amount(Rs)',
+      label: 'Bricks Amount(Rs)',
       value: `${SingleOrderDetails?.metalAmount}/-`,
     },
     {
@@ -141,7 +141,7 @@ const DeliveryDetails = props => {
               </Button>
             </View>
           )}
-        <View style={{alignSelf: 'center', marginVertical: 10}}>
+        {/* <View style={{alignSelf: 'center', marginVertical: 10}}>
           <Button
             bgColor={'#0A858F'}
             height={46}
@@ -149,7 +149,7 @@ const DeliveryDetails = props => {
             onPress={handleGetInvoice}>
             <Text style={styles.text}>Invoice</Text>
           </Button>
-        </View>
+        </View> */}
         <View style={{alignSelf: 'center', marginVertical: 10}}>
           <Button
             bgColor={'#1FBF21'}
@@ -167,9 +167,9 @@ const DeliveryDetails = props => {
       <BottomSheet ref={PaymentStatusBottomSheetRef}>
         <PaymentStatusUpdate />
       </BottomSheet>
-      <BottomSheet ref={InvoiceBottomSheetRef}>
+      {/* <BottomSheet ref={InvoiceBottomSheetRef}>
         <InvoiceBottomSheet />
-      </BottomSheet>
+      </BottomSheet> */}
     </>
   );
 };
