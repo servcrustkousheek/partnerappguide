@@ -19,6 +19,9 @@ const InvoiceBottomSheet = () => {
   const [PODLoad, setPODLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
   const dispatch = useDispatch();
+  console.log(SingleOrderDetails)
+
+
 
   const handleGetAggergatePDF = async () => {
     setAggregateLoad(true);
@@ -134,7 +137,7 @@ const InvoiceBottomSheet = () => {
           )}
         </Button>
       </View>
-      <View style={{alignSelf: 'center', marginTop: 10}}>
+      {SingleOrderDetails.paymentStatus === 'PENDING' &&<View style={{alignSelf: 'center', marginTop: 10}}>
         <Button
           bgColor={'#0A858F'}
           height={46}
@@ -146,7 +149,7 @@ const InvoiceBottomSheet = () => {
             <Text style={styles.innerText}>POD Invoice PDF</Text>
           )}
         </Button>
-      </View>
+      </View>}
     </>
   );
 };
