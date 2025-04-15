@@ -32,18 +32,19 @@ const ConfirmedIndiviualOrder = props => {
 
   const handleOpenTripSheet = async () => {
     setLoad(true);
-
+    console.log("SingleOrderDetails individual :: ",SingleOrderDetails)
     try {
       const response = await dispatch(
-        GetVehiclesByBranchId(
-          `vehicleBranchMapping/availableVehiclesBasedOnBranch/${SingleOrderDetails?.branchId}`,
-          null,
-          'default',
-        ),
+         GetVehiclesByBranchId(
+                  `vehicleBranchMapping/availableVehiclesBasedOnBranchForStone/${SingleOrderDetails?.branchId}`,
+                  {quantityValue: SingleOrderDetails?.quantityValue},
+                  'default',
+                ),
       );
 
       if (response?.status === 'SUCCESS') {
         setLoad(false);
+        console.log("vehicle List :: ",response.data)
         OpenAddTripBottomSheetModalRef?.current?.present();
       } else {
         console.log('Failed to confirm order');
@@ -173,9 +174,9 @@ const ConfirmedIndiviualOrder = props => {
             </View>
             <View style={styles.totalContainer}>
               <Text style={styles.totalText}>
-                Total:{' '}
+                Net Receivable:{' '}
                 <Text style={styles.priceText}>
-                  ₹ {SingleOrderDetails?.billAmount}
+                  ₹ {SingleOrderDetails?.netPayment}
                 </Text>
               </Text>
             </View>

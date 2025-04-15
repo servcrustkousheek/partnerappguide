@@ -503,9 +503,9 @@ const ConfirmedBricks = ({route}) => {
               </View>
               <View style={styles.totalContainer}>
                 <Text style={styles.totalText}>
-                  Total:{' '}
+                  Net Receivable:{' '}
                   <Text style={styles.priceText}>
-                    ₹ {SingleOrderDetails?.billAmount}
+                    ₹ {SingleOrderDetails?.netPayment}
                   </Text>
                 </Text>
               </View>

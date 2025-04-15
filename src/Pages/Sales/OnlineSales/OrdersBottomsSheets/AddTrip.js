@@ -505,20 +505,21 @@ const AddTrip = ({title}) => {
   // Filter vehicles based on quantity value
   useEffect(() => {
     if (GetVehicles?.length > 0) {
-      const filtered = GetVehicles.filter(vehicle => {
-        if (vehicle.shippableQty && vehicle.shippableQty.includes('-')) {
-          const [minQty, maxQty] = vehicle.shippableQty.split('-').map(Number);
-          return (
-            vehicle.vehicleCategory === 'SHIPPING' &&
-            vehicle.vehicleStatus === 'ACTIVE' &&
-            tripDetails.quantityValue >= minQty &&
-            tripDetails.quantityValue <= maxQty &&
-            vehicle.vehicleCapacityCft >= tripDetails.quantityValue
-          );
-        }
-        return false;
-      });
-      setFilteredVehicles(filtered);
+console.log("vehicle drop down trip :", GetVehicles)
+     // const filtered = GetVehicles.filter(vehicle => {
+      //   if (vehicle.shippableQty && vehicle.shippableQty.includes('-')) {
+      //     const [minQty, maxQty] = vehicle.shippableQty.split('-').map(Number);
+      //     return (
+      //       vehicle.vehicleCategory === 'SHIPPING' &&
+      //       vehicle.vehicleStatus === 'ACTIVE' &&
+      //       tripDetails.quantityValue >= minQty &&
+      //       tripDetails.quantityValue <= maxQty &&
+      //       vehicle.vehicleCapacityCft >= tripDetails.quantityValue
+      //     );
+      //   }
+      //   return false;
+      // });
+      setFilteredVehicles(GetVehicles);
     }
   }, [GetVehicles, tripDetails.quantityValue]);
 

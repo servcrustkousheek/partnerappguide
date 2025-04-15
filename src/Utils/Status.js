@@ -58,6 +58,7 @@ const PaymentMode = [
   {label: 'UPI', value: 'UPI'},
   {label: 'Net Banking', value: 'NETBANKING'},
   {label: 'EPOD', value: 'EPOD'},
+  {label: 'EMI', value: 'EMI'},
 ];
 
 const CancelStatus = [

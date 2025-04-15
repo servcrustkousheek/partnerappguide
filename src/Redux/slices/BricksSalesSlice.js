@@ -439,6 +439,7 @@ export const CancelOrder =
 export const GetVehiclesByBranchId =
   (path, params = {}, service = null) =>
   dispatch => {
+    console.log(path,params,"kkllls")
     return PostDataRequest(path, params, service)
       .then(response => {
         if (response && (response.status === 200 || response.status === 201)) {

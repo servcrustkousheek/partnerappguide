@@ -46,15 +46,17 @@ console.warn("Quantities api hit")
     setLoading(true);
     const body = {
       companyId: companyId,
-      categoryType: "stoneaggregate",
+     // categoryType: "stoneaggregate",
       branchId: branchId
     };
-    PostDataRequest("quantity/allQuantitiesBasedOnBranch", body, 'default')
+  //  PostDataRequest("quantity/allQuantitiesBasedOnBranch", body, 'default')
+  PostDataRequest("tyreType/allTyreTypesBasedOnBranch", body, 'default')
       .then(res => {
         console.log("Quantities api hit",res)
         if (res?.status === 200 || res?.status === 201) {
           const sortedData = sortByStatus(res?.data);
           setQuantities(sortedData);
+          console.log("fiter quantity :: ",sortedData)
         }
       })
       .catch(err => {
@@ -68,10 +70,11 @@ console.warn("Quantities api hit")
 
   const sortByStatus = (data) => {
     return [...data].sort((a, b) => {
-      if (a.quantityStatus === 'ACTIVE' && b.quantityStatus !== 'ACTIVE') {
+      console.log("sortedbystaus :: ",a.status)
+      if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') {
         return -1;
       }
-      if (a.quantityStatus !== 'ACTIVE' && b.quantityStatus === 'ACTIVE') {
+      if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') {
         return 1;
       }
       return 0;
@@ -113,27 +116,39 @@ console.warn("Quantities api hit")
   };
 
   const QuantityCard = ({ item }) => {
-    const isActive = item.quantityStatus === 'ACTIVE';
+    const isActive = item.status === 'ACTIVE';
     return (
       <Pressable
         onPress={() => handleItemPress(item)}
         style={[
           styles.card,
           !isActive && styles.inactiveCard,
-          { backgroundColor: item.quantityStatus === 'ACTIVE' ? '#FFFFFF' : '#18181840' }
+          { backgroundColor: item.status === 'ACTIVE' ? '#FFFFFF' : '#18181840' }
         ]}
       >
         <Text style={[
           styles.quantityText,
           !isActive && styles.inactiveText
         ]}>
-          {item.quantityValue}
+          {item.tyreTypeName}
         </Text>
         <Text style={[
           styles.statusText,
           !isActive && styles.inactiveText
         ]}>
-          {item.quantityStatus}
+          CFT: {item.capacityCft}
+        </Text>
+        <Text style={[
+          styles.statusText,
+          !isActive && styles.inactiveText
+        ]}>
+         Ton: {item.capacityTon}
+        </Text>
+        <Text style={[
+          styles.quantityStatus,
+          !isActive && styles.inactiveText
+        ]}>
+          {item.status}
         </Text>
       </Pressable>
     );
@@ -207,12 +222,12 @@ console.warn("Quantities api hit")
               <View>
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Status</Text>
-                  <Text style={styles.detailValue}>{selectedItem.quantityStatus}</Text>
+                  <Text style={styles.detailValue}>{selectedItem.status}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Quantity</Text>
-                  <Text style={styles.detailValue}>{selectedItem.quantityValue}</Text>
+                  <Text style={styles.detailValue}>{selectedItem.tyreTypeName}</Text>
                 </View>
 
                 <View style={styles.detailRow}>
@@ -285,7 +300,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#18181840',
   },
   quantityText: {
-    fontSize: 24,
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#000',
+    marginBottom: 4,
+  },
+  quantityStatus: {
+    fontSize: 14,
     fontWeight: 'bold',
     color: '#000',
     marginBottom: 4,

@@ -471,7 +471,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-        categoryType: "stoneaggregate",
+       // categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -501,7 +501,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-        categoryType: "stoneaggregate",
+       // categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -534,7 +534,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-        categoryType: "stoneaggregate",
+       // categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -565,7 +565,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-        categoryType: "stoneaggregate",
+        //categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -596,7 +596,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-        categoryType: "stoneaggregate",
+        //categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -664,7 +664,7 @@ const DashAggregates = () => {
     try {
       const params = {
         companyId: companyId,
-        categoryType: "stoneaggregate",
+       // categoryType: "stoneaggregate",
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         branchId: getBranchIdForAPI(),
@@ -1046,18 +1046,39 @@ const DashAggregates = () => {
               alignItems: 'center',
               marginBottom: 10,
             }}>
-            <Container bgColor={'white'} disabled={true} >
-              <View
-                style={[styles.button, { backgroundColor: 'white' }]}>
+            <Container disabled={true} >
+            <View
+                style={{
+                  justifyContent: 'center',
+                  alignItems: "center",
+                  borderRadius: 12,
+                  padding: 0,
+                }}>
                 <View
+                  style={styles.imagebutton}
+                // onPress={() => Alert.alert('Image  pressed!')}
+                >
+                  <SvgUri
+                    uri={
+                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/banner02.svg'
+                    }
+                    width={SCREEN_WIDTH}
+                    height={SCREEN_HEIGHT}
+                  />
+                </View>
+              </View>
+
+              {/* <View
+                style={[styles.button, { backgroundColor: 'white' }]}> */}
+                {/* <View
                   style={{
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                   }}>
-                  {/*  HDFC card and text */}
+               
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    {/* HDFC card */}
+                    
                     <View style={styles.hdfccard}>
                       <SvgUri
                         uri={
@@ -1068,7 +1089,7 @@ const DashAggregates = () => {
                       />
                     </View>
 
-                    {/* Text Section */}
+                  
                     <View style={{ marginLeft: 10 }}>
                       <View style={styles.textcard}>
                         <Text>HDFC Bank</Text>
@@ -1085,7 +1106,7 @@ const DashAggregates = () => {
                     </View>
                   </View>
 
-                  {/*  Arrow */}
+            
                   <View style={styles.arrowcard}>
                     <SvgUri
                       uri={
@@ -1093,10 +1114,10 @@ const DashAggregates = () => {
                       }
                     />
                   </View>
-                </View>
+                </View> */}
 
-                {/* saparate tag for text */}
-                <View
+              
+                {/* <View
                   style={{
                     flexDirection: 'row',
                     justifyContent: 'space-between',
@@ -1105,8 +1126,8 @@ const DashAggregates = () => {
                     hassle free & pre approved up to
                   </Text>
                   <Text>200,000</Text>
-                </View>
-              </View>
+                </View> */}
+              {/* </View> */}
             </Container>
           </View>
 

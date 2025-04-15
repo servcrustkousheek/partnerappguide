@@ -144,7 +144,7 @@ function ManualDCNumberAllOrders() {
             </Text>
           )} */}
 
-          {SingleOrderDetails?.qtyUnit === 'TON' && (
+          {(SingleOrderDetails?.qtyUnit === 'TON' && SingleOrderDetails?.modifiedAmount === 0) &&  (
             <>
               <Text style={styles.inputHead}>
                 Differential Quantity in Tons

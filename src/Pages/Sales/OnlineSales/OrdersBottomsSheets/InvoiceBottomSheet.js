@@ -1,9 +1,9 @@
-import {View, Text, StyleSheet, ActivityIndicator, Linking} from 'react-native';
-import React, {useRef, useState} from 'react';
+import { View, Text, StyleSheet, ActivityIndicator, Linking } from 'react-native';
+import React, { useRef, useState } from 'react';
 import Button from '../../../../Components/Button';
-import {SCREEN_WIDTH} from '../../../../Utils/Dimensions';
-import {useDispatch, useSelector} from 'react-redux';
-import {useBottomSheetModal} from '@gorhom/bottom-sheet';
+import { SCREEN_WIDTH } from '../../../../Utils/Dimensions';
+import { useDispatch, useSelector } from 'react-redux';
+import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   GetAllPDF,
   UpdatePaymentStatus,
@@ -12,8 +12,8 @@ import SuccessBottomSheet from '../../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../../Components/SuccessPage';
 
 const InvoiceBottomSheet = () => {
-  const {SingleOrderDetails} = useSelector(state => state.Sale);
-  const {dismiss, dismissAll} = useBottomSheetModal();
+  const { SingleOrderDetails } = useSelector(state => state.Sale);
+  const { dismiss, dismissAll } = useBottomSheetModal();
   const [AggregateLoad, setAggregateLoad] = useState(false);
   const [LogisticLoad, setLogisticLoad] = useState(false);
   const [PODLoad, setPODLoad] = useState(false);
@@ -110,7 +110,7 @@ const InvoiceBottomSheet = () => {
       <View style={styles.container}>
         <Text style={styles.largeText}>Payment Status Update</Text>
       </View>
-      <View style={{alignSelf: 'center', marginTop: 10}}>
+      <View style={{ alignSelf: 'center', marginTop: 10 }}>
         <Button
           bgColor={'#0A858F'}
           height={46}
@@ -124,7 +124,7 @@ const InvoiceBottomSheet = () => {
         </Button>
       </View>
 
-      <View style={{alignSelf: 'center', marginTop: 10}}>
+      <View style={{ alignSelf: 'center', marginTop: 10 }}>
         <Button
           bgColor={'#0A858F'}
           height={46}
@@ -137,7 +137,7 @@ const InvoiceBottomSheet = () => {
           )}
         </Button>
       </View>
-      {SingleOrderDetails.paymentStatus === 'PENDING' &&<View style={{alignSelf: 'center', marginTop: 10}}>
+      {SingleOrderDetails.paymentStatus === 'PENDING' && <View style={{ alignSelf: 'center', marginTop: 10 }}>
         <Button
           bgColor={'#0A858F'}
           height={46}

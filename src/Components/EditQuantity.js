@@ -28,7 +28,7 @@ const EditQuantity = ({ visible, item, onClose, onSave }) => {
   // Reset status when item changes
   useEffect(() => {
     if (item) {
-      setStatus(item.quantityStatus);
+      setStatus(item.status);
     }
   }, [item]);
 
@@ -36,16 +36,25 @@ const EditQuantity = ({ visible, item, onClose, onSave }) => {
     if (!item || !status) return;
 
     const changes = {
-      id: item.id,
+      // id: item.id,
+      // companyId: item.companyId,
+      // branchId: item.branchId,
+      // quantityValue: item.quantityValue,
+      // quantityStatus: status,
+      // categoryType: item.categoryType
+          id: item.id,
       companyId: item.companyId,
       branchId: item.branchId,
-      quantityValue: item.quantityValue,
-      quantityStatus: status,
-      categoryType: item.categoryType
+      tyretypeMasterId:item.tyretypeMasterId,
+      status: status,
+      capacityCft:item.capacityCft,
+      capacityTon:item.capacityTon,
+      tyreTypeName:item.tyreTypeName
     };
 
     try {
-      const res = await PutDataRequest(`quantity/${item.id}`, changes, 'default');
+     // const res = await PutDataRequest(`quantity/${item.id}`, changes, 'default');
+     const res = await PutDataRequest(`tyreType/${item.id}`, changes, 'default');
       if (res?.status === 200 || res?.status === 201) {
         Toast.show({
           type: "success",
