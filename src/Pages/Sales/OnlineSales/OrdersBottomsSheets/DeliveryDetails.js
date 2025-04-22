@@ -83,15 +83,15 @@ const DeliveryDetails = props => {
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Aggregate Amount(Rs)',
-      value: `${SingleOrderDetails?.metalAmount}/-`,
+      value: `${SingleOrderDetails?.netPaymentMetalAdj}/-`,
     },
     {
       label: 'Logistic Amount(Rs)',
-      value: `${SingleOrderDetails?.logisticsAmount}/-`,
+      value: `${SingleOrderDetails?.netPaymentLogistics}/-`,
     },
     {
       label: 'Total Amount(Rs)',
-      value: `${SingleOrderDetails?.totalOrderValue}/-`,
+      value: `${SingleOrderDetails?.netPaymentAdj}/-`,
     },
     {
       label: 'Vehicle No',

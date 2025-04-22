@@ -47,6 +47,7 @@ const DispatchOrders = ({route}) => {
   const {DispatchOrders, isLoading, moreData, SingleOrderDetails} = useSelector(
     state => state.Sale,
   );
+  console.log("SingleOrderDetails :: ",SingleOrderDetails);
   const {branchId, selectedBranch, dateRange} = useSelector(
     state => state.Dash,
   );
@@ -408,7 +409,7 @@ const DispatchOrders = ({route}) => {
             <Text style={styles.totalText}>
               Net Receivable:{' '}
               <Text style={styles.priceText}>
-                ₹ {SingleOrderDetails?.netPayment}
+                ₹ {SingleOrderDetails?.netPaymentAdj}
               </Text>
             </Text>
           </View>

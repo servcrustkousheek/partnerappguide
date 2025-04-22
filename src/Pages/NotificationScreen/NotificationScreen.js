@@ -77,6 +77,7 @@ const NotificationsScreen = ({ navigation }) => {
     try {
       const response = await GetDataRequest('MobileAppNotifications/getAppNotifications', null, 'default');
       console.log("Raw Notification response:", JSON.stringify(response));
+      console.log("Response status:", response.data);
 
       if (response && typeof response === 'object') {
         if (response.collection) {
