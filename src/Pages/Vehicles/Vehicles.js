@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, memo } from 'react';
+import React, {useState, useEffect, useCallback, memo} from 'react';
 import {
   View,
   Text,
@@ -11,10 +11,10 @@ import {
   Platform,
   Image,
 } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
-import { Dropdown } from 'react-native-element-dropdown';
+import {FlashList} from '@shopify/flash-list';
+import {Dropdown} from 'react-native-element-dropdown';
 import CustomModal from '../../Components/CustomModal';
-import { useDispatch, useSelector } from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import AddVehicle from './AddVehicle';
 import Loading from '../../Components/Loading';
 import {
@@ -24,14 +24,14 @@ import {
   setSelectedVehicle,
   clearVehicleType,
 } from '../../Redux/slices/VehicleSlice';
-import { ScrollView } from 'react-native-gesture-handler';
+import {ScrollView} from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
-import { SvgUri } from 'react-native-svg';
+import {SvgUri} from 'react-native-svg';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
 // Memoized Detail Row Component
-const DetailRow = memo(({ label, value }) => (
+const DetailRow = memo(({label, value}) => (
   <View style={styles.detailRow}>
     <Text style={styles.detailLabel}>{label}:</Text>
     <Text style={styles.detailValue}>{value}</Text>
@@ -39,11 +39,11 @@ const DetailRow = memo(({ label, value }) => (
 ));
 
 // Memoized Vehicle Card Component
-const VehicleCard = memo(({ type, details, count, onPress, isSelected }) => (
+const VehicleCard = memo(({type, details, count, onPress, isSelected}) => (
   <TouchableOpacity
     style={[
       styles.vehicleCard,
-      { backgroundColor: details.bgColor },
+      {backgroundColor: details.bgColor},
       isSelected && styles.selectedCard,
     ]}
     onPress={() => onPress(type)}>
@@ -51,27 +51,23 @@ const VehicleCard = memo(({ type, details, count, onPress, isSelected }) => (
       <Text style={styles.countText}>{count}</Text>
     </View>
     <View style={styles.cardContent}>
-      <SvgUri
-        uri={details.image}
-        height={50}
-        width= {50}
-      />
-      <Text style={[styles.vehicleTypeName, { color: details.textColor }]}>
+      <SvgUri uri={details.image} height={50} width={50} />
+      <Text style={[styles.vehicleTypeName, {color: details.textColor}]}>
         {details.displayName}
       </Text>
     </View>
   </TouchableOpacity>
 ));
-// Memoized Vehicle Item Component
-const VehicleItem = memo(({ item, index, onPress, branches }) => {
 
+// Memoized Vehicle Item Component
+const VehicleItem = memo(({item, index, onPress, branches}) => {
   const branch = branches.find(branch => branch.value === item.branchId);
   const isBricksBranch = branch?.categoryType === 'bricks';
 
   const getStatusColor = status => {
     switch (status) {
       case 'ONTRIP':
-          return '#E3E3E3';
+        return '#E3E3E3';
       case 'ACTIVE':
         return '#B0EDB0'; // Light green background
       case 'INACTIVE':
@@ -88,19 +84,17 @@ const VehicleItem = memo(({ item, index, onPress, branches }) => {
       onPress={() => onPress(item)}
       style={[
         styles.vehicleItem,
-        { backgroundColor: getStatusColor(item.vehicleStatusBranch) },
+        {backgroundColor: getStatusColor(item.vehicleStatusBranch)},
       ]}>
       <Text style={styles.vehicleNumber}>{item.vehicleNo}</Text>
-      {!isBricksBranch && (
-        <Text style={styles.vehicleCapacity}>{item.vehicleCapacityCft} CFT</Text>
-      )}
+      <Text style={styles.vehicleType}>{item.vehicleType}</Text>
     </TouchableOpacity>
   );
 });
 
 const Vehicles = () => {
   const dispatch = useDispatch();
-  const { userDetails , BranchesCount } = useSelector(state => state.Auth);
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
   const {
     vehicles,
     totalVehicles,
@@ -110,8 +104,9 @@ const Vehicles = () => {
     filteredVehicles,
   } = useSelector(state => state.Vehicle);
 
-  console.log("User details in vehicles", userDetails);
-  console.log("Branches",BranchesCount);
+  console.log('User details in vehicles', userDetails);
+  console.log('Branches', BranchesCount);
+  
   // State Management
   const [openModal, setOpenModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -129,27 +124,32 @@ const Vehicles = () => {
       displayName: 'Tractor',
       bgColor: '#E6E6E6',
       textColor: '#333333',
-      image: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Tractor%20Black.svg',
+      image:
+        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Tractor%20Black.svg',
     },
     WHEEL_6: {
       displayName: '6 Wheel',
       bgColor: '#E6E6E6',
       textColor: '#333333',
-      image: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/6%20Wheel%20Black.svg',
+      image:
+        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/6%20Wheel%20Black.svg',
     },
     WHEEL_10: {
       displayName: '10 Wheel',
       bgColor: '#E6E6E6',
       textColor: '#333333',
-      image: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/10%20Wheel%20Black.svg',
+      image:
+        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/10%20Wheel%20Black.svg',
     },
     WHEEL_12: {
       displayName: '12 Wheel',
       bgColor: '#E6E6E6',
       textColor: '#333333',
-      image: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/12%20Wheel%20Black.svg',
+      image:
+        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/12%20Wheel%20Black.svg',
     },
   };
+  
   // Initialize branches and set default branch
   useEffect(() => {
     const initializeBranches = async () => {
@@ -188,11 +188,6 @@ const Vehicles = () => {
           );
         } catch (error) {
           console.log(error);
-          // Toast.show({
-          //   type: 'error',
-          //   text1: 'Error',
-          //   text2: 'Failed to fetch vehicles',
-          // });
         }
       }
     };
@@ -254,8 +249,13 @@ const Vehicles = () => {
 
   // Memoized renderers
   const renderVehicleItem = useCallback(
-    ({ item, index }) => (
-      <VehicleItem item={item} index={index} onPress={handleVehiclePress} branches={branches} />
+    ({item, index}) => (
+      <VehicleItem
+        item={item}
+        index={index}
+        onPress={handleVehiclePress}
+        branches={branches}
+      />
     ),
     [handleVehiclePress, branches],
   );
@@ -267,19 +267,18 @@ const Vehicles = () => {
           <View style={styles.branchSelectionContainer}>
             <Dropdown
               style={styles.dropdown}
-              // data={[{label: 'All', value: null}, ...branches]}
-
               data={[
-                { label: 'All', value: null },
+                {label: 'All', value: null},
                 ...branches.map(branch => ({
                   ...branch,
                   containerStyle: {
-                    backgroundColor: branch.categoryType === 'bricks' ? '#FFB6C1' : '#87CEEB',
+                    backgroundColor:
+                      branch.categoryType === 'bricks' ? '#FFB6C1' : '#87CEEB',
                     borderRadius: 8,
                     marginVertical: 2,
-                    paddingHorizontal: 8
-                  }
-                }))
+                    paddingHorizontal: 8,
+                  },
+                })),
               ]}
               labelField="label"
               valueField="value"
@@ -293,7 +292,7 @@ const Vehicles = () => {
               }}
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}
-              itemContainerStyle={item => item.containerStyle} // Apply color to dropdown items
+              itemContainerStyle={item => item.containerStyle}
               renderItem={item => (
                 <View style={[styles.dropdownItem, item.containerStyle]}>
                   <Text style={styles.dropdownItemText}>{item.label}</Text>
@@ -311,7 +310,6 @@ const Vehicles = () => {
               setEditMode(false);
               setOpenModal(true);
             }}>
-            {/* <Text style={styles.addButtonText}>+</Text> */}
             <Text style={styles.addButtonText}>+</Text>
           </TouchableOpacity>
         </View>
@@ -319,7 +317,7 @@ const Vehicles = () => {
         <View style={styles.vehicleTypeGrid}>
           <FlashList
             data={Object.entries(vehicleTypeMapping)}
-            renderItem={({ item: [type, details] }) => (
+            renderItem={({item: [type, details]}) => (
               <VehicleCard
                 type={type}
                 details={details}
@@ -337,10 +335,7 @@ const Vehicles = () => {
 
         <View style={styles.columnHeaders}>
           <Text style={styles.columnHeader}>Vehicle No</Text>
-          {/* Only show capacity column if not bricks branch */}
-          {(!selectedBranch || branches.find(b => b.value === selectedBranch)?.categoryType !== 'bricks') && (
-            <Text style={styles.columnHeader}>Capacity</Text>
-          )}
+          <Text style={styles.columnHeader}>Vehicle Type</Text>
         </View>
       </View>
     ),
@@ -365,11 +360,11 @@ const Vehicles = () => {
         estimatedItemSize={56}
         keyExtractor={item => item.id.toString()}
         ListHeaderComponent={renderHeader}
-        ListFooterComponent={() => <View style={{ height: 100 }} />}
+        ListFooterComponent={() => <View style={{height: 100}} />}
         initialScrollIndex={0}
         refreshControl={
           <RefreshControl
-            refreshing={false} // Set to false to hide the pull-to-refresh indicator
+            refreshing={false}
             onRefresh={handleRefresh}
           />
         }
@@ -419,27 +414,20 @@ const Vehicles = () => {
                 label="Created On"
                 value={selectedVehicleItem.createdAt}
               />
-              {(!selectedVehicleItem.branchId ||
-                branches.find(b => b.value === selectedVehicleItem.branchId)?.categoryType !== 'bricks') && (
-                  <DetailRow
-                    label="Capacity"
-                    value={`${selectedVehicleItem.vehicleCapacityCft} CFT`}
-                  />
-                )}
 
               {(selectedVehicleItem.vehicleStatusBranch === 'ACTIVE' ||
                 selectedVehicleItem.vehicleStatusBranch === 'INACTIVE') && (
-                  <TouchableOpacity
-                    style={styles.editButton}
-                    onPress={() => {
-                      dispatch(setSelectedVehicle(selectedVehicleItem));
-                      setEditMode(true);
-                      setOpenModal(true);
-                      setShowDetailsModal(false);
-                    }}>
-                    <Text style={styles.editButtonText}>Edit</Text>
-                  </TouchableOpacity>
-                )}
+                <TouchableOpacity
+                  style={styles.editButton}
+                  onPress={() => {
+                    dispatch(setSelectedVehicle(selectedVehicleItem));
+                    setEditMode(true);
+                    setOpenModal(true);
+                    setShowDetailsModal(false);
+                  }}>
+                  <Text style={styles.editButtonText}>Edit</Text>
+                </TouchableOpacity>
+              )}
 
               {selectedVehicleItem.vehicleStatusBranch !== 'ACTIVE' &&
                 selectedVehicleItem.vehicleStatusBranch !== 'INACTIVE' && (
@@ -483,6 +471,7 @@ const Vehicles = () => {
   );
 };
 
+// Styles remain mostly the same, but updated for Vehicle Type instead of Capacity
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -522,7 +511,6 @@ const styles = StyleSheet.create({
   },
   addButton: {
     width: 32,
-    // height: 32,
     backgroundColor: '#08776E',
     borderRadius: 8,
     justifyContent: 'center',
@@ -532,8 +520,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 26,
     fontWeight: '600',
-    // justifyContent: 'center',
-    // alignItems: 'center',
   },
   vehicleTypeGrid: {
     marginBottom: 16,
@@ -608,17 +594,13 @@ const styles = StyleSheet.create({
     color: '#333333',
     padding: 15,
   },
-  vehicleCapacity: {
+  vehicleType: {
     fontSize: 14,
     fontWeight: '500',
     color: '#333333',
     backgroundColor: 'white',
     padding: 15,
     borderRadius: 15,
-  },
-  emptyContainer: {
-    padding: 40,
-    alignItems: 'center',
   },
   emptyText: {
     fontSize: 16,

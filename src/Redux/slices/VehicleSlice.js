@@ -24,7 +24,6 @@ const slice = createSlice({
     totalVehicles: 0,
     selectedVehicleType: null,
     filteredVehicles: [],
-    cftOptions: {},
     selectedVehicle: null,
     branches: [],
   },
@@ -64,9 +63,6 @@ const slice = createSlice({
     clearVehicleType(state) {
       state.selectedVehicleType = null;
       state.filteredVehicles = sortVehiclesByDate(state.vehicles);
-    },
-    setCftOptions(state, action) {
-      state.cftOptions = action.payload;
     },
     setSelectedVehicle(state, action) {
       state.selectedVehicle = action.payload;
@@ -120,10 +116,7 @@ export const {
   setBranches,
   setSelectedVehicleType,
   clearVehicleType,
-  setCftOptions,
   setSelectedVehicle,
-  // addNewVehicle,
-  // updateExistingVehicle
 } = slice.actions;
 
 export const getBranches = companyId => async dispatch => {
@@ -152,44 +145,12 @@ export const getBranches = companyId => async dispatch => {
     throw new Error('Unexpected response from server');
   } catch (error) {
     dispatch(hasError(error.message));
-    handleApiError(error, "error");
+    handleApiError(error, 'error');
     throw error;
   } finally {
     dispatch(stopLoading());
   }
 };
-
-// export const getBranches = companyId => async dispatch => {
-//   try {
-//     dispatch(startLoading());
-//     const response = await GetDataRequest(
-//       `companybranches/getBranches/${companyId}`,
-//       null,
-//       'onboard',
-//     );
-//     console.log('ALL Vehicles Branches data:', response.data);
-
-//     if (
-//       response &&
-//       (response.status === 200 || response.status === 201) &&
-//       Array.isArray(response.data)
-//     ) {
-//       const formattedBranches = response.data.map(branch => ({
-//         label: branch.branchName,
-//         value: branch.id,
-//       }));
-//       dispatch(setBranches(formattedBranches));
-//       return formattedBranches;
-//     }
-//     throw new Error('Unexpected response from server');
-//   } catch (error) {
-//     dispatch(hasError(error.message));
-//     handleApiError(error, error.response?.data?.error);
-//     throw error;
-//   } finally {
-//     dispatch(stopLoading());
-//   }
-// };
 
 export const getVehicles =
   (companyId, branchId = null) =>
@@ -224,65 +185,6 @@ export const getVehicles =
       dispatch(stopLoading());
     }
   };
-
-export const fetchCftData = branchId => async dispatch => {
-  try {
-    dispatch(startLoading());
-    const response = await GetDataRequest(
-      `preferences/shippableVehicleCapacityBasedOnBranch/${branchId}`,
-      null,
-      'default',
-    );
-    console.log('CFT Options:', response.data);
-    dispatch(setCftOptions(response.data));
-    return response.data;
-  } catch (error) {
-    dispatch(hasError(error.message));
-    handleApiError(error);
-    throw error;
-  } finally {
-    dispatch(stopLoading());
-  }
-};
-
-// export const createUpdateVehicle = (vehicleDetails, isUpdate = false) => async dispatch => {
-//   try {
-//     dispatch(startLoading());
-//     const payload = isUpdate ? vehicleDetails : {
-//       ...vehicleDetails,
-//       createdAt: new Date().toISOString()
-//     };
-
-//     const response = isUpdate
-//       ? await PutDataRequest(
-//           `/vehicleBranchMapping/${vehicleDetails.id}`,
-//           payload,
-//           "default"
-//         )
-//       : await PostDataRequest(
-//           "vehicleBranchMapping/create",
-//           payload,
-//           "default"
-//         );
-
-//     if (response?.status === 200 || response?.status === 201) {
-//       // Dispatch appropriate action based on operation type
-//       if (isUpdate) {
-//         dispatch(updateExistingVehicle(response.data));
-//       } else {
-//         dispatch(addNewVehicle(response.data));
-//       }
-//       return response.data;
-//     }
-//     throw new Error("Operation failed");
-//   } catch (error) {
-//     dispatch(hasError(error.message));
-//     handleApiError(error);
-//     throw error;
-//   } finally {
-//     dispatch(stopLoading());
-//   }
-// };
 
 export const createUpdateVehicle =
   (vehicleDetails, isUpdate = false) =>
