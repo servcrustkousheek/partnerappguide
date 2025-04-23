@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     maxWidth: SCREEN_WIDTH / 2.3,
   },
   inactiveCard: {
-    backgroundColor: '#18181840',
+    backgroundColor: '#808080',
   },
   quantityText: {
     fontSize: 20,
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   inactiveText: {
-    color: '#999',
+    color: '#000000',
   },
   detailRow: {
     flexDirection: 'row',

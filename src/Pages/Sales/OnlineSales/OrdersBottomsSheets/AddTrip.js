@@ -615,6 +615,7 @@ console.log("vehicle drop down trip :", GetVehicles)
           'default',
         ),
       );
+      console.log('Response from AddTripDetails:', response);
 
       if (response?.status === 'SUCCESS') {
         console.log('Trip added successfully:', response.data);
@@ -674,6 +675,7 @@ console.log("vehicle drop down trip :", GetVehicles)
           'default',
         ),
       );
+      console.log("response of TRIP", response);
 
       if (response?.status === 'SUCCESS') {
         console.log('Trip updated successfully:', response.data);
@@ -681,6 +683,7 @@ console.log("vehicle drop down trip :", GetVehicles)
           type: 'success',
           text1: 'Trip Updated',
         });
+        console.log('Trip updated successfully:', response.data);
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
       } else {

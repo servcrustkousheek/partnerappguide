@@ -148,6 +148,20 @@ const Vehicles = () => {
       image:
         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/12%20Wheel%20Black.svg',
     },
+    WHEEL_14: {
+      displayName: '14 Wheel',
+      bgColor: '#E6E6E6',
+      textColor: '#333333',
+      image:
+        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/12%20Wheel%20Black.svg',
+    },
+    WHEEL_16: {
+      displayName: '16 Wheel',
+      bgColor: '#E6E6E6',
+      textColor: '#333333',
+      image:
+        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/12%20Wheel%20Black.svg',
+    },
   };
   
   // Initialize branches and set default branch
@@ -526,7 +540,7 @@ const styles = StyleSheet.create({
   },
   vehicleCard: {
     width: (width - 40) / 2,
-    height: 120,
+    height: 90,
     borderRadius: 12,
     padding: 12,
     position: 'relative',

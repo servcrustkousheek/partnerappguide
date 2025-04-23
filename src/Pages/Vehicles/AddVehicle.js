@@ -24,6 +24,8 @@ const VEHICLES = [
   {label: '6 Wheel', value: 'WHEEL_6'},
   {label: '10 Wheel', value: 'WHEEL_10'},
   {label: '12 Wheel', value: 'WHEEL_12'},
+  {label: '14 Wheel', value: 'WHEEL_14'},
+  {label: '16 Wheel', value: 'WHEEL_16'},
 ];
 
 const VEHICLECATEGORY = [{label: 'Shipping', value: 'SHIPPING'}];
