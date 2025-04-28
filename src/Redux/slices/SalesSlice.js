@@ -646,7 +646,7 @@ export const GetALLOrders =
       return PostDataRequest(path, params, service)
         .then(response => {
           if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Placed data :: ', response.data);
+            console.log('DELIEVTY :: ', response.data);
 
             dispatch(AllOrdersDataSuccess(response.data?.Items));
             const totalPages = Math.ceil(response.data?.totalItems / 10);

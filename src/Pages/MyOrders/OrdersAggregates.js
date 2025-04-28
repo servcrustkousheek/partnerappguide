@@ -114,7 +114,8 @@ const OrdersAggregates = props => {
             paymentMode === 'NETBANKING' ||
             paymentMode === 'EPOD'
           ? 'OTHERS'
-          : null,
+          : paymentMode,
+
       id: orderInput ? orderInput.toUpperCase() : '',
     }),
     [
@@ -226,6 +227,7 @@ const OrdersAggregates = props => {
     dispatch(EmptyPlacedOrders());
     SetPage(1);
     dispatch(GetmoreData(true));
+    console.log(payload);
     dispatch(
       GetALLOrders(
         'orders/ordersAlongWithPaginationAndFilters',

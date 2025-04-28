@@ -104,7 +104,7 @@ const ConfirmedBricks = ({route}) => {
             paymentMode === 'NETBANKING' ||
             paymentMode === 'EPOD'
           ? 'OTHERS'
-          : null,
+          : paymentMode,
       id: orderInput ? orderInput.toUpperCase() : '',
     }),
     [
