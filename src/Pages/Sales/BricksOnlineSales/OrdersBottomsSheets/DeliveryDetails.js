@@ -22,6 +22,7 @@ const DeliveryDetails = props => {
   const {SingleOrderDetails} = props;
   const PaymentStatusBottomSheetRef = useRef(null);
   const InvoiceBottomSheetRef = useRef(null);
+  console.log('SingleOrderDetails for bricks', SingleOrderDetails);
 
   const [callLoad, setCallLoad] = useState(false);
   const dispatch = useDispatch();
@@ -73,15 +74,15 @@ const DeliveryDetails = props => {
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Bricks Amount(Rs)',
-      value: `${SingleOrderDetails?.metalAmount}/-`,
+      value: `${SingleOrderDetails?.netPaymentMetalAdj}/-`,
     },
     {
       label: 'Logistic Amount(Rs)',
-      value: `${SingleOrderDetails?.logisticsAmount}/-`,
+      value: `${SingleOrderDetails?.netPaymentLogistics}/-`,
     },
     {
       label: 'Total Amount(Rs)',
-      value: `${SingleOrderDetails?.totalOrderValue}/-`,
+      value: `${SingleOrderDetails?.netPaymentAdj}/-`,
     },
     {
       label: 'Vehicle No',

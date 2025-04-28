@@ -7,6 +7,7 @@ import DeliveryDetails from '../../Sales/BricksOnlineSales/OrdersBottomsSheets/D
 
 const DeliverdIndiviualOrder = () => {
   const {SingleOrderDetails} = useSelector(state => state.Bricks);
+  console.log('SingleOrderDetails', SingleOrderDetails);
 
   const dispatch = useDispatch();
 

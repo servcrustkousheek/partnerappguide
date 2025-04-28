@@ -55,6 +55,7 @@ const InvoiceBottomSheet = () => {
           'default',
         ),
       );
+      console.log("RESPONSE OF LOGISTICS PDF", response)
 
       if (response?.status === 'SUCCESS') {
         setLogisticLoad(false);
@@ -82,6 +83,8 @@ const InvoiceBottomSheet = () => {
           'default',
         ),
       );
+
+      console.log("RESPONSE OF POD PDF", response);
 
       if (response?.status === 'SUCCESS') {
         setPODLoad(false);

@@ -24,6 +24,7 @@ const DeliveryDetails = props => {
   const {SingleOrderDetails} = props;
   const PaymentStatusBottomSheetRef = useRef(null);
   const InvoiceBottomSheetRef = useRef(null);
+  console.log('SingleOrderDetails', SingleOrderDetails);
 
   const [callLoad, setCallLoad] = useState(false);
   const dispatch = useDispatch();
@@ -107,7 +108,7 @@ const DeliveryDetails = props => {
     },
   ];
 
-  console.log(SingleOrderDetails, 'hello');
+  console.log(SingleOrderDetails, 'SingleOrderDetails');
 
   const handleUpdatePaymentStatus = () => {
     PaymentStatusBottomSheetRef?.current?.present();
@@ -189,7 +190,7 @@ const DeliveryDetails = props => {
         <PaymentStatusUpdate />
       </BottomSheet>
       <BottomSheet ref={InvoiceBottomSheetRef}>
-        <InvoiceBottomSheet />
+        <InvoiceBottomSheet/>
       </BottomSheet>
     </>
   );

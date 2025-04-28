@@ -88,6 +88,8 @@ const InvoiceBottomSheet = () => {
         ),
       );
 
+      console.log('RESPONSE OF POD PDF', response);
+
       if (response?.status === 'SUCCESS') {
         setPODLoad(false);
         dismissAll();
@@ -137,7 +139,7 @@ const InvoiceBottomSheet = () => {
           )}
         </Button>
       </View>
-      {SingleOrderDetails.paymentStatus === 'PENDING' && <View style={{ alignSelf: 'center', marginTop: 10 }}>
+      {SingleOrderDetails.paymentMode === 'PAYONDELIVERY' && <View style={{ alignSelf: 'center', marginTop: 10 }}>
         <Button
           bgColor={'#0A858F'}
           height={46}
