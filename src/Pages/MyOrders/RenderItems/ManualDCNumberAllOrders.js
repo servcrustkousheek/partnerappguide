@@ -23,6 +23,7 @@ import SuccessPage from '../../../Components/SuccessPage';
 function ManualDCNumberAllOrders() {
   const {SingleOrderDetails} = useSelector(state => state.Sale);
   console.log(SingleOrderDetails);
+   const [errormsg, setErrormsg] = useState('');
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
   const dispatch = useDispatch();
@@ -37,14 +38,14 @@ function ManualDCNumberAllOrders() {
       .notRequired() // Make it not required
       .test(
         'is-valid-range',
-        'Differential Quantity must be between 0 and 6',
+        'Differential Quantity must be greater than 0',
         function(value) {
           // If value is not provided (undefined, null, empty string), it's valid
           if (value === undefined || value === null || value === '') {
             return true;
           }
           // If a value is provided, ensure it's between 0 and 6
-          return value >= 0 && value <= 6;
+          return value >= 0;
         }
       ),
   });
@@ -71,6 +72,7 @@ function ManualDCNumberAllOrders() {
             ...body,
           },
           'default',
+          setErrormsg
         ),
       );
   
@@ -79,7 +81,7 @@ function ManualDCNumberAllOrders() {
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
       } else {
-        console.log('Failed to confirm order');
+        console.log('Failed to confirm order',response,"2");
         setLoad(false);
       }
     } catch (error) {
@@ -154,7 +156,7 @@ function ManualDCNumberAllOrders() {
                   styles.textInput,
                   {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
                 ]}
-                keyboardType="number-pad"
+                keyboardType='decimal-pad'
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
@@ -170,6 +172,17 @@ function ManualDCNumberAllOrders() {
                   {formik.errors.qtyDiff}
                 </Text>
               )}
+               {errormsg !== "" && (
+                              <Text
+                                style={{
+                                  color: 'red',
+                                  fontSize: 10,
+                                  marginHorizontal: 18,
+                                  marginTop: 4,
+                                }}>
+                                {errormsg?.response?.data?.errorMesssge}
+                              </Text>
+                            )}
             </>
           )}
         </ScrollView>

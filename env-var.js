@@ -77,7 +77,7 @@ const ENV = {
 };
 
 // Set the current environment here
-const CURRENT_ENV = 'PRODUCTION';
+const CURRENT_ENV = 'PRESTAGING';
 
 // Export the current environment's configuration
 const currentEnv = ENV[CURRENT_ENV];

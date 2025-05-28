@@ -133,7 +133,7 @@ const AddStocks = ({ setOpenModal }) => {
                             style={styles.input}
                             value={formData.Quantity}
                             onChangeText={(text) => handleChange('Quantity', text)}
-                            keyboardType="numeric"
+                            keyboardType='decimal-pad'
                             placeholder="Enter quantity"
                         />
                     </View>

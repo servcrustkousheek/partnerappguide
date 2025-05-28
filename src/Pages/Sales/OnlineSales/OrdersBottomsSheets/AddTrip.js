@@ -452,6 +452,8 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
@@ -713,6 +715,7 @@ console.log("vehicle drop down trip :", GetVehicles)
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{paddingBottom: 20}}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios'?'position':null} keyboardVerticalOffset={Platform.OS === 'ios'?200 : 0} >
         <Formik
           initialValues={{
             ...tripDetails,
@@ -897,6 +900,7 @@ console.log("vehicle drop down trip :", GetVehicles)
             </>
           )}
         </Formik>
+        </KeyboardAvoidingView>
       </ScrollView>
 
       {/* Success Modal */}

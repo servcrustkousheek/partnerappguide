@@ -51,7 +51,7 @@ const ConfirmedIndiviualOrder = props => {
         setLoad(false);
         OpenAddTripBottomSheetModalRef?.current?.present();
       } else {
-        console.log('Failed to confirm order');
+        console.log('Failed to confirm order', response);
         setLoad(false);
       }
     } catch (error) {

@@ -23,6 +23,7 @@ import SuccessPage from '../../../../Components/SuccessPage';
 function ManualDCNumber() {
   const {SingleOrderDetails} = useSelector(state => state.Bricks);
   console.log(SingleOrderDetails);
+   const [errormsg, setErrormsg] = useState('');
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
   const dispatch = useDispatch();
@@ -37,14 +38,14 @@ function ManualDCNumber() {
       .notRequired() // Make it not required
       .test(
         'is-valid-range',
-        'Differential Quantity must be between 0 and 6',
+        'Differential Quantity must be greater than 0',
         function(value) {
           // If value is not provided (undefined, null, empty string), it's valid
           if (value === undefined || value === null || value === '') {
             return true;
           }
           // If a value is provided, ensure it's between 0 and 6
-          return value >= 0 && value <= 6;
+          return value >= 0;
         }
       ),
   });
@@ -71,6 +72,7 @@ function ManualDCNumber() {
             ...body,
           },
           'default',
+          setErrormsg
         ),
       );
   
@@ -78,10 +80,11 @@ function ManualDCNumber() {
         console.log('Order Confirmed Successfully:', response.data);
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
-      } else {
-        console.log('Failed to confirm order');
-        setLoad(false);
       }
+      // } else {
+      //   console.log('Failed to confirm order',response,"3");
+      //   setLoad(false);
+      // }
     } catch (error) {
       console.error('Error confirming order:', error);
       setLoad(false);
@@ -154,7 +157,7 @@ function ManualDCNumber() {
                   styles.textInput,
                   {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
                 ]}
-                keyboardType="number-pad"
+                keyboardType='decimal-pad'
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
@@ -170,6 +173,17 @@ function ManualDCNumber() {
                   {formik.errors.qtyDiff}
                 </Text>
               )}
+               {errormsg !== "" && (
+                              <Text
+                                style={{
+                                  color: 'red',
+                                  fontSize: 10,
+                                  marginHorizontal: 18,
+                                  marginTop: 4,
+                                }}>
+                                {errormsg?.response?.data?.errorMesssge}
+                              </Text>
+                            )}
             </>
           )}
         </ScrollView>

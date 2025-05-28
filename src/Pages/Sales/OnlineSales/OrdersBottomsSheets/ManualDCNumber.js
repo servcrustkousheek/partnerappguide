@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -11,85 +11,88 @@ import {
   ActivityIndicator,
   Keyboard,
 } from 'react-native';
-import {useFormik} from 'formik';
+import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import Toast from 'react-native-toast-message';
-import {SCREEN_WIDTH} from '../../../../Utils/Dimensions';
-import {useDispatch, useSelector} from 'react-redux';
-import {AddManualDcNumber} from '../../../../Redux/slices/SalesSlice';
+import { SCREEN_WIDTH } from '../../../../Utils/Dimensions';
+import { useDispatch, useSelector } from 'react-redux';
+import { AddManualDcNumber } from '../../../../Redux/slices/SalesSlice';
 import SuccessBottomSheet from '../../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../../Components/SuccessPage';
 
 function ManualDCNumber() {
-  const {SingleOrderDetails} = useSelector(state => state.Sale);
- 
+  const { SingleOrderDetails } = useSelector(state => state.Sale);
+  const [errormsg, setErrormsg] = useState('');
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
   const dispatch = useDispatch();
 
   // Dynamic validation schema based on qtyUnit
   // Dynamic validation schema based on qtyUnit
- // Dynamic validation schema based on qtyUnit
-const validationSchema = Yup.object().shape({
-  manualDcNo: Yup.string().notRequired(), // Make manual DC number not required
+  // Dynamic validation schema based on qtyUnit
+  const validationSchema = Yup.object().shape({
+    manualDcNo: Yup.string().notRequired(), // Make manual DC number not required
 
-  qtyDiff: Yup.number()
-    .typeError('Differential Quantity must be a number')
-    .notRequired() // Make it not required
-    .test(
-      'is-valid-range',
-      'Differential Quantity must be between 0 and 6',
-      function(value) {
-        // If value is not provided (undefined, null, empty string), it's valid
-        if (value === undefined || value === null || value === '') {
-          return true;
+    qtyDiff: Yup.number()
+      .typeError('Differential Quantity must be a number')
+      .notRequired() // Make it not required
+      .test(
+        'is-valid-range',
+        'Differential Quantity must be greater than 0',
+        function (value) {
+          // If value is not provided (undefined, null, empty string), it's valid
+          if (value === undefined || value === null || value === '') {
+            return true;
+          }
+          // If a value is provided, ensure it's between 0 and 6
+          return value >= 0;
         }
-        // If a value is provided, ensure it's between 0 and 6
-        return value >= 0 && value <= 6;
-      }
-    ),
-});
-const handleAddManualDc = async values => {
-  Keyboard.dismiss();
-  setLoad(true);
-  let body = {};
-  
-  // Make sure qtyDiff is a number if provided
-  if (values?.qtyDiff !== undefined && values?.qtyDiff !== null && values?.qtyDiff !== '') {
-    body['qtyDiff'] = parseFloat(values.qtyDiff);
-  }
-  
-  try {
-    const response = await dispatch(
-      AddManualDcNumber(
-        '/orders',
-        {
-          ...SingleOrderDetails,
-          id: SingleOrderDetails?.id,
-          orderStatus: 'dispatched',
-          transportOpted: SingleOrderDetails?.transportOpted,
-          manualDcNo: values.manualDcNo || '',  // Send empty string if not provided
-          ...body,
-        },
-        'default',
       ),
-    );
+  });
+  const handleAddManualDc = async values => {
+    Keyboard.dismiss();
+    setLoad(true);
+    let body = {};
 
-    if (response?.status === 'SUCCESS') {
-      console.log('Order Confirmed Successfully:', response.data);
+    // Make sure qtyDiff is a number if provided
+    if (values?.qtyDiff !== undefined && values?.qtyDiff !== null && values?.qtyDiff !== '') {
+      body['qtyDiff'] = parseFloat(values.qtyDiff);
+    }
+
+    try {
+      const response = await dispatch(
+        AddManualDcNumber(
+          '/orders',
+          {
+            ...SingleOrderDetails,
+            id: SingleOrderDetails?.id,
+            orderStatus: 'dispatched',
+            transportOpted: SingleOrderDetails?.transportOpted,
+            manualDcNo: values.manualDcNo || '',  // Send empty string if not provided
+            ...body,
+          },
+          'default',
+          setErrormsg
+        ),
+
+      );
+
+      if (response?.status === 'SUCCESS') {
+        console.log('Order Confirmed Successfully:', response.data);
+        setLoad(false);
+        SuccessBottomSheetRef.current?.present();
+      }
+      //  else {
+      //   console.log('Failed to confirm order',response,"4");
+      //   setLoad(false);
+      // }
+    } catch (error) {
+      console.error('Error confirming order:', error);
       setLoad(false);
-      SuccessBottomSheetRef.current?.present();
-    } else {
-      console.log('Failed to confirm order');
+    } finally {
       setLoad(false);
     }
-  } catch (error) {
-    console.error('Error confirming order:', error);
-    setLoad(false);
-  } finally {
-    setLoad(false);
-  }
-};
+  };
 
 
   // Formik setup
@@ -128,7 +131,7 @@ const handleAddManualDc = async values => {
           <TextInput
             style={[
               styles.textInput,
-              {borderColor: formik.errors.manualDcNo ? 'red' : '#DFDFDF'},
+              { borderColor: formik.errors.manualDcNo ? 'red' : '#DFDFDF' },
             ]}
             value={formik.values.manualDcNo}
             onChangeText={formik.handleChange('manualDcNo')}
@@ -154,9 +157,9 @@ const handleAddManualDc = async values => {
               <TextInput
                 style={[
                   styles.textInput,
-                  {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
+                  { borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF' },
                 ]}
-                keyboardType="number-pad"
+                keyboardType='decimal-pad'
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
@@ -172,13 +175,25 @@ const handleAddManualDc = async values => {
                   {formik.errors.qtyDiff}
                 </Text>
               )}
+              {errormsg !== "" && (
+                <Text
+                  style={{
+                    color: 'red',
+                    fontSize: 10,
+                    marginHorizontal: 18,
+                    marginTop: 4,
+                  }}>
+                  {errormsg?.response?.data?.errorMesssge}
+                </Text>
+              )}
             </>
           )}
+
         </ScrollView>
 
-        <View style={{alignSelf: 'center'}}>
+        <View style={{ alignSelf: 'center' }}>
           <TouchableOpacity
-            style={[styles.button, {backgroundColor: 'green'}]}
+            style={[styles.button, { backgroundColor: 'green' }]}
             onPress={formik.handleSubmit}>
             {load ? (
               <ActivityIndicator size={24} color={'white'} />
@@ -204,7 +219,7 @@ const handleAddManualDc = async values => {
   );
 }
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const styles = {
   container: {},

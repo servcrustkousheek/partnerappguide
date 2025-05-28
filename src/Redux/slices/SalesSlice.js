@@ -510,7 +510,7 @@ export const UpdateTripDetails =
     };
 
 export const AddManualDcNumber =
-  (path, params = {}, service = null) =>
+  (path, params = {}, service = null,setErrormsg) =>
     dispatch => {
       return PutDataRequest(path, params, service)
         .then(response => {
@@ -528,6 +528,7 @@ export const AddManualDcNumber =
           dispatch(stopLoading());
           const errorMessage = error;
           handleApiError(errorMessage);
+          setErrormsg(errorMessage);
         });
     };
 export const GetChallan =
