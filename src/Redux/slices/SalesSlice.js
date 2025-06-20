@@ -1,10 +1,10 @@
-import { createSlice } from '@reduxjs/toolkit';
+import {createSlice} from '@reduxjs/toolkit';
 import {
   GetDataRequest,
   PostDataRequest,
   PutDataRequest,
 } from '../../Utils/APIKit';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
 import Toast from 'react-native-toast-message';
 
 const slice = createSlice({
@@ -24,6 +24,7 @@ const slice = createSlice({
     GetAllOrders: [],
     isBottomSheetDismissed: false,
     isTabPressed: false,
+    Quantity: 0,
   },
   reducers: {
     startLoading(state) {
@@ -233,6 +234,9 @@ const slice = createSlice({
     IsTabPressed(state, action) {
       state.isTabPressed = action.payload;
     },
+    GetQuantityBasedonOrders(state, action) {
+      state.Quantity = action.payload;
+    },
   },
 });
 
@@ -253,417 +257,442 @@ export const {
   GetVehiclesDataSuccess,
   DismissBottomSheet,
   IsTabPressed,
+  GetQuantityBasedonOrders,
 } = slice.actions;
 
 export const GetPlacedOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      if (page === 1) {
-        dispatch(startLoading());
-      }
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Placed data :: ', response.data);
+  dispatch => {
+    if (page === 1) {
+      dispatch(startLoading());
+    }
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Placed data :: ', response.data);
 
-            dispatch(PlacedOrdersDataSuccess(response.data?.Items));
-            const totalPages = Math.ceil(response.data?.totalItems / 10);
-            dispatch(slice.actions.GetmoreData(totalPages > page));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+          dispatch(PlacedOrdersDataSuccess(response.data?.Items));
+          const totalPages = Math.ceil(response.data?.totalItems / 10);
+          dispatch(slice.actions.GetmoreData(totalPages > page));
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const GetConfirmedOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      if (page === 1) {
-        dispatch(startLoading());
-      }
+  dispatch => {
+    if (page === 1) {
+      dispatch(startLoading());
+    }
 
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Placed data :: ', response.data);
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Placed data :: ', response.data);
 
-            dispatch(ConfirmedOrdersDataSuccess(response.data?.Items));
-            const totalPages = Math.ceil(response.data?.totalItems / 10);
-            dispatch(slice.actions.GetmoreData(totalPages > page));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+          dispatch(ConfirmedOrdersDataSuccess(response.data?.Items));
+          const totalPages = Math.ceil(response.data?.totalItems / 10);
+          dispatch(slice.actions.GetmoreData(totalPages > page));
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const ConfirmOrder =
   (path, params = {}, service = null) =>
-    dispatch => {
-      return PutDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Order confirmed :: ', response.data);
+  dispatch => {
+    return PutDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Order confirmed :: ', response.data);
 
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const GetDispatchOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      if (page === 1) {
-        dispatch(startLoading());
-      }
+  dispatch => {
+    if (page === 1) {
+      dispatch(startLoading());
+    }
 
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Placed data :: ', response.data);
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Placed data :: ', response.data);
 
-            dispatch(DispatchOrdersDataSuccess(response.data?.Items));
-            const totalPages = Math.ceil(response.data?.totalItems / 10);
-            dispatch(slice.actions.GetmoreData(totalPages > page));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+          dispatch(DispatchOrdersDataSuccess(response.data?.Items));
+          const totalPages = Math.ceil(response.data?.totalItems / 10);
+          dispatch(slice.actions.GetmoreData(totalPages > page));
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 export const GetDeliveredOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      if (page === 1) {
-        dispatch(startLoading());
-      }
+  dispatch => {
+    if (page === 1) {
+      dispatch(startLoading());
+    }
 
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Placed data :: ', response.data);
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Placed data :: ', response.data);
 
-            dispatch(DeliveredOrdersDataSuccess(response.data?.Items));
-            const totalPages = Math.ceil(response.data?.totalItems / 10);
-            dispatch(slice.actions.GetmoreData(totalPages > page));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+          dispatch(DeliveredOrdersDataSuccess(response.data?.Items));
+          const totalPages = Math.ceil(response.data?.totalItems / 10);
+          dispatch(slice.actions.GetmoreData(totalPages > page));
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 export const GetCancelledOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      if (page === 1) {
-        dispatch(startLoading());
-      }
+  dispatch => {
+    if (page === 1) {
+      dispatch(startLoading());
+    }
 
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Placed data :: ', response.data);
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Placed data :: ', response.data);
 
-            dispatch(CancelledOrdersDataSuccess(response.data?.Items));
-            const totalPages = Math.ceil(response.data?.totalItems / 10);
-            dispatch(slice.actions.GetmoreData(totalPages > page));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+          dispatch(CancelledOrdersDataSuccess(response.data?.Items));
+          const totalPages = Math.ceil(response.data?.totalItems / 10);
+          dispatch(slice.actions.GetmoreData(totalPages > page));
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const CancelOrder =
   (path, params = {}, service = null) =>
-    dispatch => {
-      return PutDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-            Toast.show({
-              type: 'success',
-              text1: 'Order Cancelled Successfully',
-            });
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  dispatch => {
+    return PutDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          const errorMessage = error;
+          Toast.show({
+            type: 'success',
+            text1: 'Order Cancelled Successfully',
+          });
 
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+
+        handleApiError(errorMessage);
+      });
+  };
 
 export const GetVehiclesByBranchId =
   (path, params = {}, service = null) =>
-    dispatch => {
-      console.log(path, params, service, "nkkkkk")
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Vehicles data :: ', response.data);
-            dispatch(GetVehiclesDataSuccess(response.data));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  dispatch => {
+    console.log(path, params, service, 'nkkkkk');
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Vehicles data :: ', response.data);
+          dispatch(GetVehiclesDataSuccess(response.data));
           dispatch(stopLoading());
-          const errorMessage = error;
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+        handleApiError(errorMessage);
+      });
+  };
 
 export const AddTripDetails =
   (path, params = {}, service = null) =>
-    dispatch => {
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  dispatch => {
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          const errorMessage = error;
-          handleApiError(errorMessage);
-        });
-    };
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+        handleApiError(errorMessage);
+      });
+  };
 export const UpdateTripDetails =
   (path, params = {}, service = null) =>
-    dispatch => {
-      return PutDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  dispatch => {
+    return PutDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          const errorMessage = error;
-          handleApiError(errorMessage);
-        });
-    };
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+        handleApiError(errorMessage);
+      });
+  };
 
 export const AddManualDcNumber =
-  (path, params = {}, service = null,setErrormsg) =>
-    dispatch => {
-      return PutDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-            console.log(response.data, 'Add Manual Dc Number');
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  (path, params = {}, service = null, setErrormsg) =>
+  dispatch => {
+    return PutDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          const errorMessage = error;
-          handleApiError(errorMessage);
-          setErrormsg(errorMessage);
-        });
-    };
+          console.log(response.data, 'Add Manual Dc Number');
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+        handleApiError(errorMessage);
+        setErrormsg(errorMessage);
+      });
+  };
 export const GetChallan =
   (path, params = {}, service = null) =>
-    dispatch => {
-      return GetDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  dispatch => {
+    return GetDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          const errorMessage = error;
-          handleApiError(errorMessage);
-        });
-    };
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+        handleApiError(errorMessage);
+      });
+  };
 
 export const UpadateDispactchOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      return PutDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+  dispatch => {
+    return PutDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
+
+export const GetQuantitybasedOrders =
+  (path, params = {}, service = null) =>
+  dispatch => {
+    console.log('path', path, 'params', params, 'service', service);
+    return GetDataRequest(path, params, service)
+      .then(response => {
+        console.log(response, 'response');
+        if (response && (response.status === 200 || response.status === 201)) {
+          dispatch(stopLoading());
+          dispatch(GetQuantityBasedonOrders(response.data));
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        console.log(error, 'error');
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const UpdatePaymentStatus =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      return PutDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+  dispatch => {
+    return PutDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const GetAllPDF =
   (path, params = {}, service = null) =>
-    dispatch => {
-      return GetDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            dispatch(stopLoading());
-
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
+  dispatch => {
+    return GetDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
-          const errorMessage = error;
-          handleApiError(errorMessage);
-        });
-    };
+
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        dispatch(stopLoading());
+        const errorMessage = error;
+        handleApiError(errorMessage);
+      });
+  };
 
 export const GetDirectSalesOrders =
   (path, params = {}, service = null) =>
-    dispatch => {
-      dispatch(startLoading());
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('Direct Sales :: ', response.data);
+  dispatch => {
+    dispatch(startLoading());
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('Direct Sales :: ', response.data);
 
-            dispatch(DirectSaleOrdersDataSuccess(response.data?.Items));
+          dispatch(DirectSaleOrdersDataSuccess(response.data?.Items));
 
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export const GetALLOrders =
   (path, params = {}, service = null, page) =>
-    dispatch => {
-      dispatch(startLoading());
-      return PostDataRequest(path, params, service)
-        .then(response => {
-          if (response && (response.status === 200 || response.status === 201)) {
-            console.log('DELIEVTY :: ', response.data);
+  dispatch => {
+    dispatch(startLoading());
+    return PostDataRequest(path, params, service)
+      .then(response => {
+        if (response && (response.status === 200 || response.status === 201)) {
+          console.log('DELIEVTY :: ', response.data);
 
-            dispatch(AllOrdersDataSuccess(response.data?.Items));
-            const totalPages = Math.ceil(response.data?.totalItems / 10);
-            dispatch(slice.actions.GetmoreData(totalPages > page));
-            dispatch(stopLoading());
-            return { status: 'SUCCESS', data: response.data }; // Return success with data
-          } else {
-            dispatch(stopLoading());
-            throw new Error('Unexpected response from server');
-          }
-        })
-        .catch(error => {
-          const errorMessage = error;
+          dispatch(AllOrdersDataSuccess(response.data?.Items));
+          const totalPages = Math.ceil(response.data?.totalItems / 10);
+          dispatch(slice.actions.GetmoreData(totalPages > page));
           dispatch(stopLoading());
-          handleApiError(errorMessage);
-        });
-    };
+          return {status: 'SUCCESS', data: response.data}; // Return success with data
+        } else {
+          dispatch(stopLoading());
+          throw new Error('Unexpected response from server');
+        }
+      })
+      .catch(error => {
+        const errorMessage = error;
+        dispatch(stopLoading());
+        handleApiError(errorMessage);
+      });
+  };
 
 export default slice.reducer;

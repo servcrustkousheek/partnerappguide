@@ -23,7 +23,7 @@ import SuccessPage from '../../../../Components/SuccessPage';
 function ManualDCNumber() {
   const {SingleOrderDetails} = useSelector(state => state.Bricks);
   console.log(SingleOrderDetails);
-   const [errormsg, setErrormsg] = useState('');
+  const [errormsg, setErrormsg] = useState('');
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
   const dispatch = useDispatch();
@@ -32,33 +32,37 @@ function ManualDCNumber() {
   // Dynamic validation schema based on qtyUnit
   const validationSchema = Yup.object().shape({
     manualDcNo: Yup.string().notRequired(), // Make manual DC number not required
-  
+
     qtyDiff: Yup.number()
       .typeError('Differential Quantity must be a number')
       .notRequired() // Make it not required
       .test(
         'is-valid-range',
         'Differential Quantity must be greater than 0',
-        function(value) {
+        function (value) {
           // If value is not provided (undefined, null, empty string), it's valid
           if (value === undefined || value === null || value === '') {
             return true;
           }
           // If a value is provided, ensure it's between 0 and 6
           return value >= 0;
-        }
+        },
       ),
   });
   const handleAddManualDc = async values => {
     Keyboard.dismiss();
     setLoad(true);
     let body = {};
-    
+
     // Make sure qtyDiff is a number if provided
-    if (values?.qtyDiff !== undefined && values?.qtyDiff !== null && values?.qtyDiff !== '') {
+    if (
+      values?.qtyDiff !== undefined &&
+      values?.qtyDiff !== null &&
+      values?.qtyDiff !== ''
+    ) {
       body['qtyDiff'] = parseFloat(values.qtyDiff);
     }
-    
+
     try {
       const response = await dispatch(
         AddManualDcNumber(
@@ -68,14 +72,14 @@ function ManualDCNumber() {
             id: SingleOrderDetails?.id,
             orderStatus: 'dispatched',
             transportOpted: SingleOrderDetails?.transportOpted,
-            manualDcNo: values.manualDcNo || '',  // Send empty string if not provided
+            manualDcNo: values.manualDcNo || '', // Send empty string if not provided
             ...body,
           },
           'default',
-          setErrormsg
+          setErrormsg,
         ),
       );
-  
+
       if (response?.status === 'SUCCESS') {
         console.log('Order Confirmed Successfully:', response.data);
         setLoad(false);
@@ -147,45 +151,46 @@ function ManualDCNumber() {
             </Text>
           )} */}
 
-          {(SingleOrderDetails?.qtyUnit === 'TON' && SingleOrderDetails?.modifiedAmount === 0) && (
-            <>
-              <Text style={styles.inputHead}>
-                Differential Quantity in Tons
-              </Text>
-              <TextInput
-                style={[
-                  styles.textInput,
-                  {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
-                ]}
-                keyboardType='decimal-pad'
-                value={formik.values.qtyDiff}
-                onChangeText={formik.handleChange('qtyDiff')}
-                onBlur={formik.handleBlur('qtyDiff')}
-              />
-              {formik.touched.qtyDiff && formik.errors.qtyDiff && (
-                <Text
-                  style={{
-                    color: 'red',
-                    fontSize: 10,
-                    marginHorizontal: 18,
-                    marginTop: 4,
-                  }}>
-                  {formik.errors.qtyDiff}
+          {SingleOrderDetails?.qtyUnit === 'TON' &&
+            SingleOrderDetails?.modifiedAmount === 0 && (
+              <>
+                <Text style={styles.inputHead}>
+                  Differential Quantity in Tons
                 </Text>
-              )}
-               {errormsg !== "" && (
-                              <Text
-                                style={{
-                                  color: 'red',
-                                  fontSize: 10,
-                                  marginHorizontal: 18,
-                                  marginTop: 4,
-                                }}>
-                                {errormsg?.response?.data?.errorMesssge}
-                              </Text>
-                            )}
-            </>
-          )}
+                <TextInput
+                  style={[
+                    styles.textInput,
+                    {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
+                  ]}
+                  keyboardType="decimal-pad"
+                  value={formik.values.qtyDiff}
+                  onChangeText={formik.handleChange('qtyDiff')}
+                  onBlur={formik.handleBlur('qtyDiff')}
+                />
+                {formik.touched.qtyDiff && formik.errors.qtyDiff && (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginHorizontal: 18,
+                      marginTop: 4,
+                    }}>
+                    {formik.errors.qtyDiff}
+                  </Text>
+                )}
+                {errormsg !== '' && (
+                  <Text
+                    style={{
+                      color: 'red',
+                      fontSize: 10,
+                      marginHorizontal: 18,
+                      marginTop: 4,
+                    }}>
+                    {errormsg?.response?.data?.errorMesssge}
+                  </Text>
+                )}
+              </>
+            )}
         </ScrollView>
 
         <View style={{alignSelf: 'center'}}>

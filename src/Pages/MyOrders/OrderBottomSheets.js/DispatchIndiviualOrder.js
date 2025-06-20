@@ -20,6 +20,7 @@ import AddTrip from '../../Sales/OnlineSales/OrdersBottomsSheets/AddTrip';
 import ManualDCNumber from '../../Sales/OnlineSales/OrdersBottomsSheets/ManualDCNumber';
 import {
   GetChallan,
+  GetQuantitybasedOrders,
   GetVehiclesByBranchId,
   UpadateDispactchOrders,
 } from '../../../Redux/slices/SalesSlice';
@@ -82,6 +83,7 @@ const DispatchIndiviualOrder = () => {
 
       if (response?.status === 'SUCCESS') {
         setDeliveryLoad(false);
+
         SuccessBottomSheetRef?.current?.present();
       } else {
         console.log('Failed to confirm order');

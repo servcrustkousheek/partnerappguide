@@ -21,6 +21,7 @@ import {
   EmptyPlacedOrders,
   GetConfirmedOrders,
   GetmoreData,
+  GetQuantitybasedOrders,
   GetSingleOrderDetails,
   GetVehiclesByBranchId,
 } from '../../../Redux/slices/SalesSlice';
@@ -306,7 +307,7 @@ const ConfirmedOrders = ({route}) => {
   };
   const handleOpenTripSheet = async () => {
     setLoad(true);
-    console.log("SingleOrderDetails :: ",SingleOrderDetails)
+    console.log('SingleOrderDetails :: ', SingleOrderDetails);
 
     try {
       const response = await dispatch(
@@ -319,7 +320,7 @@ const ConfirmedOrders = ({route}) => {
 
       if (response?.status === 'SUCCESS') {
         setLoad(false);
-        console.log("vehicle List :: ",response.data)
+        console.log('vehicle List :: ', response.data);
         OpenAddTripBottomSheetModalRef?.current?.present();
       } else {
         console.log('Failed to confirm order');
@@ -334,6 +335,13 @@ const ConfirmedOrders = ({route}) => {
   const handleDispatch = () => {
     // Dispatch your action here
     DispatchBottomSheetModalRef?.current?.present();
+    dispatch(
+      GetQuantitybasedOrders(
+        `orders/validateQtyDiff/${SingleOrderDetails?.id}`,
+        null,
+        'default',
+      ),
+    );
   };
   const openMapsApp = (
     sourceLatitude,

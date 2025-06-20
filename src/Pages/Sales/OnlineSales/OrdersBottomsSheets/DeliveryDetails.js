@@ -25,7 +25,6 @@ const DeliveryDetails = props => {
   const PaymentStatusBottomSheetRef = useRef(null);
   const InvoiceBottomSheetRef = useRef(null);
   console.log('SingleOrderDetails', SingleOrderDetails);
-
   const [callLoad, setCallLoad] = useState(false);
   const dispatch = useDispatch();
   const {dismissAll} = useBottomSheetModal();
@@ -40,7 +39,6 @@ const DeliveryDetails = props => {
           'default',
         ),
       );
-
       if (response?.status === 'SUCCESS') {
         setCallLoad(false);
         dismissAll();
@@ -70,10 +68,18 @@ const DeliveryDetails = props => {
     Linking.openURL(url);
   };
 
+  // Check if reasonForModify is null to determine which values to show
+  const isModified = SingleOrderDetails?.reasonForModify !== null;
+
   const details = [
     {label: 'Product', value: SingleOrderDetails?.productName},
     {label: 'Quantity', value: SingleOrderDetails?.qtyStr},
-    {label: 'Per Unit', value: SingleOrderDetails?.pricePerUnit},
+    {
+      label: 'Per Unit', 
+      value: isModified 
+        ? SingleOrderDetails?.modifiedPricePerUnit 
+        : SingleOrderDetails?.pricePerUnit
+    },
     {
       label: 'Distance',
       value: `${SingleOrderDetails?.distance} km`,
@@ -84,15 +90,21 @@ const DeliveryDetails = props => {
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Aggregate Amount(Rs)',
-      value: `${SingleOrderDetails?.netPaymentMetalAdj}/-`,
+      value: isModified 
+        ? `${SingleOrderDetails?.revNetPaymentMetalAdj}/-`
+        : `${SingleOrderDetails?.netPaymentMetalAdj}/-`,
     },
     {
       label: 'Logistic Amount(Rs)',
-      value: `${SingleOrderDetails?.netPaymentLogistics}/-`,
+      value: isModified 
+        ? `${SingleOrderDetails?.revNetPaymentLogistics}/-`
+        : `${SingleOrderDetails?.netPaymentLogistics}/-`,
     },
     {
       label: 'Total Amount(Rs)',
-      value: `${SingleOrderDetails?.netPaymentAdj}/-`,
+      value: isModified 
+        ? `${SingleOrderDetails?.revNetPaymentAdj}/-`
+        : `${SingleOrderDetails?.netPaymentAdj}/-`,
     },
     {
       label: 'Vehicle No',
@@ -113,6 +125,7 @@ const DeliveryDetails = props => {
   const handleUpdatePaymentStatus = () => {
     PaymentStatusBottomSheetRef?.current?.present();
   };
+
   const handleGetInvoice = async () => {
     InvoiceBottomSheetRef?.current?.present();
   };
@@ -128,11 +141,10 @@ const DeliveryDetails = props => {
               <View style={styles.valueWithIcon}>
                 <Text style={styles.value}>{item.value || 'N/A'}</Text>
                 <TouchableOpacity
-                  // onPress={handleMapPress}>
                   onPress={() => {
                     openMapsApp(
-                      SingleOrderDetails?.sourceAddressLat, // Add source latitude
-                      SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                      SingleOrderDetails?.sourceAddressLat,
+                      SingleOrderDetails?.sourceAddressLng,
                       SingleOrderDetails?.destinationAddressLat,
                       SingleOrderDetails?.destinationAddressLng,
                     );
@@ -207,16 +219,16 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   label: {
-    flex: 4, // Ensures proper alignment
+    flex: 4,
     fontSize: 14,
     fontWeight: '500',
   },
   separator: {
-    flex: 2, // Keeps ":" in a straight line
+    flex: 2,
     textAlign: 'center',
   },
   value: {
-    flex: 4, // Allows value to adjust properly
+    flex: 4,
     fontSize: 14,
     fontWeight: '500',
   },

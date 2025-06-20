@@ -17,7 +17,10 @@ import BottomSheet from '../../../Components/BottomSheet';
 import {SCREEN_WIDTH} from '../../../Utils/Dimensions';
 import Button from '../../../Components/Button';
 import AddTrip from '../../Sales/OnlineSales/OrdersBottomsSheets/AddTrip';
-import {GetVehiclesByBranchId} from '../../../Redux/slices/SalesSlice';
+import {
+  GetQuantitybasedOrders,
+  GetVehiclesByBranchId,
+} from '../../../Redux/slices/SalesSlice';
 
 import ManualDCNumberAllOrders from '../RenderItems/ManualDCNumberAllOrders';
 import CallButtons from '../../../Components/CallButtons';
@@ -32,19 +35,19 @@ const ConfirmedIndiviualOrder = props => {
 
   const handleOpenTripSheet = async () => {
     setLoad(true);
-    console.log("SingleOrderDetails individual :: ",SingleOrderDetails)
+    console.log('SingleOrderDetails individual :: ', SingleOrderDetails);
     try {
       const response = await dispatch(
-         GetVehiclesByBranchId(
-                  `vehicleBranchMapping/availableVehiclesBasedOnBranchForStone/${SingleOrderDetails?.branchId}`,
-                  {quantityValue: SingleOrderDetails?.quantityValue},
-                  'default',
-                ),
+        GetVehiclesByBranchId(
+          `vehicleBranchMapping/availableVehiclesBasedOnBranchForStone/${SingleOrderDetails?.branchId}`,
+          {quantityValue: SingleOrderDetails?.quantityValue},
+          'default',
+        ),
       );
 
       if (response?.status === 'SUCCESS') {
         setLoad(false);
-        console.log("vehicle List :: ",response.data)
+        console.log('vehicle List :: ', response.data);
         OpenAddTripBottomSheetModalRef?.current?.present();
       } else {
         console.log('Failed to confirm order');
@@ -59,6 +62,13 @@ const ConfirmedIndiviualOrder = props => {
   const handleDispatch = () => {
     // Dispatch your action here
     DispatchBottomSheetModalRef?.current?.present();
+    dispatch(
+      GetQuantitybasedOrders(
+        `orders/validateQtyDiff/${SingleOrderDetails?.id}`,
+        null,
+        'default',
+      ),
+    );
   };
 
   const openMapsApp = (

@@ -7,6 +7,8 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Image,
+  Linking,
+  Platform,
 } from 'react-native';
 import {convertToIST, getCurrentTime} from '../../../../Utils/FormatTime';
 import Button from '../../../../Components/Button';
@@ -52,18 +54,36 @@ const DeliveryDetails = props => {
       setCallLoad(false);
     }
   };
-  const handleMapPress = () => {
-    // Handle map icon press action here
-    console.log('Map icon pressed for location:', SingleOrderDetails?.distance);
-    // Add your navigation logic or map opening functionality here
+
+  const openMapsApp = (
+    sourceLatitude,
+    sourceLongitude,
+    destLatitude,
+    destLongitude,
+  ) => {
+    let url;
+    if (Platform.OS === 'ios') {
+      url = `http://maps.apple.com/?saddr=${sourceLatitude},${sourceLongitude}&daddr=${destLatitude},${destLongitude}`;
+    } else if (Platform.OS === 'android') {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${sourceLatitude},${sourceLongitude}&destination=${destLatitude},${destLongitude}`;
+    }
+    Linking.openURL(url);
   };
+
+  // Check if reasonForModify is null to determine which values to show
+  const isModified = SingleOrderDetails?.reasonForModify !== null;
+
   const details = [
     {label: 'Product', value: SingleOrderDetails?.productName},
     {label: 'Sub-Category', value: SingleOrderDetails?.subcategoryName},
     {label: 'Dimensions', value: SingleOrderDetails?.dimensionValue},
     {label: 'Quantity', value: SingleOrderDetails?.qtyStr},
-    {label: 'Per Unit', value: SingleOrderDetails?.pricePerUnit},
-
+    {
+      label: 'Per Unit',
+      value: isModified
+        ? SingleOrderDetails?.modifiedPricePerUnit
+        : SingleOrderDetails?.pricePerUnit,
+    },
     {
       label: 'Distance',
       value: `${SingleOrderDetails?.distance} km`,
@@ -74,15 +94,21 @@ const DeliveryDetails = props => {
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Bricks Amount(Rs)',
-      value: `${SingleOrderDetails?.netPaymentMetalAdj}/-`,
+      value: isModified
+        ? `${SingleOrderDetails?.revNetPaymentMetalAdj}/-`
+        : `${SingleOrderDetails?.netPaymentMetalAdj}/-`,
     },
     {
       label: 'Logistic Amount(Rs)',
-      value: `${SingleOrderDetails?.netPaymentLogistics}/-`,
+      value: isModified
+        ? `${SingleOrderDetails?.revNetPaymentLogistics}/-`
+        : `${SingleOrderDetails?.netPaymentLogistics}/-`,
     },
     {
       label: 'Total Amount(Rs)',
-      value: `${SingleOrderDetails?.netPaymentAdj}/-`,
+      value: isModified
+        ? `${SingleOrderDetails?.revNetPaymentAdj}/-`
+        : `${SingleOrderDetails?.netPaymentAdj}/-`,
     },
     {
       label: 'Vehicle No',
@@ -101,6 +127,7 @@ const DeliveryDetails = props => {
   const handleUpdatePaymentStatus = () => {
     PaymentStatusBottomSheetRef?.current?.present();
   };
+
   const handleGetInvoice = async () => {
     InvoiceBottomSheetRef?.current?.present();
   };
@@ -115,7 +142,15 @@ const DeliveryDetails = props => {
             {item.isDistance ? (
               <View style={styles.valueWithIcon}>
                 <Text style={styles.value}>{item.value || 'N/A'}</Text>
-                <TouchableOpacity onPress={handleMapPress}>
+                <TouchableOpacity
+                  onPress={() => {
+                    openMapsApp(
+                      SingleOrderDetails?.sourceAddressLat,
+                      SingleOrderDetails?.sourceAddressLng,
+                      SingleOrderDetails?.destinationAddressLat,
+                      SingleOrderDetails?.destinationAddressLng,
+                    );
+                  }}>
                   <Image
                     source={{
                       uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
@@ -174,6 +209,7 @@ const DeliveryDetails = props => {
     </>
   );
 };
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
@@ -185,16 +221,16 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   label: {
-    flex: 4, // Ensures proper alignment
+    flex: 4,
     fontSize: 14,
     fontWeight: '500',
   },
   separator: {
-    flex: 2, // Keeps ":" in a straight line
+    flex: 2,
     textAlign: 'center',
   },
   value: {
-    flex: 4, // Allows value to adjust properly
+    flex: 4,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -214,4 +250,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
+
 export default DeliveryDetails;
