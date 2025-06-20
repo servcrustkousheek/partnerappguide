@@ -88,7 +88,9 @@ const UnpaidBricksIndiviualOrder = () => {
           <Text style={styles.totalText}>
             Net Receivable:{' '}
             <Text style={styles.priceText}>
-              ₹ {SingleOrderDetails?.netPayment}
+              ₹ {SingleOrderDetails?.reasonForModify === null 
+                  ? SingleOrderDetails?.netPaymentAdj 
+                  : SingleOrderDetails?.revNetPaymentAdj}
             </Text>
           </Text>
         </View>

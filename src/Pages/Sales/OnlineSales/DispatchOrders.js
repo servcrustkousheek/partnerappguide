@@ -409,7 +409,9 @@ const DispatchOrders = ({route}) => {
             <Text style={styles.totalText}>
               Net Receivable:{' '}
               <Text style={styles.priceText}>
-                ₹ {SingleOrderDetails?.netPaymentAdj}
+                 ₹ {SingleOrderDetails?.reasonForModify === null 
+                  ? SingleOrderDetails?.netPaymentAdj 
+                  : SingleOrderDetails?.revNetPaymentAdj}
               </Text>
             </Text>
           </View>
