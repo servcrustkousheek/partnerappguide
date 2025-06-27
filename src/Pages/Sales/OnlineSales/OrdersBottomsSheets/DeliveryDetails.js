@@ -87,6 +87,7 @@ const DeliveryDetails = props => {
     },
     {label: 'Payment Mode', value: SingleOrderDetails?.paymentMode},
     {label: 'Payment Status', value: SingleOrderDetails?.paymentStatus},
+    {label: 'Order Status', value: SingleOrderDetails?.orderStatus},
     {label: 'Created On', value: convertToIST(SingleOrderDetails?.createdAt)},
     {
       label: 'Aggregate Amount(Rs)',

@@ -41,8 +41,10 @@ import PlacedIndiviualOrder from './BricksOrdersBottomSheet/PlacedIndiviualOrder
 import ConfirmedIndiviualOrder from './BricksOrdersBottomSheet/ConfirmedIndiviualOrder';
 import DispatchIndiviualOrder from './BricksOrdersBottomSheet/DispatchIndiviualOrder';
 import DeliverdIndiviualOrder from './BricksOrdersBottomSheet/DeliverdIndiviualOrder';
+import DeliveryUnderreviewIndivualOder from './BricksOrdersBottomSheet/DeliveryUnderreviewIndivualOder';
 import CancelledIndiviualOrder from './BricksOrdersBottomSheet/CancelledIndiviualOrder';
 import UnpaidBricksIndiviualOrder from './BricksOrdersBottomSheet/UnpaidBricksIndiviualOrder';
+import DisputedIndiviualOrder from './BricksOrdersBottomSheet/DisputedIndiviualOrder';
 
 const OrdersBricks = props => {
   const {AuthUser, userDetails, BranchesCount} = useSelector(
@@ -434,6 +436,16 @@ const OrdersBricks = props => {
           {SingleOrderDetails?.orderStatus === 'DELIVERED' && (
             <>
               <DeliverdIndiviualOrder />
+            </>
+          )}
+           {SingleOrderDetails?.orderStatus === 'DISPUTED' && (
+            <>
+              <DisputedIndiviualOrder />
+            </>
+          )}
+           {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
+            <>
+              <DeliveryUnderreviewIndivualOder />
             </>
           )}
           {SingleOrderDetails?.orderStatus === 'UNPAID' && (

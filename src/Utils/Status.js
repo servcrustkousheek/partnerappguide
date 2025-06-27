@@ -28,6 +28,14 @@ const OrderStatus = [
     value: 'DELIVERED',
   },
   {
+    label: 'Delivery Under Review',
+    value: 'DELIVERYUNDERREVIEW',
+  },
+  {
+    label: 'Disputed',
+    value: 'DISPUTED',
+  },
+  {
     label: 'Cancelled By Admin',
     value: 'CANCELLEDBYADMIN',
   },

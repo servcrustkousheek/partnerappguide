@@ -41,6 +41,8 @@ import PlacedIndiviualOrder from './OrderBottomSheets.js/PlacedIndiviualOrder';
 import ConfirmedIndiviualOrder from './OrderBottomSheets.js/ConfirmedIndiviualOrder';
 import DispatchIndiviualOrder from './OrderBottomSheets.js/DispatchIndiviualOrder';
 import DeliverdIndiviualOrder from './OrderBottomSheets.js/DeliverdIndiviualOrder';
+import DisputedindiviualOrder from './OrderBottomSheets.js/DisputedindiviualOrder';
+import DeliveryUnderReivewindiviualOrder from './OrderBottomSheets.js/DeliveryUnderReivewindiviualOrder';
 import CancelledIndiviualOrder from './OrderBottomSheets.js/CancelledIndiviualOrder';
 import UnpaidIndiviualOrder from './OrderBottomSheets.js/UnpaidIndiviualOrder';
 
@@ -438,6 +440,18 @@ const OrdersAggregates = props => {
               <DeliverdIndiviualOrder />
             </>
           )}
+          
+          {SingleOrderDetails?.orderStatus === 'DISPUTED' && (
+            <>
+              <DisputedindiviualOrder />
+            </>
+          )}
+           {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
+            <>
+              <DeliveryUnderReivewindiviualOrder />
+            </>
+          )}
+
           {SingleOrderDetails?.orderStatus === 'UNPAID' && (
             <UnpaidIndiviualOrder />
           )}
