@@ -12,7 +12,15 @@ const MyOrders = () => {
 
   useEffect(() => {
     console.log('Dashboard :: ', BranchesCount);
-    const categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
+    //const categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
+
+   var categoriesString = ''
+      if(BranchesCount?.[0]?.roleName === "admin"){
+        categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;
+      }else{
+        categoriesString = BranchesCount?.[0]?.userBranchCategoryType;
+      }
+  
 
     if (!categoriesString) {
       return;
@@ -36,6 +44,7 @@ const MyOrders = () => {
       }
     }
   }, [BranchesCount]);
+
 
   const renderContent = () => {
     switch (renderComponent) {

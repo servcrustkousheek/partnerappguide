@@ -57,12 +57,17 @@ const AddTrip = ({title}) => {
   });
 
   const [filteredVehicles, setFilteredVehicles] = useState([]);
+   const [displayTyreType, setDisplayTyreType] = useState('');
   const [loading, setLoading] = useState(false);
   const [driverStatusMessage, setDriverStatusMessage] = useState('');
   const [driverStatusType, setDriverStatusType] = useState('');
 
   useEffect(() => {
     if (GetVehicles?.length > 0) {
+      // Set display tyre type from first vehicle
+      const firstVehicleTyreType = GetVehicles[0]?.vehicleType || '';
+      setDisplayTyreType(firstVehicleTyreType.charAt(0).toUpperCase() + firstVehicleTyreType.slice(1));
+      
       const filtered = GetVehicles.filter(vehicle => {
         return (
           vehicle.vehicleCategory === 'SHIPPING' &&
@@ -226,6 +231,16 @@ const AddTrip = ({title}) => {
                   style={{fontSize: 16, fontWeight: '900', marginBottom: 10}}>
                   {SingleOrderDetails?.id}
                 </Text>
+
+
+                                    {/* Tyre Type Display (Read-only) */}
+                                <Text style={styles.label}>Tyre Type</Text>
+                                <TextInput
+                                  placeholder="Tyre Type"
+                                  value={displayTyreType}
+                                  editable={false}
+                                  style={styles.input}
+                                />
                 {/* Vehicle Selection Dropdown */}
                 <Text style={styles.label}>Select Vehicle</Text>
                 <Dropdown

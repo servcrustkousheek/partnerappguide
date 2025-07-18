@@ -500,6 +500,7 @@ const AddTrip = ({title}) => {
   });
 
   const [filteredVehicles, setFilteredVehicles] = useState([]);
+  const [displayTyreType, setDisplayTyreType] = useState('');
   const [loading, setLoading] = useState(false);
   const [driverStatusMessage, setDriverStatusMessage] = useState('');
   const [driverStatusType, setDriverStatusType] = useState('');
@@ -508,6 +509,11 @@ const AddTrip = ({title}) => {
   useEffect(() => {
     if (GetVehicles?.length > 0) {
 console.log("vehicle drop down trip :", GetVehicles)
+
+  // Set display tyre type from first vehicle
+      const firstVehicleTyreType = GetVehicles[0]?.tyreTypeName || '';
+      setDisplayTyreType(firstVehicleTyreType.charAt(0).toUpperCase() + firstVehicleTyreType.slice(1));
+      
      // const filtered = GetVehicles.filter(vehicle => {
       //   if (vehicle.shippableQty && vehicle.shippableQty.includes('-')) {
       //     const [minQty, maxQty] = vehicle.shippableQty.split('-').map(Number);
@@ -744,6 +750,15 @@ console.log("vehicle drop down trip :", GetVehicles)
                   style={{fontSize: 16, fontWeight: '900', marginBottom: 10}}>
                   {SingleOrderDetails?.id}
                 </Text>
+
+                    {/* Tyre Type Display (Read-only) */}
+                <Text style={styles.label}>Tyre Type</Text>
+                <TextInput
+                  placeholder="Tyre Type"
+                  value={displayTyreType}
+                  editable={false}
+                  style={styles.input}
+                />
 
                 {/* Vehicle Selection Dropdown */}
                 <Text style={styles.label}>Select Vehicle*</Text>

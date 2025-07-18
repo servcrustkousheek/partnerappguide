@@ -288,7 +288,7 @@ const ConfirmedOrders = ({route}) => {
       );
 
       if (response?.status === 'SUCCESS') {
-        setModalVisible(true);
+        setModalVisible(false);
         setTimeout(() => {
           setModalVisible(false);
           navigation.navigate('cancelledorders', {name: 'CANCELLEDBYADMIN'});

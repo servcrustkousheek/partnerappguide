@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, ActivityIndicator, Linking } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Button from '../../../../Components/Button';
 import { SCREEN_WIDTH } from '../../../../Utils/Dimensions';
 import { useDispatch, useSelector } from 'react-redux';
@@ -102,6 +102,7 @@ const InvoiceBottomSheet = () => {
       setPODLoad(false);
     }
   };
+console.log("single order pdf details :: ",SingleOrderDetails)
 
   return (
     <>
@@ -117,7 +118,7 @@ const InvoiceBottomSheet = () => {
           {AggregateLoad ? (
             <ActivityIndicator size={24} color={'#fff'} />
           ) : (
-            <Text style={styles.innerText}>Aggregate PDF</Text>
+            <Text style={styles.innerText}>Brick PDF</Text>
           )}
         </Button>
       </View>
@@ -135,7 +136,7 @@ const InvoiceBottomSheet = () => {
           )}
         </Button>
       </View>
-      {SingleOrderDetails.paymentStatus === 'PENDING' && <View style={{ alignSelf: 'center', marginTop: 10 }}>
+      {SingleOrderDetails.paymentMode === 'PAYONDELIVERY'  && <View style={{ alignSelf: 'center', marginTop: 10 }}>
         <Button
           bgColor={'#0A858F'}
           height={46}
