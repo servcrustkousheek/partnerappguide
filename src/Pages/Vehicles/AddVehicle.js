@@ -201,11 +201,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
       await dispatch(createUpdateVehicle(submissionData, editMode));
       onSuccess();
     } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error.message || 'Operation failed',
-      });
+      console.log("vehicle error msg :: ",error)
     }
   };
 

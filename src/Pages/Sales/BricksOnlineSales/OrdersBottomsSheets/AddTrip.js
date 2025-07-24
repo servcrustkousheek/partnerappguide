@@ -64,18 +64,20 @@ const AddTrip = ({title}) => {
 
   useEffect(() => {
     if (GetVehicles?.length > 0) {
+      console.log("vehicles List:bricks",GetVehicles);
       // Set display tyre type from first vehicle
       const firstVehicleTyreType = GetVehicles[0]?.vehicleType || '';
       setDisplayTyreType(firstVehicleTyreType.charAt(0).toUpperCase() + firstVehicleTyreType.slice(1));
       
-      const filtered = GetVehicles.filter(vehicle => {
-        return (
-          vehicle.vehicleCategory === 'SHIPPING' &&
-          vehicle.vehicleStatus === 'ACTIVE'
-        );
-      });
-      setFilteredVehicles(filtered);
+      // const filtered = GetVehicles.filter(vehicle => {
+      //   return (
+      //     vehicle.vehicleCategory === 'SHIPPING' &&
+      //     vehicle.vehicleStatus === 'ACTIVE'
+      //   );
+      // });
+      setFilteredVehicles(GetVehicles);
     }
+    
   }, []);
 
   const checkDriverStatus = async phoneNumber => {
@@ -234,13 +236,17 @@ const AddTrip = ({title}) => {
 
 
                                     {/* Tyre Type Display (Read-only) */}
-                                <Text style={styles.label}>Tyre Type</Text>
-                                <TextInput
-                                  placeholder="Tyre Type"
-                                  value={displayTyreType}
-                                  editable={false}
-                                  style={styles.input}
-                                />
+                                {GetVehicles?.length > 0 ? (
+                            <>
+                              <Text style={styles.label}>Tyre Type</Text>
+                              <TextInput
+                                placeholder="Tyre Type"
+                                value={displayTyreType}
+                                editable={false}
+                                style={styles.input}
+                              />
+                            </>
+                          ) : null}
                 {/* Vehicle Selection Dropdown */}
                 <Text style={styles.label}>Select Vehicle</Text>
                 <Dropdown

@@ -321,6 +321,7 @@ const ConfirmedBricks = ({route}) => {
 
       if (response?.status === 'SUCCESS') {
         setLoad(false);
+        console.log("VEHICLE DROP DOWN ::",response);
         OpenAddTripBottomSheetModalRef?.current?.present();
       } else {
         console.log('Failed to confirm order');

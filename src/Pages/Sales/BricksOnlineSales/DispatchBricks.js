@@ -267,8 +267,10 @@ const DispatchBricks = ({route}) => {
           'default',
         ),
       );
+  console.log("dc brick :: ",response)
 
       if (response?.status === 'SUCCESS') {
+      
         setLoad(false);
         if (Linking.canOpenURL(response?.data?.url)) {
           await Linking.openURL(response?.data?.url);

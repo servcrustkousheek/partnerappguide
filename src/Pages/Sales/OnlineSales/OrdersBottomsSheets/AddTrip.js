@@ -511,7 +511,7 @@ const AddTrip = ({title}) => {
 console.log("vehicle drop down trip :", GetVehicles)
 
   // Set display tyre type from first vehicle
-      const firstVehicleTyreType = GetVehicles[0]?.tyreTypeName || '';
+      const firstVehicleTyreType = GetVehicles[0]?.tyreTypeName;
       setDisplayTyreType(firstVehicleTyreType.charAt(0).toUpperCase() + firstVehicleTyreType.slice(1));
       
      // const filtered = GetVehicles.filter(vehicle => {
@@ -752,14 +752,17 @@ console.log("vehicle drop down trip :", GetVehicles)
                 </Text>
 
                     {/* Tyre Type Display (Read-only) */}
-                <Text style={styles.label}>Tyre Type</Text>
-                <TextInput
-                  placeholder="Tyre Type"
-                  value={displayTyreType}
-                  editable={false}
-                  style={styles.input}
-                />
-
+                   {GetVehicles?.length > 0 ? (
+  <>
+    <Text style={styles.label}>Tyre Type</Text>
+    <TextInput
+      placeholder="Tyre Type"
+      value={displayTyreType}
+      editable={false}
+      style={styles.input}
+    />
+  </>
+) : null}
                 {/* Vehicle Selection Dropdown */}
                 <Text style={styles.label}>Select Vehicle*</Text>
                 <Dropdown

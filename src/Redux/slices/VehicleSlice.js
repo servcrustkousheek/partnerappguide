@@ -219,13 +219,12 @@ export const createUpdateVehicle =
       }
       throw new Error('Operation failed');
     } catch (error) {
-      dispatch(hasError(error.message));
+      dispatch(hasError(error.response?.data?.errorMesssge));
       handleApiError(error);
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: error.message || 'Operation failed',
-        position: 'bottom',
+        text2:error.response?.data?.errorMesssge || 'Operation failed',
       });
       throw error;
     } finally {
