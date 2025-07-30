@@ -66,7 +66,7 @@ const AddTrip = ({title}) => {
     if (GetVehicles?.length > 0) {
       console.log("vehicles List:bricks",GetVehicles);
       // Set display tyre type from first vehicle
-      const firstVehicleTyreType = GetVehicles[0]?.vehicleType || '';
+      const firstVehicleTyreType = GetVehicles[0]?.tyreTypeName || '';
       setDisplayTyreType(firstVehicleTyreType.charAt(0).toUpperCase() + firstVehicleTyreType.slice(1));
       
       // const filtered = GetVehicles.filter(vehicle => {
