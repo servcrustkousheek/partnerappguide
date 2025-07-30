@@ -10,9 +10,9 @@ import {
   ScrollView,
 } from 'react-native';
 import React, {useState, useEffect, useCallback, useRef, useMemo} from 'react';
-import {PostDataRequest} from '../../Utils/APIKit';
+import {PostDataRequest, PutDataRequest} from '../../Utils/APIKit';
 import Loading from '../Loading';
-import EditQuantity from '../EditQuantity'; 
+import { Dropdown } from 'react-native-element-dropdown';
 import BottomSheet, {BottomSheetScrollView} from '@gorhom/bottom-sheet';
 import {SCREEN_WIDTH, SCREEN_HEIGHT} from '../../Utils/Dimensions';
 import {SvgUri} from 'react-native-svg';
@@ -25,6 +25,13 @@ const TyreTypeTab = ({branchId, companyId}) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editStatus, setEditStatus] = useState('');
+  const [showEditSection, setShowEditSection] = useState(false);
+
+  const STATUS = [
+    { label: "ACTIVE", value: "ACTIVE" },
+    { label: "INACTIVE", value: "INACTIVE" },
+  ];
 
   const bottomSheetRef = useRef(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -53,6 +60,7 @@ const TyreTypeTab = ({branchId, companyId}) => {
       .then(res => {
         if (res?.status === 200 || res?.status === 201) {
           const sortedData = sortByStatus(res?.data);
+          console.log('Tyre Types:', sortedData);
           setTyreTypes(sortedData);
         }
       })
@@ -194,7 +202,7 @@ const TyreTypeTab = ({branchId, companyId}) => {
               <View>
                 {/* Tractor Details Table */}
                 <View style={styles.tractorDetailsContainer}>
-                  <Text style={styles.tractorDetailsTitle}>Tractor Details</Text>
+          
                   
                   <View style={styles.tractorTable}>
                     <View style={styles.tractorRow}>
@@ -270,6 +278,10 @@ const TyreTypeTab = ({branchId, companyId}) => {
                           : '#22C55E'
                       }
                     ]}
+                    onPress={() => {
+                      setEditStatus(selectedItem?.quantityStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE');
+                      setShowEditSection(true);
+                    }}
                   >
                     <Text style={styles.actionButtonText}>
                       {selectedItem?.quantityStatus === 'ACTIVE' 
@@ -279,21 +291,89 @@ const TyreTypeTab = ({branchId, companyId}) => {
                     </Text>
                   </TouchableOpacity>
                 </View>
+
+                {/* Edit Section */}
+                {showEditSection && (
+                  <View style={styles.editSection}>
+                    <Text style={styles.editSectionTitle}>Edit Status</Text>
+                    
+                    <View style={styles.inputContainer}>
+                      <Text style={styles.inputLabel}>Status *</Text>
+                      <Dropdown
+                        style={styles.dropdown}
+                        data={STATUS}
+                        maxHeight={300}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select Status"
+                        value={editStatus}
+                        onChange={item => setEditStatus(item.value)}
+                        placeholderStyle={styles.dropdownPlaceholder}
+                        selectedTextStyle={styles.dropdownSelectedText}
+                      />
+                    </View>
+
+                    <View style={styles.editButtonContainer}>
+                      <TouchableOpacity
+                        style={styles.saveButton}
+                        onPress={async () => {
+                          if (!selectedItem || !editStatus) return;
+
+                          setLoading(true);
+                          try {
+                            const changes = {
+                              id: selectedItem.id,
+                              companyId: selectedItem.companyId,
+                              branchId: selectedItem.branchId,
+                              tyretypeMasterId: selectedItem.tyretypeMasterId,
+                              status: editStatus,
+                              capacityCft: selectedItem.capacityCft,
+                              capacityTon: selectedItem.capacityTon,
+                              tyreTypeName: selectedItem.tyreTypeName
+                            };
+
+                            const res = await PutDataRequest(`tyreType/${selectedItem.id}`, changes, 'default');
+                            
+                            if (res?.status === 200 || res?.status === 201) {
+                              Toast.show({
+                                type: "success",
+                                text1: "Status Updated Successfully",
+                              });
+                              setShowEditSection(false);
+                              bottomSheetRef.current?.close();
+                              setOpenModal(false);
+                              getTyreTypes(); // Refresh the list
+                            }
+                          } catch (err) {
+                            console.error('Update error:', err);
+                            handleApiError(err, 'Error updating tyre type status');
+                          } finally {
+                            setLoading(false);
+                          }
+                        }}
+                      >
+                        <Text style={styles.saveButtonText}>Save</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.cancelButtonEdit}
+                        onPress={() => {
+                          setShowEditSection(false);
+                          setEditStatus('');
+                        }}
+                      >
+                        <Text style={styles.cancelButtonTextEdit}>Cancel</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
               </View>
             </BottomSheetScrollView>
           </BottomSheet>
         </>
       )}
 
-      <EditQuantity
-        visible={editModalVisible}
-        item={editItem}
-        onClose={() => {
-          setEditModalVisible(false);
-          setEditItem(null);
-        }}
-        onSave={handleEditSuccess}
-      />
+      {/* Remove the separate EditQuantity modal since we integrated it */}
     </>
   );
 };
@@ -331,12 +411,6 @@ const styles = StyleSheet.create({
   },
   tractorDetailsContainer: {
     marginBottom: 20,
-  },
-  tractorDetailsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FF6B35',
-    marginBottom: 16,
   },
   tractorTable: {
     backgroundColor: '#FFFFFF',
@@ -418,6 +492,67 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
+  },
+  editSection: {
+    marginTop: 20,
+    padding: 16,
+    backgroundColor: '#F8F9FA',
+    borderRadius: 8,
+  },
+  editSectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 16,
+  },
+  inputContainer: {
+    marginBottom: 16,
+  },
+  inputLabel: {
+    fontSize: 14,
+    marginBottom: 8,
+    color: '#666',
+  },
+  dropdown: {
+    height: 50,
+    borderColor: '#E5E5E5',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  dropdownPlaceholder: {
+    fontSize: 16,
+    color: '#999',
+  },
+  dropdownSelectedText: {
+    fontSize: 16,
+    color: '#000',
+  },
+  editButtonContainer: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  saveButton: {
+    flex: 1,
+    backgroundColor: '#008080',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  saveButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  cancelButtonEdit: {
+    flex: 1,
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+    backgroundColor: '#FFFFFF',
   },
   modalTitle: {
     fontSize: 18,

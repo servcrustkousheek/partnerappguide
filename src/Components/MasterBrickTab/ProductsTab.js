@@ -15,8 +15,8 @@ import React, {useState, useCallback, useRef, useMemo} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Loading from '../Loading';
-import {PostDataRequest} from '../../Utils/APIKit';
-import EditProduct from '../EditProduct';
+import {PostDataRequest, PutDataRequest} from '../../Utils/APIKit';
+import { Dropdown } from 'react-native-element-dropdown';
 //import BottomSheet from '../CustomBottomSheet';
 import BottomSheet, {BottomSheetScrollView} from '@gorhom/bottom-sheet';
 const {width} = Dimensions.get('window');
@@ -34,6 +34,13 @@ const ProductsTab = ({branchId, companyId}) => {
   const [openModal, setOpenModal] = useState(false);
   const [openSheet, setOpenSheet] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editStatus, setEditStatus] = useState('');
+  const [showEditSection, setShowEditSection] = useState(false);
+
+  const STATUS = [
+    { label: "ACTIVE", value: "ACTIVE" },
+    { label: "INACTIVE", value: "INACTIVE" },
+  ];
 
   const bottomSheetRef = useRef(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -329,6 +336,10 @@ const ProductsTab = ({branchId, companyId}) => {
                             : '#22C55E'
                         }
                       ]}
+                      onPress={() => {
+                        setEditStatus(selectedProduct?.productStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE');
+                        setShowEditSection(true);
+                      }}
                     >
                       <Text style={styles.actionButtonText}>
                         {selectedProduct?.productStatus === 'ACTIVE' 
@@ -338,6 +349,77 @@ const ProductsTab = ({branchId, companyId}) => {
                       </Text>
                     </TouchableOpacity>
                   </View>
+
+                  {/* Edit Section */}
+                  {showEditSection && (
+                    <View style={styles.editSection}>
+                      <Text style={styles.editSectionTitle}>Edit Status</Text>
+                      
+                      <View style={styles.inputContainer}>
+                        <Text style={styles.inputLabel}>Status *</Text>
+                        <Dropdown
+                          style={styles.dropdown}
+                          data={STATUS}
+                          maxHeight={300}
+                          labelField="label"
+                          valueField="value"
+                          placeholder="Select Status"
+                          value={editStatus}
+                          onChange={item => setEditStatus(item.value)}
+                          placeholderStyle={styles.dropdownPlaceholder}
+                          selectedTextStyle={styles.dropdownSelectedText}
+                        />
+                      </View>
+
+                      <View style={styles.editButtonContainer}>
+                        <TouchableOpacity
+                          style={styles.saveButton}
+                          onPress={async () => {
+                            if (!selectedProduct || !editStatus) return;
+
+                            setLoading(true);
+                            try {
+                              const changes = {
+                                ...selectedProduct,
+                                productStatus: editStatus,
+                              };
+
+                              const response = await PutDataRequest(`/products/${selectedProduct?.id}`, changes, 'default');
+                              
+                              if (response?.status === 200 || response?.status === 201) {
+                                Toast.show({
+                                  type: 'success',
+                                  text1: 'Status Updated Successfully'
+                                });
+                                setShowEditSection(false);
+                                bottomSheetRef.current?.close();
+                                setOpenModal(false);
+                                getProducts(); // Refresh the list
+                              } else {
+                                throw new Error('Update failed');
+                              }
+                            } catch (err) {
+                              handleApiError(err, 'Error updating product status');
+                            } finally {
+                              setLoading(false);
+                            }
+                          }}
+                        >
+                          <Text style={styles.saveButtonText}>Save</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          style={styles.cancelButton}
+                          onPress={() => {
+                            setShowEditSection(false);
+                            setEditStatus('');
+                          }}
+                        >
+                          <Text style={styles.cancelButtonText}>Cancel</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )}
 
                   {/* Commented out Edit button - uncomment if needed
                   <TouchableOpacity
@@ -359,30 +441,7 @@ const ProductsTab = ({branchId, companyId}) => {
         </>
       )}
 
-      {modalVisible && openSheet === 'edit' && (
-        <EditProduct
-          onClose={() => {
-            setEditModalVisible(false);
-            setModalVisible(false);
-          }}
-          onConfirm={() => {
-            setEditModalVisible(false);
-            setModalVisible(false);
-            getProducts(); // Refresh the products list after edit
-          }}
-          changes={{
-            ...selectedProduct,
-            visibility: editModalVisible,
-          }}
-          setChanges={changes => {
-            setSelectedProduct(prev => ({
-              ...prev,
-              ...changes,
-            }));
-          }}
-          setLoading={setLoading}
-        />
-      )}
+      {/* Remove the separate EditProduct modal since we integrated it */}
     </View>
   );
 };
@@ -539,6 +598,67 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
+  },
+  editSection: {
+    marginTop: 20,
+    padding: 16,
+    backgroundColor: '#F8F9FA',
+    borderRadius: 8,
+  },
+  editSectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#000',
+    marginBottom: 16,
+  },
+  inputContainer: {
+    marginBottom: 16,
+  },
+  inputLabel: {
+    fontSize: 14,
+    marginBottom: 8,
+    color: '#666',
+  },
+  dropdown: {
+    height: 50,
+    borderColor: '#E5E5E5',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    backgroundColor: '#FFFFFF',
+  },
+  dropdownPlaceholder: {
+    fontSize: 16,
+    color: '#999',
+  },
+  dropdownSelectedText: {
+    fontSize: 16,
+    color: '#000',
+  },
+  editButtonContainer: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  saveButton: {
+    flex: 1,
+    backgroundColor: '#008080',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  saveButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  cancelButton: {
+    flex: 1,
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E5E5',
+    backgroundColor: '#FFFFFF',
   },
   modalTitle: {
     fontSize: 18,
