@@ -502,7 +502,7 @@ const StcoksBricks = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.safeArea}>
+      <LinearGradient colors={['#edebeb92', '#efeaeaff']} style={styles.safeArea}>
         {loading && <Loading />}
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
@@ -791,16 +791,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 12,
     padding: 16,
-    marginHorizontal: 16,
-    width: '95%',
+    width: '100%',
     shadowColor: '#000',
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 1,
-    // },
-    // shadowOpacity: 0.1,
-    // shadowRadius: 2,
-    // elevation: 3,
+    borderWidth:1,
+    borderColor:'#c2c1c1a2'
+   
   },
   productName: {
     fontSize: 16,
