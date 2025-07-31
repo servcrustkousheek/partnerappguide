@@ -1,4 +1,4 @@
-import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView, Pressable, RefreshControl } from 'react-native';
+import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView, Pressable, RefreshControl, FlatList } from 'react-native';
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -14,6 +14,7 @@ import Loading from '../../Components/Loading';
 import { SvgUri } from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
+
 const StcoksBricks = () => {
   const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
   const { branchesList } = useSelector((state) => state.Dash);
@@ -42,6 +43,12 @@ const StcoksBricks = () => {
 
   const [refreshing, setRefreshing] = useState(false);
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [paginatedStocks, setPaginatedStocks] = useState([]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const ITEMS_PER_PAGE = 10; // Adjust this number based on your needs
 
   const dispatch = useDispatch();
 
@@ -51,14 +58,45 @@ const StcoksBricks = () => {
   // Snap points define the BottomSheet height levels
   const snapPoints = useMemo(() => ['80%', '80%'], []);
 
+  // Pagination helper function
+  const paginateData = useCallback((data, page = 1) => {
+    if (!data || !Array.isArray(data)) return [];
+    const startIndex = (page - 1) * ITEMS_PER_PAGE;
+    const endIndex = startIndex + ITEMS_PER_PAGE;
+    return data.slice(startIndex, endIndex);
+  }, []);
+
+  // Update pagination when stocks change
+  useEffect(() => {
+    if (stocks.value) {
+      const totalPages = Math.ceil(stocks.value.length / ITEMS_PER_PAGE);
+      setTotalPages(totalPages);
+      setCurrentPage(1);
+      setPaginatedStocks(paginateData(stocks.value, 1));
+    }
+  }, [stocks.value, paginateData]);
+
+  // Load more data for pagination
+  const loadMoreData = useCallback(() => {
+    if (currentPage < totalPages && !loadingMore) {
+      setLoadingMore(true);
+      const nextPage = currentPage + 1;
+      const newData = paginateData(stocks.value, nextPage);
+      
+      // Add new data to existing paginated stocks
+      setPaginatedStocks(prev => [...prev, ...newData]);
+      setCurrentPage(nextPage);
+      setLoadingMore(false);
+    }
+  }, [currentPage, totalPages, loadingMore, stocks.value, paginateData]);
 
   // Update the onRefresh callback:
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    setCurrentPage(1); // Reset pagination
     let body = {
       companyId: userDetails?.["custom:companyId"],
       categoryType: "bricks",
-    
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
@@ -85,7 +123,6 @@ const StcoksBricks = () => {
       });
   }, [selectedBranch, isAdmin, defaultBranchId, userDetails]);
 
-
   useEffect(() => {
     const userRole = userDetails?.["custom:role"]?.toLowerCase();
     const stockCompanyId = userDetails?.["custom:companyId"];
@@ -106,7 +143,6 @@ const StcoksBricks = () => {
         const singleBranchId = BranchesCount?.[0]?.branchId;
         setDefaultBranchId(singleBranchId);
         setSelectedBranch(singleBranchId);
-        // getStock(); // Fetch stock for single branch
       }
     } else if (userRole === "manager") {
       // Manager role
@@ -114,9 +150,9 @@ const StcoksBricks = () => {
       const managerBranchId = userDetails?.["custom:branchId"];
       setDefaultBranchId(managerBranchId);
       setSelectedBranch(managerBranchId);
-      // getStock(); // Fetch stock for manager's branch
     }
   }, [userDetails, BranchesCount]);
+
   // Add a new useEffect to watch for selectedBranch changes
   useEffect(() => {
     if (selectedBranch) {
@@ -125,8 +161,9 @@ const StcoksBricks = () => {
   }, [selectedBranch]);
 
   const getStock = () => {
-    return new Promise(() => {
+    return new Promise((resolve, reject) => {
       setLoading(true);
+      setCurrentPage(1); // Reset pagination when getting new stock data
       const body = {
         companyId: userDetails?.["custom:companyId"],
         categoryType: "bricks",
@@ -139,7 +176,6 @@ const StcoksBricks = () => {
           setLoading(false);
           console.log("stocks api data:", res)
           if (res?.status === 200 || res?.status === 201) {
-            // console.log("stocks api data:", res)
             // Sort the data before setting it to state
             const sortedData = res.data.sort((a, b) => {
               // Sort by status (ACTIVE first)
@@ -149,9 +185,10 @@ const StcoksBricks = () => {
               return a.productName.localeCompare(b.productName);
             });
             setStocks({ bool: false, value: sortedData });
-
+            resolve(res);
           } else {
             console.error(new Error("Unexpected response from server"));
+            reject(new Error("Unexpected response from server"));
           }
         })
         .catch((err) => {
@@ -159,6 +196,7 @@ const StcoksBricks = () => {
           console.error(err?.status);
           handleApiError(err);
           console.error(err);
+          reject(err);
         });
     });
   };
@@ -186,7 +224,6 @@ const StcoksBricks = () => {
   const Subcategories = () => {
     let body = {
       companyId: userDetails?.["custom:companyId"],
-      // categoryType: "bricks",
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
@@ -201,13 +238,11 @@ const StcoksBricks = () => {
         handleApiError(err);
         console.error(err);
       });
-
   }
 
   const Dimensions = () => {
     let body = {
       companyId: userDetails?.["custom:companyId"],
-      // categoryType: "bricks",
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
@@ -225,43 +260,41 @@ const StcoksBricks = () => {
   }
 
   const addStock = () => {
-
     if (!selectedProduct) {
       setError("Please select a product");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
-    // Get the selected product data
+
     const selectedProductData = products.find(p => p.productMasterId === selectedProduct);
     const requiresSubcategories = selectedProductData?.subCategoryExists === 'yes';
 
-    // Validate subcategory only if required
     if (requiresSubcategories && !selectedSubcategory) {
       setError("Please select a subcategory");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
-
 
     if (!selectedDimension) {
       setError("Please select dimensions");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
+
     if (!quantity) {
       setError("Please enter quantity");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
 
     if (isNaN(quantity)) {
       setError("Please enter only a number");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
 
@@ -272,28 +305,26 @@ const StcoksBricks = () => {
       return;
     }
 
-    // Check decimal places
     const decimalParts = quantity.toString().split('.');
     if (decimalParts.length > 1 && decimalParts[1].length > 2) {
       setError("Maximum 2 decimal places allowed");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
 
-    // Check whole number length
     if (decimalParts[0].length > 5) {
       setError("Maximum 5 digits allowed before decimal");
       setOpenModal(true);
-      bottomSheetRef.current?.expand(); // Open the BottomSheet
+      bottomSheetRef.current?.expand();
       return;
     }
 
     setError("");
     setOpenModal(false);
-    bottomSheetRef.current?.close(); // Open the BottomSheet
+    bottomSheetRef.current?.close();
     setLoading(true);
-    // {loading && <Loading />}
+
     const requestBody = {
       companyId: userDetails?.["custom:companyId"],
       branchId: isAdmin ? selectedBranch : defaultBranchId,
@@ -301,65 +332,47 @@ const StcoksBricks = () => {
       categoryType: "bricks",
       productionStock: Number(quantity).toFixed(2),
       productionType: "MANUALPRODUCTION",
-      dimensionMasterId: selectedDimension, // Always include dimension
+      dimensionMasterId: selectedDimension,
     };
 
-    // Only add subcategory if required
     if (requiresSubcategories) {
       requestBody.subcategoryMasterId = selectedSubcategory;
     }
 
-    // {
-    //   companyId: userDetails?.["custom:companyId"],
-    //   branchId: isAdmin ? selectedBranch : defaultBranchId,
-    //   productId: selectedProduct,
-    //   categoryType: "bricks",
-    //   productionStock: Number(quantity).toFixed(2),
-    //   productionType: "MANUALPRODUCTION",
-    //   subcategoryMasterId: selectedSubcategory,
-    //   dimensionMasterId: selectedDimension,
-    // }
-
     PostDataRequest("production/create", requestBody, 'default')
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
-          //           // added popup message
           console.log("save stocke data :", res)
-         // Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
           setLoading(true)
           setShowModal(false);
           setOpenModal(false);
           setSelectedProduct(null);
-          setSelectedProduct(null);
           setSelectedSubcategory(null);
           setSelectedDimension(null);
           setQuantity('');
-          getStock(); // Refresh stock data
-          bottomSheetRef.current?.close(); // Open the BottomSheet
+          getStock();
+          bottomSheetRef.current?.close();
 
-                     Toast.show({
-                              type: 'success',
-                              text1: "Success",
-                              text2: "Stock has been added successfully!",
-                            });
+          Toast.show({
+            type: 'success',
+            text1: "Success",
+            text2: "Stock has been added successfully!",
+          });
         }
       })
       .catch((err) => {
         handleApiError(err);
         console.error(err);
-          Toast.show({
-                        type: 'error',
-                        text1: err,
-                        text2: '"Failed to add stock. Please try again."',
-                      });
-       // Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
+        Toast.show({
+          type: 'error',
+          text1: err,
+          text2: '"Failed to add stock. Please try again."',
+        });
       })
       .finally(() => {
         setLoading(false);
       });
   };
-
-
 
   // Transform branches data for dropdown
   const branchesData = branchesList?.map(branch => ({
@@ -367,119 +380,129 @@ const StcoksBricks = () => {
     value: branch.id
   })) || [];
 
-
-
-  const renderStockItem = (item) => {
+  const renderStockItem = ({ item }) => {
     const stockValue = selectedUnit === 'UNIT' ?
       item.manualStockInCft :
       item.manualStock;
 
-    const backgroundColor = item.status === 'ACTIVE' ? '#08776E' : 'white';
-    const textColor = item.status === 'ACTIVE' ? 'white' : '#333';
-
     return (
-      <View style={[styles.stockCard, { backgroundColor }]}>
-        <Text style={[styles.productName, { color: textColor }]}>
+      <View style={styles.stockCard}>
+        <Text style={styles.productName} numberOfLines={2}>
           {item.productName}
         </Text>
-        <Text style={[styles.subproductName, { color: textColor }]}>
-          {item.subcategoryName}
-        </Text>
-        <Text style={[styles.subproductName, { color: textColor }]}>
-          {item.dimensionValue}
-        </Text>
-        <Text style={[styles.stockValue, { color: textColor }]}>
-          {stockValue?.toFixed(0) || 0} {selectedUnit.toLowerCase()}
-        </Text>
+        
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Sub Category</Text>
+          <Text style={styles.value}>
+            {item.subcategoryName || '-'}
+          </Text>
+        </View>
+        
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Dimensions</Text>
+          <Text style={styles.value}>
+            {item.dimensionValue || '-'}
+          </Text>
+        </View>
+        
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Stock ( In Units)</Text>
+          <Text style={styles.stockValue}>
+            {stockValue?.toFixed(0) || 0}
+          </Text>
+        </View>
       </View>
     );
   };
 
+  const renderLoadMoreButton = () => {
+    if (currentPage >= totalPages) return null;
+    
+    return (
+      <TouchableOpacity 
+        style={styles.loadMoreButton} 
+        onPress={loadMoreData}
+        disabled={loadingMore}
+      >
+        {loadingMore ? (
+          <Text style={styles.loadMoreText}>Loading...</Text>
+        ) : (
+          <Text style={styles.loadMoreText}>
+            Load More ({stocks.value?.length - paginatedStocks.length} remaining)
+          </Text>
+        )}
+      </TouchableOpacity>
+    );
+  };
+
+  const renderEmptyComponent = () => (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyText}>No stock data available</Text>
+    </View>
+  );
+
   const renderStockGrid = () => {
     if (!stocks.value) return null;
+    
     return (
       <View style={styles.scrollContainer}>
         <View style={styles.container}>
-
           <View style={styles.headerContainer}>
             <Text style={styles.headerTitle}>
               All Products - {stocks.value.length}
             </Text>
-            <View style={styles.unitToggle}>
-              <TouchableOpacity
-                style={[
-                  styles.unitButton,
-                  selectedUnit === 'UNIT' && styles.selectedUnit
-                ]}
-                onPress={() => setSelectedUnit('UNIT')}
-              >
-                <Text style={selectedUnit === 'UNIT' ? styles.selectedUnitText : styles.unitText}>
-                  UNIT
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.unitButton,
-                  selectedUnit === 'BUNDLE' && styles.selectedUnit
-                ]}
-              //onPress={() => setSelectedUnit('BUNDLE')}
-              >
-                <Text style={selectedUnit === 'BUNDLE' ? styles.selectedUnitText : styles.unitText}>
-                  BUNDLE
-                </Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity
-              style={styles.addButton}
-              onPress={() => {
-                getProducts();
-                //Subcategories();
-                Dimensions();
-
-                // setShowModal(true);
-                setOpenModal(true)
-                setOpenSheet("AddStock");
-                bottomSheetRef.current?.expand(); // Open the BottomSheet
-              }}
-            >
-              <Text style={styles.addButtonText}>+</Text>
-            </TouchableOpacity>
-
           </View>
 
-
-          <ScrollView contentContainerStyle={{ paddingBottom: 120 }}
-            showsVerticalScrollIndicator={false}  
+          <FlatList
+            data={paginatedStocks}
+            renderItem={renderStockItem}
+            keyExtractor={(item, index) => item.id?.toString() || index.toString()}
+            contentContainerStyle={{ paddingBottom: 120 }}
+            showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={['#08776E']} // Android
-                tintColor="#08776E" // iOS
+                colors={['#08776E']}
+                tintColor="#08776E"
               />
             }
-            >
-            <View style={styles.gridContainer}>
-              {stocks.value.map((item, index) => (
-                <View key={item.id} style={styles.gridItem}>
-                  {renderStockItem(item)}
-                </View>
-              ))}
-            </View>
-          </ScrollView>
+            ListEmptyComponent={renderEmptyComponent}
+            ListFooterComponent={renderLoadMoreButton}
+            ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+            removeClippedSubviews={true}
+            maxToRenderPerBatch={10}
+            updateCellsBatchingPeriod={50}
+            initialNumToRender={10}
+            windowSize={10}
+            getItemLayout={(data, index) => ({
+              length: 140, // Approximate height of each item
+              offset: 156 * index, // 140 + 16 (separator)
+              index,
+            })}
+          />
         </View>
+
+        {/* Floating Action Button */}
+        <TouchableOpacity
+          style={styles.floatingAddButton}
+          onPress={() => {
+            getProducts();
+            Dimensions();
+            setOpenModal(true)
+            setOpenSheet("AddStock");
+            bottomSheetRef.current?.expand();
+          }}
+        >
+          <Text style={styles.floatingAddButtonText}>+</Text>
+        </TouchableOpacity>
       </View>
     );
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-       <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.safeArea} >
-      {/* <ImageBackground
-        source={{ uri: 'bricksbg' }}
-        style={{ width: '100%', height: '100%' }}
-        resizeMode="stretch"
-      > */}
+      <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.safeArea}>
         {loading && <Loading />}
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
@@ -492,25 +515,21 @@ const StcoksBricks = () => {
               value={selectedBranch}
               onChange={item => {
                 setSelectedBranch(item.value);
-                //getStock(); // Fetch stock when branch is selected
               }}
             />
           </View>
         )}
-
 
         {showDropdown && !selectedBranch ? (
           <Text style={styles.messageText}>Please select a branch to view stock data</Text>
         ) : (
           renderStockGrid()
         )}
-</LinearGradient>
-      {/* </ImageBackground> */}
+      </LinearGradient>
 
       {/*--------------------------------------------bottom sheet section------------------------------------- */}
       {openModal && (
         <>
-
           <View style={styles.overlay}>
             <Pressable
               style={styles.transparentBackground}
@@ -535,26 +554,9 @@ const StcoksBricks = () => {
             }}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Manual Stock</Text>
-              {/* <TouchableOpacity
-                onPress={() => {
-                  setIsSheetOpen(false);
-                  bottomSheetRef.current?.close();
-                }}>
-                <SvgUri
-                  uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
-                  }
-
-                  height={32}
-                  width={32}
-                />
-              </TouchableOpacity> */}
             </View>
 
-
             <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
-
-              {/* add this to code */}
               <View style={{ paddingHorizontal: 5, backgroundColor: "transparent", paddingBottom: 50 }}>
                 <Text style={modalStyles.label}>Select a product *</Text>
                 <Dropdown
@@ -666,31 +668,16 @@ const StcoksBricks = () => {
                     setSelectedDimension(null);
                     setQuantity('');
                     setError('');
+                    bottomSheetRef.current?.close();
                   }}
                 >
                   <Text style={modalStyles.closeButtonText}>CLOSE</Text>
                 </TouchableOpacity>
-
               </View>
-
-
-
-
             </BottomSheetScrollView>
           </BottomSheet>
         </>
       )}
-
-
-
-
-
-
-
-
-
-
-
     </SafeAreaView>
   );
 };
@@ -730,7 +717,6 @@ const modalStyles = StyleSheet.create({
   label: {
     fontSize: 14,
     marginBottom: 8,
-    // color: '#666',
     color: "#4E4B66"
   },
   dropdown: {
@@ -777,6 +763,7 @@ const modalStyles = StyleSheet.create({
     fontWeight: "700"
   },
 });
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -786,69 +773,93 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   scrollContainer: {
-    // flex: 1,
+    flex: 1,
   },
   container: {
     padding: 16,
-    paddingBottom: 150, // Add padding at bottom for better scrolling
+    flex: 1,
   },
   headerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     marginBottom: 16,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
-  },
-  unitToggle: {
-    flexDirection: 'row',
-    backgroundColor: '#E5E5E5',
-    borderRadius: 4,
-  },
-  unitButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 4,
-  },
-  selectedUnit: {
-    backgroundColor: '#007D75',
-  },
-  unitText: {
     color: '#333',
   },
-  selectedUnitText: {
-    color: 'white',
-  },
-  gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  gridItem: {
-    width: '48%',
-    marginBottom: 16,
-  },
   stockCard: {
+    backgroundColor: 'white',
+    borderRadius: 12,
     padding: 16,
-    borderRadius: 8,
-    justifyContent: 'space-between',
+    marginHorizontal: 16,
+    width: '95%',
+    shadowColor: '#000',
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 1,
+    // },
+    // shadowOpacity: 0.1,
+    // shadowRadius: 2,
+    // elevation: 3,
   },
   productName: {
-    
     fontSize: 16,
-    fontWeight: 'bold',
-     flexWrap:'wrap'
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 12,
+    flexWrap: 'wrap'
   },
-  subproductName: {
-    paddingVertical:5,
-    fontSize: 16,
-    flexWrap:'wrap'
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  label: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '400',
+  },
+  value: {
+    fontSize: 14,
+    color: '#333',
+    fontWeight: '500',
+    textAlign: 'right',
+    flex: 1,
+    marginLeft: 8,
+    flexWrap: 'wrap'
   },
   stockValue: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '600',
+    textAlign: 'right',
+  },
+  loadMoreButton: {
+    backgroundColor: '#08776E',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 20,
+  },
+  loadMoreText: {
+    color: 'white',
     fontSize: 14,
-    paddingVertical:5,
+    fontWeight: '600',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#7F8C8D',
+    textAlign: 'center',
   },
   dropdownContainer: {
     padding: 16,
@@ -860,14 +871,6 @@ const styles = StyleSheet.create({
     padding: 12,
     borderWidth: 1.5,
     borderColor: "gray"
-    // shadowColor: '#000',
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 1,
-    // },
-    // shadowOpacity: 0.2,
-    // shadowRadius: 1.41,
-    // elevation: 2,
   },
   messageText: {
     textAlign: 'center',
@@ -875,25 +878,33 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
   },
-  addButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 5,
-    backgroundColor: '#08776E',
+  floatingAddButton: {
+    position: 'absolute',
+    bottom: 100,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FF6B35',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 8,
+    shadowColor: '#FF6B35',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    // elevation: 8,
   },
-  addButtonText: {
+  floatingAddButtonText: {
     color: 'white',
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
-    lineHeight: 24,
+    lineHeight: 28,
   },
   sheetscroll: {
-    // paddingHorizontal: 15,
     paddingBottom: 40,
-    // backgroundColor:"green"
   },
   overlay: {
     position: "absolute",
@@ -901,24 +912,20 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent overlay
-    justifyContent: "flex-end", // Ensures BottomSheet stays at the bottom
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
   },
   transparentBackground: {
-    flex: 1, // Takes full space above the BottomSheet
+    flex: 1,
   },
   closeIconWrapper: {
-    // width: 50,
-    // height: 50,
     borderRadius: 25,
     justifyContent: 'flex-start',
     alignItems: 'flex-end',
-    // backgroundColor: 'white',
   },
   closeIcon: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: 'white',
     color: "black"
   },
   modalHeader: {
@@ -926,19 +933,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 10,
-    // borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
-    // backgroundColor: "red"
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
     color: '#000',
-  },
-  closeIcon: {
-    width: 24,
-    height: 24,
-    tintColor: '#000',
   },
 });
 
