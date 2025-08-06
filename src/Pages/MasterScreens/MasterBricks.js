@@ -1,16 +1,13 @@
-// MasterAggregates.js
 import { View, Text, SafeAreaView, StyleSheet, TouchableOpacity } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
 import { Dropdown } from 'react-native-element-dropdown';
 import ProductsTab from '../../Components/MasterBrickTab/ProductsTab';
-import QuantityTab from '../../Components/MasterBrickTab/QuantityTab';
+import TyreTypeTab from '../../Components/MasterBrickTab/TyreTypeTab'; // Updated import
 import LogisticsTab from '../../Components/MasterBrickTab/LogisticsTab';
 import LinearGradient from 'react-native-linear-gradient';
 import { SCREEN_WIDTH } from '../../Utils/Dimensions';
-
-
 
 const MasterBricks = () => {
   const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
@@ -65,10 +62,10 @@ const MasterBricks = () => {
       case 'Products':
         return <ProductsTab
           branchId={currentBranchId}
-          companyId={companyId}  // Fixed prop name from comapany to companyId
+          companyId={companyId}
         />;
-      case 'Quantity':
-        return <QuantityTab
+      case 'Tyre Type': // Updated case
+        return <TyreTypeTab
           branchId={currentBranchId}
           companyId={companyId}
         />;
@@ -83,8 +80,7 @@ const MasterBricks = () => {
   };
 
   const renderTabs = () => {
-    // const tabs = ['Products', 'QUANTITY', 'LOGISTICS'];
-    const tabs = ['Products', 'Quantity', 'Logistics'];
+    const tabs = ['Products', 'Tyre Type', 'Logistics']; // Updated tab name
 
     return (
       <View style={styles.tabsContainer}>
@@ -146,7 +142,6 @@ const MasterBricks = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    // backgroundColor: '#fff',
   },
   linear: {
     flex: 1,
@@ -176,20 +171,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    // backgroundColor: "red",
     width: SCREEN_WIDTH,
-    justifyContent: 'space-between', // Ensures equal spacing
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
   tab: {
     paddingVertical: 8,
     paddingHorizontal: 15,
-    // marginRight: 16,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#008080',
-    // backgroundColor: "blue",
-    width: (SCREEN_WIDTH - 64) / 3, // Adjusting for padding and spacing
+    width: (SCREEN_WIDTH - 64) / 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
