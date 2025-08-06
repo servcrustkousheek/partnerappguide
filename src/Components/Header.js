@@ -1,10 +1,11 @@
-import {View, Text, StyleSheet, StatusBar, Pressable, TouchableOpacity, SafeAreaView} from 'react-native';
+import {View, Text, StyleSheet, StatusBar, Pressable, TouchableOpacity} from 'react-native';
 import React from 'react';
 
 import {SCREEN_WIDTH} from '../Utils/Dimensions';
 import {useNavigation} from '@react-navigation/native';
 import {SvgUri} from 'react-native-svg';
 import { useSelector } from 'react-redux';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Header = props => {
   const {route} = props;

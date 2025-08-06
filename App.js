@@ -16,6 +16,7 @@ import {
   getFCMToken,
 } from './src/Notifications/NotificationServices';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
+import { SystemBars } from 'react-native-edge-to-edge';
 
 const App = () => {
   const [isConnected, setIsConnected] = useState(false);
@@ -80,7 +81,7 @@ const App = () => {
 
   return (
     <>
-      <StatusBar backgroundColor={'#fff'} barStyle="dark-content" />
+      <SystemBars style={'light'}/>
       <NavigationContainer>
         <Provider store={store}>
           <PersistGate loading={null} persistor={persistor}>
