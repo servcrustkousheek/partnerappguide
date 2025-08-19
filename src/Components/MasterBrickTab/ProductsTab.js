@@ -11,7 +11,7 @@ import {
   Pressable,
   Dimensions,
 } from 'react-native';
-import React, {useState, useCallback, useRef, useMemo} from 'react';
+import React, {useState, useCallback, useRef, useMemo, useEffect} from 'react';
 import {useFocusEffect} from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Loading from '../Loading';
@@ -67,20 +67,22 @@ const ProductsTab = ({branchId, companyId}) => {
     setLoading(true);
     const body = {
       companyId: companyId,
-      categoryType: 'bricks',
+      //categoryType: 'bricks',
       branchId: branchId,
     };
 
-    PostDataRequest('products/allForProductsScreenByBranch', body, 'default')
+    PostDataRequest('productCatalogue/fetchProductCatalogueData', body, 'default')
       .then(res => {
         if (res?.status === 200 || res?.status === 201) {
           // Sort products: ACTIVE first, then INACTIVE
+          console.log("productCatalogue data :: ",res.data)
           const sortedProducts = [...res.data].sort((a, b) => {
-            if (a.productStatus === 'ACTIVE' && b.productStatus !== 'ACTIVE')
+
+            if (a.rowStatus === 'ACTIVE' && b.rowStatus !== 'ACTIVE')
               return -1;
-            if (a.productStatus !== 'ACTIVE' && b.productStatus === 'ACTIVE')
+            if (a.rowStatus !== 'ACTIVE' && b.rowStatus === 'ACTIVE')
               return 1;
-            return a.productName.localeCompare(b.productName);
+            return a.productMasterName.localeCompare(b.productMasterName);
           });
           setProducts(sortedProducts);
         }
@@ -91,6 +93,10 @@ const ProductsTab = ({branchId, companyId}) => {
       .finally(() => setLoading(false));
   }, [branchId, companyId]);
 
+  useEffect(()=>{
+    console.log("first use Effect data ::",branchId,companyId)
+  getProducts();
+  },[branchId,companyId]);
   useFocusEffect(
     useCallback(() => {
       if (branchId && companyId) {
@@ -98,6 +104,7 @@ const ProductsTab = ({branchId, companyId}) => {
       }
     }, [branchId, companyId]),
   );
+  
   // Then update the onRefresh function to properly handle the promise
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -109,7 +116,7 @@ const ProductsTab = ({branchId, companyId}) => {
   }, [getProducts]);
 
   const renderProductItem = ({item}) => {
-    const isActive = item.productStatus === 'ACTIVE';
+    const isActive = item.rowStatus === 'ACTIVE';
     const borderColor = isActive ? '#22C55E' : '#EF4444';
     const statusColor = isActive ? '#22C55E' : '#EF4444';
     
@@ -126,28 +133,28 @@ const ProductsTab = ({branchId, companyId}) => {
         }}>
         
         <View style={styles.cardHeader}>
-          <Text style={styles.productTitle}>{item.productName}</Text>
+          <Text style={styles.productTitle}>{item.productMasterName}</Text>
           <Text style={[styles.statusBadge, { color: statusColor }]}>
             {isActive ? 'Active' : 'In-Active'}
           </Text>
         </View>
         
-        <Text style={styles.locationText}>Karimnagar</Text>
+        <Text style={styles.locationText}>{item.colloquialName}</Text>
         
         <View style={styles.detailsContainer}>
           <View style={styles.detailItem}>
             <Text style={styles.detailLabel}>Brand Name</Text>
-            <Text style={styles.detailValue}>Birla Aercon</Text>
+            <Text style={styles.detailValue}>{item.brand}</Text>
           </View>
           
           <View style={styles.detailItem}>
             <Text style={styles.detailLabel}>Dimension</Text>
-            <Text style={styles.detailValue}>3 x 3 x 4</Text>
+            <Text style={styles.detailValue}>{item.dimensionValue}</Text>
           </View>
           
           <View style={styles.detailItem}>
             <Text style={styles.detailLabel}>Tyre Type</Text>
-            <Text style={styles.detailValue}>6 Tyre</Text>
+            <Text style={styles.detailValue}>{item.tyretypeDisplayName}</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -163,7 +170,7 @@ const ProductsTab = ({branchId, companyId}) => {
       <FlatList
         data={products}
         renderItem={renderProductItem}
-        keyExtractor={item => item.id || item.productName}
+        keyExtractor={item => item.id || item.productMasterName}
         numColumns={1}
         contentContainerStyle={styles.productGrid}
         refreshControl={
@@ -203,7 +210,7 @@ const ProductsTab = ({branchId, companyId}) => {
               }
             }}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{selectedProduct?.productName?.toUpperCase()}</Text>
+              <Text style={styles.modalTitle}>{selectedProduct?.productMasterName?.toUpperCase()}</Text>
               <TouchableOpacity
                 onPress={() => {
                   setIsSheetOpen(false);
@@ -226,27 +233,27 @@ const ProductsTab = ({branchId, companyId}) => {
                 <View style={styles.modalContent}>
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Colloquial Name</Text>
-                    <Text style={styles.detailValue}>Karimnagar</Text>
+                    <Text style={styles.detailValue}>{selectedProduct.colloquialName}</Text>
                   </View>
 
                   <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Sub Category</Text>
-                    <Text style={styles.detailValue}>Birla Aercon</Text>
+                    <Text style={styles.detailLabel}>Brand</Text>
+                    <Text style={styles.detailValue}>{selectedProduct.brand}</Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Dimension</Text>
-                    <Text style={styles.detailValue}>3 x 3 x 4</Text>
+                    <Text style={styles.detailValue}>{selectedProduct.dimensionValue}</Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Tyre Type</Text>
-                    <Text style={styles.detailValue}>6 Tyre</Text>
+                    <Text style={styles.detailValue}>{selectedProduct.tyretypeDisplayName}</Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Quantity Range</Text>
-                    <Text style={styles.detailValue}>4000-7000</Text>
+                    <Text style={styles.detailValue}>{selectedProduct.preferencesBricksValue}</Text>
                   </View>
 
                   <View style={styles.detailRow}>
@@ -259,14 +266,14 @@ const ProductsTab = ({branchId, companyId}) => {
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Last Modified Date</Text>
                     <Text style={styles.detailValue}>
-                      {formatDate(selectedProduct?.updatedAt)}
+                      {formatDate(selectedProduct?.createdAt)}
                     </Text>
                   </View>
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Time</Text>
                     <Text style={styles.detailValue}>
-                      {formatTime(selectedProduct?.updatedAt)}
+                      {formatTime(selectedProduct?.createdAt)}
                     </Text>
                   </View>
 
@@ -288,7 +295,7 @@ const ProductsTab = ({branchId, companyId}) => {
                   <View style={[
                     styles.statusSection,
                     {
-                      backgroundColor: selectedProduct?.productStatus === 'ACTIVE' 
+                      backgroundColor: selectedProduct?.rowStatus === 'ACTIVE' 
                         ? '#DCFCE7' 
                         : '#FEE2E2'
                     }
@@ -298,24 +305,24 @@ const ProductsTab = ({branchId, companyId}) => {
                       <Text style={[
                         styles.statusBadgeModal,
                         {
-                          backgroundColor: selectedProduct?.productStatus === 'ACTIVE' 
+                          backgroundColor: selectedProduct?.rowStatus === 'ACTIVE' 
                             ? '#22C55E' 
                             : '#EF4444'
                         }
                       ]}>
-                        {selectedProduct?.productStatus === 'ACTIVE' ? 'Active' : 'In-Active'}
+                        {selectedProduct?.rowStatus === 'ACTIVE' ? 'Active' : 'In-Active'}
                       </Text>
                     </View>
                     
                     <Text style={[
                       styles.statusMessage,
                       {
-                        color: selectedProduct?.productStatus === 'ACTIVE' 
+                        color: selectedProduct?.rowStatus === 'ACTIVE' 
                           ? '#16A34A' 
                           : '#DC2626'
                       }
                     ]}>
-                      {selectedProduct?.productStatus === 'ACTIVE' 
+                      {selectedProduct?.rowStatus === 'ACTIVE' 
                         ? 'This brick is currently active and available for orders'
                         : 'This brick is currently inactive and not available for orders'
                       }
@@ -325,7 +332,7 @@ const ProductsTab = ({branchId, companyId}) => {
                       style={[
                         styles.actionButton,
                         {
-                          backgroundColor: selectedProduct?.productStatus === 'ACTIVE' 
+                          backgroundColor: selectedProduct?.rowStatus === 'ACTIVE' 
                             ? '#EF4444' 
                             : '#22C55E'
                         }
@@ -339,7 +346,7 @@ const ProductsTab = ({branchId, companyId}) => {
                       }}
                     >
                       <Text style={styles.actionButtonText}>
-                        {selectedProduct?.productStatus === 'ACTIVE' 
+                        {selectedProduct?.rowStatus === 'ACTIVE' 
                           ? 'In-Active Brick' 
                           : 'Active Brick'
                         }

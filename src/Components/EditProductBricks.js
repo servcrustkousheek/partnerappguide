@@ -25,21 +25,29 @@ const EditProductBricks = ({ visible, item, onClose, onSave, setLoading }) => {
   // Reset status when item changes
   useEffect(() => {
     if (item) {
-      setStatus(item.productStatus);
+      setStatus(item.rowStatus);
     }
   }, [item]);
 
   const handleSave = async () => {
     if (!item || !status) return;
 
-    const changes = {
-      ...item,
-      productStatus: status,
+   const changes = {
+      companyId: item.companyId,
+      branchId: item.branchId,
+      productMasterId: item.productMasterId,
+      subcategoryMasterId: item.colloquialName === "-" ? null : item.subcategoryMasterId,
+      brand:item.brand === "-" ? null : item.brand,
+      dimensionMasterId: item.dimensionMasterId,
+      tyretypeMasterId: item.tyretypeMasterId,
+      pricePerUnitExclPfCharges: item.pricePerUnitExclPfCharges,
+      rowStatus: status,
     };
 
     try {
+      console.log("updated status :: ",changes)
       setLoading(true);
-      const response = await PutDataRequest(`/products/${item.id}`, changes, 'default');
+      const response = await PutDataRequest(`productCatalogue/${item.id}`, changes, 'default');
       
       if (response?.status === 200 || response?.status === 201) {
         Toast.show({

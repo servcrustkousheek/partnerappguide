@@ -50,6 +50,10 @@ const StcoksBricks = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const ITEMS_PER_PAGE = 10; // Adjust this number based on your needs
 
+  // New state variables for brands
+const [brands, setBrands] = useState([]);
+const [selectedBrand, setSelectedBrand] = useState(null);
+
   const dispatch = useDispatch();
 
   //----------------bottomsheet--------------
@@ -160,59 +164,58 @@ const StcoksBricks = () => {
     }
   }, [selectedBranch]);
 
-  const getStock = () => {
-    return new Promise((resolve, reject) => {
-      setLoading(true);
-      setCurrentPage(1); // Reset pagination when getting new stock data
-      const body = {
-        companyId: userDetails?.["custom:companyId"],
-        categoryType: "bricks",
-        branchId: isAdmin ? selectedBranch : defaultBranchId,
-      };
-      console.log("stock body :", body)
-
-      PostDataRequest("inventory/inventoryDetails", body, 'default')
-        .then(async (res) => {
-          setLoading(false);
-          console.log("stocks api data:", res)
-          if (res?.status === 200 || res?.status === 201) {
-            // Sort the data before setting it to state
-            const sortedData = res.data.sort((a, b) => {
-              // Sort by status (ACTIVE first)
-              if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') return -1;
-              if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') return 1;
-              // If status is the same, sort by product name
-              return a.productName.localeCompare(b.productName);
-            });
-            setStocks({ bool: false, value: sortedData });
-            resolve(res);
-          } else {
-            console.error(new Error("Unexpected response from server"));
-            reject(new Error("Unexpected response from server"));
-          }
-        })
-        .catch((err) => {
-          setLoading(false);
-          console.error(err?.status);
-          handleApiError(err);
-          console.error(err);
-          reject(err);
-        });
-    });
-  };
-
-  const getProducts = () => {
-    let body = {
+ const getStock = () => {
+  return new Promise((resolve, reject) => {
+    setLoading(true);
+    setCurrentPage(1); // Reset pagination when getting new stock data
+    const body = {
       companyId: userDetails?.["custom:companyId"],
       categoryType: "bricks",
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
+    console.log("stock body :", body)
 
-    PostDataRequest("products/allForProductsScreenByBranch", body, 'default')
+    PostDataRequest("inventory/inventoryDetails", body, 'default')
+      .then(async (res) => {
+        setLoading(false);
+        console.log("stocks api data:", res)
+        if (res?.status === 200 || res?.status === 201) {
+          // Sort the data before setting it to state
+          const sortedData = res.data.sort((a, b) => {
+            // Sort by status (ACTIVE first)
+            if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') return -1;
+            if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') return 1;
+            // If status is the same, sort by product name
+            return a.productName.localeCompare(b.productName);
+          });
+          setStocks({ bool: false, value: sortedData });
+          resolve(res);
+        } else {
+          console.error(new Error("Unexpected response from server"));
+          reject(new Error("Unexpected response from server"));
+        }
+      })
+      .catch((err) => {
+        setLoading(false);
+        console.error(err?.status);
+        handleApiError(err);
+        console.error(err);
+        reject(err);
+      });
+  });
+};
+
+  const getProducts = () => {
+    let body = {
+      companyId: userDetails?.["custom:companyId"],
+      branchId: isAdmin ? selectedBranch : defaultBranchId,
+    };
+
+    PostDataRequest("productCatalogue/fetchProductMastersForStockScreen", body, 'default')
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           console.log("stock brick", res)
-          setProducts(res.data.filter(r => r?.productStatus === "ACTIVE"));
+          setProducts(res.data);
         }
       })
       .catch((err) => {
@@ -221,43 +224,86 @@ const StcoksBricks = () => {
       });
   };
 
-  const Subcategories = () => {
+    // Updated function to fetch subcategories using the new API
+  const fetchSubcategories = (productMasterId) => {
     let body = {
       companyId: userDetails?.["custom:companyId"],
       branchId: isAdmin ? selectedBranch : defaultBranchId,
+      productMasterId: productMasterId
     };
-
-    PostDataRequest("productSubcategories/allProductSubcategoriesByBranch", body, 'default')
+console.log("SubCategories body ::",body)
+    PostDataRequest("productCatalogue/fetchProductSubcategoryMastersForStockScreen", body, 'default')
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           console.log("Subcategories brick", res.data)
           setSubcategories(res.data);
+              
+          // Check if there are meaningful subcategories (not just "-" values)
+          const hasValidSubcategories = res.data.some(sub => 
+            sub.subcategoryMasterId && 
+            sub.colloquialName);
+          
+          setHasSubcategories(hasValidSubcategories);
+          
         }
       })
       .catch((err) => {
         handleApiError(err);
-        console.error(err);
+        console.error("Error fetching subcategories:", err);
       });
-  }
+  };
 
-  const Dimensions = () => {
+ // Updated function to fetch dimensions using the new API
+  const fetchDimensions = (productMasterId) => {
     let body = {
       companyId: userDetails?.["custom:companyId"],
       branchId: isAdmin ? selectedBranch : defaultBranchId,
+      productMasterId: productMasterId
     };
 
-    PostDataRequest("subCategoryDimensions/allSubCategoriesDimensionsByBranch", body, 'default')
+    PostDataRequest("productCatalogue/fetchDimensionMastersForStockScreen", body, 'default')
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
-          console.log("Dimensions brick", res)
+          console.log("Dimensions brick", res.data)
           setDimensions(res.data);
         }
       })
       .catch((err) => {
         handleApiError(err);
-        console.error(err);
+        console.error("Error fetching dimensions:", err);
       });
-  }
+  };
+  
+const fetchBrands = (productId, subcategoryId, dimensionId) => {
+  let body = {
+    companyId: userDetails?.["custom:companyId"],
+    branchId: isAdmin ? selectedBranch : defaultBranchId,
+    productMasterId: productId,
+    subcategoryMasterId:  subcategoryId === "-" ? null :subcategoryId || null, // Always include, null if not selected
+    dimensionMasterId: dimensionId,
+  };
+
+  console.log("Fetching brands with body:", body);
+
+  PostDataRequest("productCatalogue/fetchBrands", body, 'default')
+    .then(async (res) => {
+      if (res?.status === 200 || res?.status === 201) {
+        console.log("Brands API response:", res.data);
+        // Filter out null values and create brand options
+       const brandOptions = res.data
+          .filter(brand => brand !== null)
+          .map((brand, index) => ({ 
+            label: brand, 
+            value: brand 
+          }));
+        setBrands(brandOptions);
+      }
+    })
+    .catch((err) => {
+      handleApiError(err);
+      console.error("Error fetching brands:", err);
+    });
+};
 
   const addStock = () => {
     if (!selectedProduct) {
@@ -283,6 +329,13 @@ const StcoksBricks = () => {
       bottomSheetRef.current?.expand();
       return;
     }
+      // Brand validation - only if brands are available
+  if (brands.length > 0 && !selectedBrand) {
+    setError("Please select a brand");
+    setOpenModal(true);
+    bottomSheetRef.current?.expand();
+    return;
+  }
 
     if (!quantity) {
       setError("Please enter quantity");
@@ -328,18 +381,23 @@ const StcoksBricks = () => {
     const requestBody = {
       companyId: userDetails?.["custom:companyId"],
       branchId: isAdmin ? selectedBranch : defaultBranchId,
-      productId: selectedProduct,
       categoryType: "bricks",
-      productionStock: Number(quantity).toFixed(2),
-      productionType: "MANUALPRODUCTION",
-      dimensionMasterId: selectedDimension,
+      productId: selectedProduct,
+      manualStock: Number(quantity).toFixed(2),
+      subcategoryDimensionsMasterId: selectedDimension,
+      subcategoryMasterId: selectedSubcategory === "-" ? null : selectedSubcategory || null,
+
+      
     };
 
-    if (requiresSubcategories) {
-      requestBody.subcategoryMasterId = selectedSubcategory;
-    }
+     // Add brand to request body if selected
+  if (selectedBrand) {
+    requestBody.brand = selectedBrand === "-" ? null :selectedBrand;
+  }
 
-    PostDataRequest("production/create", requestBody, 'default')
+  console.log("add Stuck ",requestBody);
+
+    PostDataRequest("inventory/addManualStock", requestBody, 'default')
       .then(async (res) => {
         if (res?.status === 200 || res?.status === 201) {
           console.log("save stocke data :", res)
@@ -349,6 +407,8 @@ const StcoksBricks = () => {
           setSelectedProduct(null);
           setSelectedSubcategory(null);
           setSelectedDimension(null);
+           setSelectedBrand(null); // Reset brand selection
+           setBrands([]); // Clear brands array
           setQuantity('');
           getStock();
           bottomSheetRef.current?.close();
@@ -384,7 +444,7 @@ const StcoksBricks = () => {
     const stockValue = selectedUnit === 'UNIT' ?
       item.manualStockInCft :
       item.manualStock;
-
+console.log("STOCK DATA :: ",item)
     return (
       <View style={styles.stockCard}>
         <Text style={styles.productName} numberOfLines={2}>
@@ -392,9 +452,16 @@ const StcoksBricks = () => {
         </Text>
         
         <View style={styles.infoRow}>
-          <Text style={styles.label}>Sub Category</Text>
+          <Text style={styles.label}>Colloquial Name</Text>
           <Text style={styles.value}>
             {item.subcategoryName || '-'}
+          </Text>
+        </View>
+
+          <View style={styles.infoRow}>
+          <Text style={styles.label}>Brand Name</Text>
+          <Text style={styles.value}>
+            {item.brand || '-'}
           </Text>
         </View>
         
@@ -488,7 +555,6 @@ const StcoksBricks = () => {
           style={styles.floatingAddButton}
           onPress={() => {
             getProducts();
-            Dimensions();
             setOpenModal(true)
             setOpenSheet("AddStock");
             bottomSheetRef.current?.expand();
@@ -561,45 +627,51 @@ const StcoksBricks = () => {
                 <Text style={modalStyles.label}>Select a product *</Text>
                 <Dropdown
                   style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-                  data={products.map(product => ({ label: product.productName, value: product.productMasterId }))}
+                  data={products.map(product => ({ label: product.productMasterName, value: product.productMasterId }))}
                   labelField="label"
                   valueField="value"
                   placeholder="Select product"
                   value={selectedProduct}
                   onChange={item => {
                     setSelectedProduct(item.value);
+
+                       // Reset dependent states
+                    setSelectedSubcategory(null);
+                    setSelectedDimension(null);
+                    setSelectedBrand(null);
+                    setSubcategories([]);
+                    setDimensions([]);
+                    setBrands([]);
+
                     const selectedProductData = products.find(p => p.productMasterId === item.value);
-                    setHasSubcategories(selectedProductData?.subCategoryExists === 'yes');
-                    if (selectedProductData?.subCategoryExists === 'yes') {
-                      GetDataRequest(`productSubcategoryMaster/allProductSubcategoryMasters/${item.value}`, null, 'default')
-                        .then(async (res) => {
-                          if (res?.status === 200 || res?.status === 201) {
-                            setSubcategories(res.data);
-                          }
-                        })
-                        .catch((err) => {
-                          handleApiError(err);
-                          console.error(err);
-                        });
-                    } else {
-                      setSelectedSubcategory(null);
-                    }
+                  //  setHasSubcategories(selectedProductData?.subCategoryExists === 'yes');
+                    // if (selectedProductData?.subCategoryExists === 'yes') {
+                    //   fetchSubcategories(item.value);
+                    // }
+                     // Always fetch dimensions when product is selected
+                     
+                      fetchSubcategories(item.value);
+                    fetchDimensions(item.value);
                     setError('');
                   }}
                 />
 
                 {hasSubcategories && (
                   <>
-                    <Text style={modalStyles.label}>Select Subcategory *</Text>
+                    <Text style={modalStyles.label}>Select Colloquial</Text>
                     <Dropdown
                       style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-                      data={subcategories.map(sub => ({ label: sub.subcategoryName, value: sub.id }))}
+                      data={subcategories.map(sub => ({ label: sub.colloquialName, value: sub.subcategoryMasterId }))}
                       labelField="label"
                       valueField="value"
-                      placeholder="Select subcategory"
+                      placeholder="Select colloquial"
                       value={selectedSubcategory}
                       onChange={item => {
                         setSelectedSubcategory(item.value);
+                        // Reset dimension and brand when subcategory changes
+                        setSelectedDimension(null);
+                        setSelectedBrand(null);
+                        setBrands([]);
                         setError('');
                       }}
                     />
@@ -609,18 +681,56 @@ const StcoksBricks = () => {
                 <Text style={modalStyles.label}>Select Dimensions *</Text>
                 <Dropdown
                   style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-                  data={dimensions
-                    .filter(dim => dim.dimensionStatus === 'ACTIVE')
-                    .map(dim => ({ label: dim.dimensionValue, value: dim.dimensionMasterId }))}
+                  data={dimensions.map(dim => ({ label: dim.dimensionValue, value: dim.dimensionMasterId }))}
                   labelField="label"
                   valueField="value"
                   placeholder="Select dimensions"
                   value={selectedDimension}
                   onChange={item => {
-                    setSelectedDimension(item.value);
-                    setError('');
-                  }}
-                />
+    setSelectedDimension(item.value);
+    setSelectedBrand(null); // Reset brand selection
+    setBrands([]); // Clear previous brands
+    
+    // Fetch brands when dimension is selected
+    if (selectedProduct) {
+      // Always fetch brands, pass subcategory value or null
+      fetchBrands(selectedProduct, selectedSubcategory, item.value);
+    }
+    
+    setError('');
+  }}
+/>
+
+// Add the Brand dropdown right after the Dimensions dropdown:
+
+ {selectedDimension && brands.length > 0 && (
+                  <>
+                    <Text style={modalStyles.label}>
+                      Select Brand 
+                    {/* {brands.length > 0 ? '*' : '(Optional)'} */}
+                    </Text>
+                    {brands.length > 0 ? (
+                      <Dropdown
+                        style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                        data={brands}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select brand"
+                        value={selectedBrand}
+                        onChange={item => {
+                          setSelectedBrand(item.value);
+                          setError('');
+                        }}
+                      />
+                    ) :
+                     (
+                      <View style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25, justifyContent: 'center' }]}>
+                        <Text style={{ color: '#999', fontSize: 14 }}>No brands available for this combination</Text>
+                      </View>
+                    )
+                    }
+                  </>
+                )}
 
                 <Text style={modalStyles.label}>Quantity (In BUNDLE) *</Text>
                 <TextInput
@@ -666,6 +776,8 @@ const StcoksBricks = () => {
                     setSelectedProduct(null);
                     setSelectedSubcategory(null);
                     setSelectedDimension(null);
+                       setSelectedBrand(null); // Add this line
+    setBrands([]); // Add this line
                     setQuantity('');
                     setError('');
                     bottomSheetRef.current?.close();

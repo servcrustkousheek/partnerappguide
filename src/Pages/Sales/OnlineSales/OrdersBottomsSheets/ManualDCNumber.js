@@ -27,18 +27,27 @@ function ManualDCNumber() {
   const SuccessBottomSheetRef = useRef(null);
   const dispatch = useDispatch();
 
-  // Dynamic validation schema based on qtyUnit
-  // Dynamic validation schema based on qtyUnit
-  // Dynamic validation schema based on qtyUnit
+  // Extract numeric value from qtyStr (e.g., "12.81 TON" -> 12.81)
+  const extractNumericValue = (qtyStr) => {
+    if (!qtyStr) return 0;
+    const numericMatch = qtyStr.match(/^[\d.]+/);
+    return numericMatch ? parseFloat(numericMatch[0]) : 0;
+  };
+  
+  const orderedQtyValue = extractNumericValue(SingleOrderDetails.qtyStr);
+  const minDispatchQty = orderedQtyValue; // Ordered quantity from SingleOrderDetails.qtyStr
+  const maxDispatchQty = orderedQtyValue + 2; // SingleOrderDetails.qtyStr + 2
+
+  // Dynamic validation schema based on qtyUnit and available quantity
   const validationSchema = Yup.object().shape({
     manualDcNo: Yup.string().notRequired(), // Make manual DC number not required
 
     qtyDiff: Yup.number()
-      .typeError('Differential Quantity must be a number')
+      .typeError('Dispatched Quantity must be a number')
       .notRequired() // Make it not required
       .test(
         'is-valid-range',
-        `Differential Quantity must be between 0 and ${Quantity} ${
+        `Dispatched Quantity must be between ${minDispatchQty} and ${maxDispatchQty} ${
           SingleOrderDetails?.qtyUnit || ''
         }`,
         function (value) {
@@ -46,8 +55,12 @@ function ManualDCNumber() {
           if (value === undefined || value === null || value === '') {
             return true;
           }
-          // If a value is provided, ensure it's between 0 and original quantity (inclusive)
-          return value >= 0 && value <= Quantity;
+          // If value equals ordered quantity, it's valid (no change made)
+          if (value === orderedQtyValue) {
+            return true;
+          }
+          // If a value is provided, ensure it's between minDispatchQty and maxDispatchQty (inclusive)
+          return value >= minDispatchQty && value <= maxDispatchQty;
         },
       ),
   });
@@ -57,13 +70,17 @@ function ManualDCNumber() {
     setLoad(true);
     let body = {};
 
-    // Make sure qtyDiff is a number if provided
+    // Calculate the difference between dispatched and ordered quantity
     if (
       values?.qtyDiff !== undefined &&
       values?.qtyDiff !== null &&
       values?.qtyDiff !== ''
     ) {
-      body['qtyDiff'] = parseFloat(values.qtyDiff);
+      const dispatchedQty = parseFloat(values.qtyDiff);
+      const differenceQty = dispatchedQty - orderedQtyValue;
+      body['qtyDiff'] = differenceQty; // Send the difference value (0 if no change, positive if more)
+    } else {
+      body['qtyDiff'] = 0; // Send 0 if no value provided
     }
 
     try {
@@ -104,7 +121,7 @@ function ManualDCNumber() {
   const formik = useFormik({
     initialValues: {
       manualDcNo: '',
-      qtyDiff: '',
+      qtyDiff: orderedQtyValue.toString(), // Pre-fill with numeric value only
     },
     validationSchema,
     onSubmit: values => {
@@ -142,27 +159,27 @@ function ManualDCNumber() {
             onChangeText={formik.handleChange('manualDcNo')}
             onBlur={formik.handleBlur('manualDcNo')}
           />
-          {/* {formik.touched.manualDcNo && formik.errors.manualDcNo && (
-            <Text
-              style={{
-                color: 'red',
-                fontSize: 10,
-                marginHorizontal: 18,
-                marginTop: 4,
-              }}>
-              {formik.errors.manualDcNo}
+
+          <Text style={styles.inputHead}>Ordered Quantity</Text>
+          <View
+            style={{
+              height: 46,
+              paddingHorizontal: 12,
+              marginHorizontal: 16,
+              borderRadius: 20,
+              backgroundColor: '#D4D4D4',
+              justifyContent: 'center', // vertical center
+            }}
+          >
+            <Text style={{ fontSize: 16, color: '#1c1c1e' }}>
+              {orderedQtyValue}
             </Text>
-          )} */}
+          </View>
 
           {SingleOrderDetails?.qtyUnit === 'TON' && (
             <>
               <Text style={styles.inputHead}>
-                Differential Quantity in Tons
-              </Text>
-              <Text style={styles.helperText}>
-                Enter quantity between 0 and {Quantity}
-                {SingleOrderDetails?.qtyUnit}. Minimum remaining quantity must
-                be greater than 0.
+                Dispatched Quantity
               </Text>
               <TextInput
                 style={[
@@ -173,9 +190,9 @@ function ManualDCNumber() {
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
-                placeholder={`Max: ${Quantity} ${SingleOrderDetails?.qtyUnit}`}
+                placeholder={`Between: ${minDispatchQty} - ${maxDispatchQty} ${SingleOrderDetails?.qtyUnit}`}
               />
-              {formik.touched.qtyDiff && formik.errors.qtyDiff && (
+              {formik.touched.qtyDiff && formik.errors.qtyDiff && parseFloat(formik.values.qtyDiff) !== orderedQtyValue && (
                 <Text
                   style={{
                     color: 'red',
@@ -202,12 +219,7 @@ function ManualDCNumber() {
 
           {SingleOrderDetails?.qtyUnit === 'CFT' && (
             <>
-              <Text style={styles.inputHead}>Differential Quantity in CFT</Text>
-              <Text style={styles.helperText}>
-                Enter quantity between 0 and {Quantity}
-                {SingleOrderDetails?.qtyUnit}. Minimum remaining quantity must
-                be greater than 0.
-              </Text>
+              <Text style={styles.inputHead}>Dispatched Quantity in CFT</Text>
               <TextInput
                 style={[
                   styles.textInput,
@@ -217,9 +229,9 @@ function ManualDCNumber() {
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
-                placeholder={`Max: ${Quantity} ${SingleOrderDetails?.qtyUnit}`}
+                placeholder={`Between: ${minDispatchQty} - ${maxDispatchQty} ${SingleOrderDetails?.qtyUnit}`}
               />
-              {formik.touched.qtyDiff && formik.errors.qtyDiff && (
+              {formik.touched.qtyDiff && formik.errors.qtyDiff && parseFloat(formik.values.qtyDiff) !== orderedQtyValue && (
                 <Text
                   style={{
                     color: 'red',

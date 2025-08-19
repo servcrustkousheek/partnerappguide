@@ -25,7 +25,8 @@ const EditTyreType = ({ visible, item, onClose, onSave, setLoading }) => {
   // Reset status when item changes
   useEffect(() => {
     if (item) {
-      setStatus(item.quantityStatus);
+      console.log("get item data :",item)
+      setStatus(item.status);
     }
   }, [item]);
 

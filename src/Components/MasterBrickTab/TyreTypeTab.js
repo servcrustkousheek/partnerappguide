@@ -10,7 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import React, {useState, useEffect, useCallback, useRef, useMemo} from 'react';
-import {PostDataRequest, PutDataRequest} from '../../Utils/APIKit';
+import {GetDataRequest, PostDataRequest, PutDataRequest} from '../../Utils/APIKit';
 import Loading from '../Loading';
 import EditTyreType from '../EditTyreType';
 import BottomSheet, {BottomSheetScrollView} from '@gorhom/bottom-sheet';
@@ -19,13 +19,15 @@ import {SvgUri} from 'react-native-svg';
 
 const TyreTypeTab = ({branchId, companyId}) => {
   const [loading, setLoading] = useState(false);
+  const [dimensionLoading, setDimensionLoading] = useState(false);
   const [tyreTypes, setTyreTypes] = useState([]);
+  const [dimensionData, setDimensionData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
-
+const [tyreName,setTyreName] = useState()
   const bottomSheetRef = useRef(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const snapPoints = useMemo(() => ['70%', '70%'], []);
@@ -46,13 +48,14 @@ const TyreTypeTab = ({branchId, companyId}) => {
     setLoading(true);
     const body = {
       companyId: companyId,
-      categoryType: 'bricks',
+      //categoryType: 'bricks',
       branchId: branchId,
     };
-    PostDataRequest('quantity/allQuantitiesBasedOnBranch', body, 'default')
+    PostDataRequest('tyreType/allTyreTypesBasedOnBranch', body, 'default')
       .then(res => {
         if (res?.status === 200 || res?.status === 201) {
           const sortedData = sortByStatus(res?.data);
+          console.log("tyre rype data :: ",sortedData)
           setTyreTypes(sortedData);
         }
       })
@@ -65,12 +68,49 @@ const TyreTypeTab = ({branchId, companyId}) => {
       });
   }, [branchId, companyId]);
 
+  const getDimensionData = useCallback(async (tyreTypeName) => {
+    if (!tyreTypeName) {
+      console.error('Missing tyreTypeName');
+      return;
+    }
+
+    setDimensionLoading(true);
+    try {
+      const response = await GetDataRequest(
+        `subCategoryDimensionsMaster/allTyreTypeDimensionDetailsByVehicleType/${tyreTypeName}`,null,
+        'default'
+      );
+     // Handle different response structures
+      if (response && Array.isArray(response)) {
+        // Direct array response
+        console.log("dimension data (direct array) :: ", response);
+        setDimensionData(response);
+      } else if (response?.status === 200 || response?.status === 201) {
+        // Wrapped response with status
+        console.log("dimension data (wrapped) :: ", response?.data);
+        setDimensionData(response?.data || []);
+      } else if (response && response.length >= 0) {
+        // Fallback for any array-like response
+        console.log("dimension data (fallback) :: ", response);
+        setDimensionData(response);
+      } else {
+        console.error('Failed to fetch dimension data - unexpected response format');
+        setDimensionData([]);
+      }
+    } catch (err) {
+      console.error('Error fetching dimension data:', err);
+      setDimensionData([]);
+    } finally {
+      setDimensionLoading(false);
+    }
+  }, []);
+
   const sortByStatus = data => {
     return [...data].sort((a, b) => {
-      if (a.quantityStatus === 'ACTIVE' && b.quantityStatus !== 'ACTIVE') {
+      if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') {
         return -1;
       }
-      if (a.quantityStatus !== 'ACTIVE' && b.quantityStatus === 'ACTIVE') {
+      if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') {
         return 1;
       }
       return 0;
@@ -96,17 +136,30 @@ const TyreTypeTab = ({branchId, companyId}) => {
     return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
   };
 
+  const handleCardPress = async (item) => {
+    setSelectedItem(item);
+    setModalVisible(true);
+    setOpenModal(true);
+    setIsSheetOpen(true);
+    bottomSheetRef.current?.expand();
+   
+    // Fetch dimension data for this tyre type
+    await getDimensionData(item.tyreTypeName);
+     setTyreName(item.tyreTypeName);
+  };
+
   const TyreTypeCard = ({item}) => {
-    const isActive = item.quantityStatus === 'ACTIVE';
+    const isActive = item.status === 'ACTIVE';
     return (
       <Pressable
-        onPress={() => {
-          setSelectedItem(item);
-          setModalVisible(true);
-          setOpenModal(true);
-          setIsSheetOpen(true);
-          bottomSheetRef.current?.expand();
-        }}
+        onPress={() => handleCardPress(item)}
+        //    {
+        //   setSelectedItem(item);
+        //   setModalVisible(true);
+        //   setOpenModal(true);
+        //   setIsSheetOpen(true);
+        //   bottomSheetRef.current?.expand();
+        // }}
         style={[
           styles.card,
           {
@@ -114,12 +167,46 @@ const TyreTypeTab = ({branchId, companyId}) => {
           }
         ]}>
         <Text style={styles.tyreTypeText}>
-          {item.quantityValue}
+          {item.tyreTypeDisplayName}
         </Text>
         <Text style={styles.statusText}>
-          {item.quantityStatus}
+          {item.status}
         </Text>
       </Pressable>
+    );
+  };
+
+
+  const DimensionTable = () => {
+    if (dimensionLoading) {
+      return (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading dimensions...</Text>
+        </View>
+      );
+    }
+
+    if (!dimensionData || dimensionData.length === 0) {
+      return (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>No dimension data available</Text>
+        </View>
+      );
+    }
+
+    return (
+      <View style={styles.tractorTable}>
+        {dimensionData.map((item, index) => (
+          <View key={index} style={styles.tractorRow}>
+            <Text style={styles.tractorDimension}>
+              {item.dimensionValue || 'N/A'}
+            </Text>
+            <Text style={styles.tractorRange}>
+              {item.preferenceValue || 'N/A'}
+            </Text>
+          </View>
+        ))}
+      </View>
     );
   };
 
@@ -172,7 +259,7 @@ const TyreTypeTab = ({branchId, companyId}) => {
               }
             }}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Tractor Details</Text>
+              <Text style={styles.modalTitle}> {tyreName} Details</Text>
               <TouchableOpacity
                 onPress={() => {
                   setIsSheetOpen(false);
@@ -194,9 +281,8 @@ const TyreTypeTab = ({branchId, companyId}) => {
               <View>
                 {/* Tractor Details Table */}
                 <View style={styles.tractorDetailsContainer}>
-                 
-                  
-                  <View style={styles.tractorTable}>
+                  <DimensionTable />
+                  {/* <View style={styles.tractorTable}>
                     <View style={styles.tractorRow}>
                       <Text style={styles.tractorDimension}>5 × 7 × 8</Text>
                       <Text style={styles.tractorRange}>2000- 3000</Text>
@@ -221,14 +307,14 @@ const TyreTypeTab = ({branchId, companyId}) => {
                       <Text style={styles.tractorDimension}>9 × 4 × 4</Text>
                       <Text style={styles.tractorRange}>2000 - 5000</Text>
                     </View>
-                  </View>
+                  </View> */}
                 </View>
 
                 {/* Tyre Type Status Section */}
                 <View style={[
                   styles.statusSection,
                   {
-                    backgroundColor: selectedItem?.quantityStatus === 'ACTIVE' 
+                    backgroundColor: selectedItem?.status === 'ACTIVE' 
                       ? '#DCFCE7' 
                       : '#FEE2E2'
                   }
@@ -238,24 +324,24 @@ const TyreTypeTab = ({branchId, companyId}) => {
                     <Text style={[
                       styles.statusBadgeModal,
                       {
-                        backgroundColor: selectedItem?.quantityStatus === 'ACTIVE' 
+                        backgroundColor: selectedItem?.status === 'ACTIVE' 
                           ? '#22C55E' 
                           : '#EF4444'
                       }
                     ]}>
-                      {selectedItem?.quantityStatus === 'ACTIVE' ? 'Active' : 'In-Active'}
+                      {selectedItem?.status === 'ACTIVE' ? 'Active' : 'In-Active'}
                     </Text>
                   </View>
                   
                   <Text style={[
                     styles.statusMessage,
                     {
-                      color: selectedItem?.quantityStatus === 'ACTIVE' 
+                      color: selectedItem?.status === 'ACTIVE' 
                         ? '#16A34A' 
                         : '#DC2626'
                     }
                   ]}>
-                    {selectedItem?.quantityStatus === 'ACTIVE' 
+                    {selectedItem?.status === 'ACTIVE' 
                       ? 'This Tyre is currently active'
                       : 'This Tyre is currently inactive'
                     }
@@ -265,7 +351,7 @@ const TyreTypeTab = ({branchId, companyId}) => {
                     style={[
                       styles.actionButton,
                       {
-                        backgroundColor: selectedItem?.quantityStatus === 'ACTIVE' 
+                        backgroundColor: selectedItem?.status === 'ACTIVE' 
                           ? '#EF4444' 
                           : '#22C55E'
                       }
@@ -278,7 +364,7 @@ const TyreTypeTab = ({branchId, companyId}) => {
                     }}
                   >
                     <Text style={styles.actionButtonText}>
-                      {selectedItem?.quantityStatus === 'ACTIVE' 
+                      {selectedItem?.status === 'ACTIVE' 
                         ? 'In-Active Tyre' 
                         : 'Active Tyre'
                       }
