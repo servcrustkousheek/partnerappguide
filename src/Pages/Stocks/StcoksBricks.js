@@ -1,26 +1,38 @@
-import { View, Text, ImageBackground, TouchableOpacity, ScrollView, SafeAreaView, TextInput, KeyboardAvoidingView, Pressable, RefreshControl } from 'react-native';
-import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import {
+  View,
+  Text,
+  ImageBackground,
+  TouchableOpacity,
+  ScrollView,
+  SafeAreaView,
+  TextInput,
+  KeyboardAvoidingView,
+  Pressable,
+  RefreshControl,
+  FlatList,
+} from 'react-native';
+import React, {useEffect, useState, useRef, useMemo, useCallback} from 'react';
+import {useDispatch, useSelector} from 'react-redux';
 
-import { GetDataRequest, PostDataRequest } from '../../Utils/APIKit';
-import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
-import { Dropdown } from 'react-native-element-dropdown';
-import { StyleSheet } from 'react-native';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
-import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { SCREEN_HEIGHT,SCREEN_WIDTH } from '../../Utils/Dimensions';
-import { Alert } from 'react-native';
+import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
+import {GetBranchesList} from '../../Redux/slices/DashboardSlice';
+import {Dropdown} from 'react-native-element-dropdown';
+import {StyleSheet} from 'react-native';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
+import BottomSheet, {BottomSheetScrollView} from '@gorhom/bottom-sheet';
+import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
+import {Alert} from 'react-native';
 import Loading from '../../Components/Loading';
-import { SvgUri } from 'react-native-svg';
+import {SvgUri} from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
 const StcoksBricks = () => {
-  const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
-  const { branchesList } = useSelector((state) => state.Dash);
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [stocks, setStocks] = useState({ bool: true, value: null });
+  const [stocks, setStocks] = useState({bool: true, value: null});
   const [isAdmin, setIsAdmin] = useState(false);
   const [defaultBranchId, setDefaultBranchId] = useState(null);
   const [selectedUnit, setSelectedUnit] = useState('UNIT');
@@ -42,7 +54,6 @@ const StcoksBricks = () => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-
   const dispatch = useDispatch();
 
   //----------------bottomsheet--------------
@@ -51,31 +62,30 @@ const StcoksBricks = () => {
   // Snap points define the BottomSheet height levels
   const snapPoints = useMemo(() => ['80%', '80%'], []);
 
-
   // Update the onRefresh callback:
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     let body = {
-      companyId: userDetails?.["custom:companyId"],
-      categoryType: "bricks",
-    
+      companyId: userDetails?.['custom:companyId'],
+      categoryType: 'bricks',
+
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
-    PostDataRequest("inventory/inventoryDetails", body, 'default')
-      .then(async (res) => {
+    PostDataRequest('inventory/inventoryDetails', body, 'default')
+      .then(async res => {
         if (res?.status === 200 || res?.status === 201) {
           const sortedData = res.data.sort((a, b) => {
             if (a.status === 'ACTIVE' && b.status !== 'ACTIVE') return -1;
             if (a.status !== 'ACTIVE' && b.status === 'ACTIVE') return 1;
             return a.productName.localeCompare(b.productName);
           });
-          setStocks({ bool: false, value: sortedData });
+          setStocks({bool: false, value: sortedData});
         } else {
-          console.error(new Error("Unexpected response from server"));
+          console.error(new Error('Unexpected response from server'));
         }
       })
-      .catch((err) => {
+      .catch(err => {
         console.error(err?.status);
         handleApiError(err);
         console.error(err);
@@ -85,21 +95,22 @@ const StcoksBricks = () => {
       });
   }, [selectedBranch, isAdmin, defaultBranchId, userDetails]);
 
-
   useEffect(() => {
-    const userRole = userDetails?.["custom:role"]?.toLowerCase();
-    const stockCompanyId = userDetails?.["custom:companyId"];
-    console.log("123 : ", BranchesCount?.[0]?.branchesCount)
+    const userRole = userDetails?.['custom:role']?.toLowerCase();
+    const stockCompanyId = userDetails?.['custom:companyId'];
+    console.log('123 : ', BranchesCount?.[0]?.branchesCount);
 
-    if (userRole === "admin") {
+    if (userRole === 'admin') {
       setIsAdmin(true);
 
       if (BranchesCount?.[0]?.branchesCount > 1) {
-        dispatch(GetBranchesList(
-          `companybranches/getBranches/${stockCompanyId}`,
-          null,
-          'onboard'
-        ));
+        dispatch(
+          GetBranchesList(
+            `companybranches/getBranches/${stockCompanyId}`,
+            null,
+            'onboard',
+          ),
+        );
         setShowDropdown(true);
       } else {
         // Admin with single branch
@@ -108,10 +119,10 @@ const StcoksBricks = () => {
         setSelectedBranch(singleBranchId);
         // getStock(); // Fetch stock for single branch
       }
-    } else if (userRole === "manager") {
+    } else if (userRole === 'manager') {
       // Manager role
       setIsAdmin(false);
-      const managerBranchId = userDetails?.["custom:branchId"];
+      const managerBranchId = userDetails?.['custom:branchId'];
       setDefaultBranchId(managerBranchId);
       setSelectedBranch(managerBranchId);
       // getStock(); // Fetch stock for manager's branch
@@ -128,16 +139,16 @@ const StcoksBricks = () => {
     return new Promise(() => {
       setLoading(true);
       const body = {
-        companyId: userDetails?.["custom:companyId"],
-        categoryType: "bricks",
+        companyId: userDetails?.['custom:companyId'],
+        categoryType: 'bricks',
         branchId: isAdmin ? selectedBranch : defaultBranchId,
       };
-      console.log("stock body :", body)
+      console.log('stock body :', body);
 
-      PostDataRequest("inventory/inventoryDetails", body, 'default')
-        .then(async (res) => {
+      PostDataRequest('inventory/inventoryDetails', body, 'default')
+        .then(async res => {
           setLoading(false);
-          console.log("stocks api data:", res)
+          console.log('stocks api data:', res);
           if (res?.status === 200 || res?.status === 201) {
             // console.log("stocks api data:", res)
             // Sort the data before setting it to state
@@ -148,13 +159,12 @@ const StcoksBricks = () => {
               // If status is the same, sort by product name
               return a.productName.localeCompare(b.productName);
             });
-            setStocks({ bool: false, value: sortedData });
-
+            setStocks({bool: false, value: sortedData});
           } else {
-            console.error(new Error("Unexpected response from server"));
+            console.error(new Error('Unexpected response from server'));
           }
         })
-        .catch((err) => {
+        .catch(err => {
           setLoading(false);
           console.error(err?.status);
           handleApiError(err);
@@ -165,19 +175,19 @@ const StcoksBricks = () => {
 
   const getProducts = () => {
     let body = {
-      companyId: userDetails?.["custom:companyId"],
-      categoryType: "bricks",
+      companyId: userDetails?.['custom:companyId'],
+      categoryType: 'bricks',
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
-    PostDataRequest("products/allForProductsScreenByBranch", body, 'default')
-      .then(async (res) => {
+    PostDataRequest('products/allForProductsScreenByBranch', body, 'default')
+      .then(async res => {
         if (res?.status === 200 || res?.status === 201) {
-          console.log("stock brick", res)
-          setProducts(res.data.filter(r => r?.productStatus === "ACTIVE"));
+          console.log('stock brick', res);
+          setProducts(res.data.filter(r => r?.productStatus === 'ACTIVE'));
         }
       })
-      .catch((err) => {
+      .catch(err => {
         handleApiError(err);
         console.error(err);
       });
@@ -185,81 +195,89 @@ const StcoksBricks = () => {
 
   const Subcategories = () => {
     let body = {
-      companyId: userDetails?.["custom:companyId"],
+      companyId: userDetails?.['custom:companyId'],
       // categoryType: "bricks",
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
-    PostDataRequest("productSubcategories/allProductSubcategoriesByBranch", body, 'default')
-      .then(async (res) => {
+    PostDataRequest(
+      'productSubcategories/allProductSubcategoriesByBranch',
+      body,
+      'default',
+    )
+      .then(async res => {
         if (res?.status === 200 || res?.status === 201) {
-          console.log("Subcategories brick", res.data)
+          console.log('Subcategories brick', res.data);
           setSubcategories(res.data);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         handleApiError(err);
         console.error(err);
       });
-
-  }
+  };
 
   const Dimensions = () => {
     let body = {
-      companyId: userDetails?.["custom:companyId"],
+      companyId: userDetails?.['custom:companyId'],
       // categoryType: "bricks",
       branchId: isAdmin ? selectedBranch : defaultBranchId,
     };
 
-    PostDataRequest("subCategoryDimensions/allSubCategoriesDimensionsByBranch", body, 'default')
-      .then(async (res) => {
+    PostDataRequest(
+      'subCategoryDimensions/allSubCategoriesDimensionsByBranch',
+      body,
+      'default',
+    )
+      .then(async res => {
         if (res?.status === 200 || res?.status === 201) {
-          console.log("Dimensions brick", res)
+          console.log('Dimensions brick', res);
           setDimensions(res.data);
         }
       })
-      .catch((err) => {
+      .catch(err => {
         handleApiError(err);
         console.error(err);
       });
-  }
+  };
 
   const addStock = () => {
-
     if (!selectedProduct) {
-      setError("Please select a product");
+      setError('Please select a product');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
     // Get the selected product data
-    const selectedProductData = products.find(p => p.productMasterId === selectedProduct);
-    const requiresSubcategories = selectedProductData?.subCategoryExists === 'yes';
+    const selectedProductData = products.find(
+      p => p.productMasterId === selectedProduct,
+    );
+    const requiresSubcategories =
+      selectedProductData?.subCategoryExists === 'yes';
 
     // Validate subcategory only if required
     if (requiresSubcategories && !selectedSubcategory) {
-      setError("Please select a subcategory");
+      setError('Please select a subcategory');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
-
     if (!selectedDimension) {
-      setError("Please select dimensions");
+      setError('Please select dimensions');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
     if (!quantity) {
-      setError("Please enter quantity");
+      setError('Please enter quantity');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
     if (isNaN(quantity)) {
-      setError("Please enter only a number");
+      setError('Please enter only a number');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
@@ -267,7 +285,7 @@ const StcoksBricks = () => {
 
     const numQuantity = Number(quantity);
     if (numQuantity <= 0 || numQuantity >= 100000) {
-      setError("Please enter a valid number between 0 and 100000");
+      setError('Please enter a valid number between 0 and 100000');
       setOpenModal(true);
       return;
     }
@@ -275,7 +293,7 @@ const StcoksBricks = () => {
     // Check decimal places
     const decimalParts = quantity.toString().split('.');
     if (decimalParts.length > 1 && decimalParts[1].length > 2) {
-      setError("Maximum 2 decimal places allowed");
+      setError('Maximum 2 decimal places allowed');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
@@ -283,24 +301,24 @@ const StcoksBricks = () => {
 
     // Check whole number length
     if (decimalParts[0].length > 5) {
-      setError("Maximum 5 digits allowed before decimal");
+      setError('Maximum 5 digits allowed before decimal');
       setOpenModal(true);
       bottomSheetRef.current?.expand(); // Open the BottomSheet
       return;
     }
 
-    setError("");
+    setError('');
     setOpenModal(false);
     bottomSheetRef.current?.close(); // Open the BottomSheet
     setLoading(true);
     // {loading && <Loading />}
     const requestBody = {
-      companyId: userDetails?.["custom:companyId"],
+      companyId: userDetails?.['custom:companyId'],
       branchId: isAdmin ? selectedBranch : defaultBranchId,
       productId: selectedProduct,
-      categoryType: "bricks",
+      categoryType: 'bricks',
       productionStock: Number(quantity).toFixed(2),
-      productionType: "MANUALPRODUCTION",
+      productionType: 'MANUALPRODUCTION',
       dimensionMasterId: selectedDimension, // Always include dimension
     };
 
@@ -320,13 +338,13 @@ const StcoksBricks = () => {
     //   dimensionMasterId: selectedDimension,
     // }
 
-    PostDataRequest("production/create", requestBody, 'default')
-      .then(async (res) => {
+    PostDataRequest('production/create', requestBody, 'default')
+      .then(async res => {
         if (res?.status === 200 || res?.status === 201) {
           //           // added popup message
-          console.log("save stocke data :", res)
-         // Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
-          setLoading(true)
+          console.log('save stocke data :', res);
+          // Alert.alert("Success", "Stock has been added successfully!", [{ text: "OK" }]);
+          setLoading(true);
           setShowModal(false);
           setOpenModal(false);
           setSelectedProduct(null);
@@ -337,58 +355,54 @@ const StcoksBricks = () => {
           getStock(); // Refresh stock data
           bottomSheetRef.current?.close(); // Open the BottomSheet
 
-                     Toast.show({
-                              type: 'success',
-                              text1: "Success",
-                              text2: "Stock has been added successfully!",
-                            });
+          Toast.show({
+            type: 'success',
+            text1: 'Success',
+            text2: 'Stock has been added successfully!',
+          });
         }
       })
-      .catch((err) => {
+      .catch(err => {
         handleApiError(err);
         console.error(err);
-          Toast.show({
-                        type: 'error',
-                        text1: err,
-                        text2: '"Failed to add stock. Please try again."',
-                      });
-       // Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
+        Toast.show({
+          type: 'error',
+          text1: err,
+          text2: '"Failed to add stock. Please try again."',
+        });
+        // Alert.alert("Error", "Failed to add stock. Please try again.", [{ text: "OK" }]);
       })
       .finally(() => {
         setLoading(false);
       });
   };
 
-
-
   // Transform branches data for dropdown
-  const branchesData = branchesList?.map(branch => ({
-    label: branch.branchName,
-    value: branch.id
-  })) || [];
+  const branchesData =
+    branchesList?.map(branch => ({
+      label: branch.branchName,
+      value: branch.id,
+    })) || [];
 
-
-
-  const renderStockItem = (item) => {
-    const stockValue = selectedUnit === 'UNIT' ?
-      item.manualStockInCft :
-      item.manualStock;
+  const renderStockItem = item => {
+    const stockValue =
+      selectedUnit === 'UNIT' ? item.manualStockInCft : item.manualStock;
 
     const backgroundColor = item.status === 'ACTIVE' ? '#08776E' : 'white';
     const textColor = item.status === 'ACTIVE' ? 'white' : '#333';
 
     return (
-      <View style={[styles.stockCard, { backgroundColor }]}>
-        <Text style={[styles.productName, { color: textColor }]}>
+      <View style={[styles.stockCard, {backgroundColor}]}>
+        <Text style={[styles.productName, {color: textColor}]}>
           {item.productName}
         </Text>
-        <Text style={[styles.subproductName, { color: textColor }]}>
+        <Text style={[styles.subproductName, {color: textColor}]}>
           {item.subcategoryName}
         </Text>
-        <Text style={[styles.subproductName, { color: textColor }]}>
+        <Text style={[styles.subproductName, {color: textColor}]}>
           {item.dimensionValue}
         </Text>
-        <Text style={[styles.stockValue, { color: textColor }]}>
+        <Text style={[styles.stockValue, {color: textColor}]}>
           {stockValue?.toFixed(0) || 0} {selectedUnit.toLowerCase()}
         </Text>
       </View>
@@ -400,7 +414,6 @@ const StcoksBricks = () => {
     return (
       <View style={styles.scrollContainer}>
         <View style={styles.container}>
-
           <View style={styles.headerContainer}>
             <Text style={styles.headerTitle}>
               All Products - {stocks.value.length}
@@ -409,22 +422,31 @@ const StcoksBricks = () => {
               <TouchableOpacity
                 style={[
                   styles.unitButton,
-                  selectedUnit === 'UNIT' && styles.selectedUnit
+                  selectedUnit === 'UNIT' && styles.selectedUnit,
                 ]}
-                onPress={() => setSelectedUnit('UNIT')}
-              >
-                <Text style={selectedUnit === 'UNIT' ? styles.selectedUnitText : styles.unitText}>
+                onPress={() => setSelectedUnit('UNIT')}>
+                <Text
+                  style={
+                    selectedUnit === 'UNIT'
+                      ? styles.selectedUnitText
+                      : styles.unitText
+                  }>
                   UNIT
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
                   styles.unitButton,
-                  selectedUnit === 'BUNDLE' && styles.selectedUnit
+                  selectedUnit === 'BUNDLE' && styles.selectedUnit,
                 ]}
-              //onPress={() => setSelectedUnit('BUNDLE')}
+                //onPress={() => setSelectedUnit('BUNDLE')}
               >
-                <Text style={selectedUnit === 'BUNDLE' ? styles.selectedUnitText : styles.unitText}>
+                <Text
+                  style={
+                    selectedUnit === 'BUNDLE'
+                      ? styles.selectedUnitText
+                      : styles.unitText
+                  }>
                   BUNDLE
                 </Text>
               </TouchableOpacity>
@@ -437,36 +459,45 @@ const StcoksBricks = () => {
                 Dimensions();
 
                 // setShowModal(true);
-                setOpenModal(true)
-                setOpenSheet("AddStock");
+                setOpenModal(true);
+                setOpenSheet('AddStock');
                 bottomSheetRef.current?.expand(); // Open the BottomSheet
-              }}
-            >
+              }}>
               <Text style={styles.addButtonText}>+</Text>
             </TouchableOpacity>
-
           </View>
 
-
-          <ScrollView contentContainerStyle={{ paddingBottom: 120 }}
-            showsVerticalScrollIndicator={false}  
+          <FlatList
+            data={stocks.value}
+            renderItem={({item}) => (
+              <View style={styles.gridItem}>{renderStockItem(item)}</View>
+            )}
+            keyExtractor={item => item.id.toString()}
+            numColumns={2}
+            initialNumToRender={10}
+            maxToRenderPerBatch={5}
+            windowSize={10}
+            removeClippedSubviews={true}
+            getItemLayout={(data, index) => ({
+              length: 116, // 100 height + 16 marginBottom
+              offset: 116 * Math.floor(index / 2),
+              index,
+            })}
+            contentContainerStyle={{paddingBottom: 120}}
+            columnWrapperStyle={{
+              justifyContent: 'space-between',
+              paddingHorizontal: 0, // Match original layout
+            }}
+            showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={['#08776E']} // Android
-                tintColor="#08776E" // iOS
+                colors={['#08776E']}
+                tintColor="#08776E"
               />
             }
-            >
-            <View style={styles.gridContainer}>
-              {stocks.value.map((item, index) => (
-                <View key={item.id} style={styles.gridItem}>
-                  {renderStockItem(item)}
-                </View>
-              ))}
-            </View>
-          </ScrollView>
+          />
         </View>
       </View>
     );
@@ -474,8 +505,8 @@ const StcoksBricks = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-       <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.safeArea} >
-      {/* <ImageBackground
+      <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.safeArea}>
+        {/* <ImageBackground
         source={{ uri: 'bricksbg' }}
         style={{ width: '100%', height: '100%' }}
         resizeMode="stretch"
@@ -498,19 +529,19 @@ const StcoksBricks = () => {
           </View>
         )}
 
-
         {showDropdown && !selectedBranch ? (
-          <Text style={styles.messageText}>Please select a branch to view stock data</Text>
+          <Text style={styles.messageText}>
+            Please select a branch to view stock data
+          </Text>
         ) : (
           renderStockGrid()
         )}
-</LinearGradient>
+      </LinearGradient>
       {/* </ImageBackground> */}
 
       {/*--------------------------------------------bottom sheet section------------------------------------- */}
       {openModal && (
         <>
-
           <View style={styles.overlay}>
             <Pressable
               style={styles.transparentBackground}
@@ -518,7 +549,8 @@ const StcoksBricks = () => {
                 setIsSheetOpen(false);
                 setOpenModal(false);
                 bottomSheetRef.current?.close();
-              }} />
+              }}
+            />
           </View>
 
           <BottomSheet
@@ -526,8 +558,8 @@ const StcoksBricks = () => {
             index={1}
             snapPoints={snapPoints}
             handleComponent={null}
-            style={{ paddingHorizontal: 15 }}
-            onChange={(index) => {
+            style={{paddingHorizontal: 15}}
+            onChange={index => {
               if (index === -1) {
                 setOpenModal(false);
                 setIsSheetOpen(false);
@@ -551,31 +583,54 @@ const StcoksBricks = () => {
               </TouchableOpacity> */}
             </View>
 
-
-            <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
-
+            <BottomSheetScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.sheetscroll}>
               {/* add this to code */}
-              <View style={{ paddingHorizontal: 5, backgroundColor: "transparent", paddingBottom: 50 }}>
+              <View
+                style={{
+                  paddingHorizontal: 5,
+                  backgroundColor: 'transparent',
+                  paddingBottom: 50,
+                }}>
                 <Text style={modalStyles.label}>Select a product *</Text>
                 <Dropdown
-                  style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-                  data={products.map(product => ({ label: product.productName, value: product.productMasterId }))}
+                  style={[
+                    modalStyles.dropdown,
+                    {
+                      borderWidth: 1.5,
+                      borderColor: '#4E4B6659',
+                      borderRadius: 25,
+                    },
+                  ]}
+                  data={products.map(product => ({
+                    label: product.productName,
+                    value: product.productMasterId,
+                  }))}
                   labelField="label"
                   valueField="value"
                   placeholder="Select product"
                   value={selectedProduct}
                   onChange={item => {
                     setSelectedProduct(item.value);
-                    const selectedProductData = products.find(p => p.productMasterId === item.value);
-                    setHasSubcategories(selectedProductData?.subCategoryExists === 'yes');
+                    const selectedProductData = products.find(
+                      p => p.productMasterId === item.value,
+                    );
+                    setHasSubcategories(
+                      selectedProductData?.subCategoryExists === 'yes',
+                    );
                     if (selectedProductData?.subCategoryExists === 'yes') {
-                      GetDataRequest(`productSubcategoryMaster/allProductSubcategoryMasters/${item.value}`, null, 'default')
-                        .then(async (res) => {
+                      GetDataRequest(
+                        `productSubcategoryMaster/allProductSubcategoryMasters/${item.value}`,
+                        null,
+                        'default',
+                      )
+                        .then(async res => {
                           if (res?.status === 200 || res?.status === 201) {
                             setSubcategories(res.data);
                           }
                         })
-                        .catch((err) => {
+                        .catch(err => {
                           handleApiError(err);
                           console.error(err);
                         });
@@ -590,8 +645,18 @@ const StcoksBricks = () => {
                   <>
                     <Text style={modalStyles.label}>Select Subcategory *</Text>
                     <Dropdown
-                      style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
-                      data={subcategories.map(sub => ({ label: sub.subcategoryName, value: sub.id }))}
+                      style={[
+                        modalStyles.dropdown,
+                        {
+                          borderWidth: 1.5,
+                          borderColor: '#4E4B6659',
+                          borderRadius: 25,
+                        },
+                      ]}
+                      data={subcategories.map(sub => ({
+                        label: sub.subcategoryName,
+                        value: sub.id,
+                      }))}
                       labelField="label"
                       valueField="value"
                       placeholder="Select subcategory"
@@ -606,10 +671,20 @@ const StcoksBricks = () => {
 
                 <Text style={modalStyles.label}>Select Dimensions *</Text>
                 <Dropdown
-                  style={[modalStyles.dropdown, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                  style={[
+                    modalStyles.dropdown,
+                    {
+                      borderWidth: 1.5,
+                      borderColor: '#4E4B6659',
+                      borderRadius: 25,
+                    },
+                  ]}
                   data={dimensions
                     .filter(dim => dim.dimensionStatus === 'ACTIVE')
-                    .map(dim => ({ label: dim.dimensionValue, value: dim.dimensionMasterId }))}
+                    .map(dim => ({
+                      label: dim.dimensionValue,
+                      value: dim.dimensionMasterId,
+                    }))}
                   labelField="label"
                   valueField="value"
                   placeholder="Select dimensions"
@@ -622,9 +697,16 @@ const StcoksBricks = () => {
 
                 <Text style={modalStyles.label}>Quantity (In BUNDLE) *</Text>
                 <TextInput
-                  style={[modalStyles.input, { borderWidth: 1.5, borderColor: "#4E4B6659", borderRadius: 25 }]}
+                  style={[
+                    modalStyles.input,
+                    {
+                      borderWidth: 1.5,
+                      borderColor: '#4E4B6659',
+                      borderRadius: 25,
+                    },
+                  ]}
                   value={quantity}
-                  onChangeText={(v) => {
+                  onChangeText={v => {
                     setError('');
                     const sanitizedValue = v.replace(/[^0-9.]/g, '');
                     const parts = sanitizedValue.split('.');
@@ -639,7 +721,10 @@ const StcoksBricks = () => {
                       validValue = `${parts[0]}.${parts[1]}`;
                     }
 
-                    if (validValue === '' || /^\d{1,5}(\.\d{0,2})?$/.test(validValue)) {
+                    if (
+                      validValue === '' ||
+                      /^\d{1,5}(\.\d{0,2})?$/.test(validValue)
+                    ) {
                       setQuantity(validValue);
                     }
                   }}
@@ -647,7 +732,9 @@ const StcoksBricks = () => {
                   placeholder="Enter quantity"
                 />
 
-                {error ? <Text style={modalStyles.errorText}>{error}</Text> : null}
+                {error ? (
+                  <Text style={modalStyles.errorText}>{error}</Text>
+                ) : null}
 
                 <TouchableOpacity
                   style={modalStyles.saveButton}
@@ -658,7 +745,7 @@ const StcoksBricks = () => {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  style={[modalStyles.closeButton, { marginBottom: 20 }]}
+                  style={[modalStyles.closeButton, {marginBottom: 20}]}
                   onPress={() => {
                     setOpenModal(false);
                     setSelectedProduct(null);
@@ -666,31 +753,14 @@ const StcoksBricks = () => {
                     setSelectedDimension(null);
                     setQuantity('');
                     setError('');
-                  }}
-                >
+                  }}>
                   <Text style={modalStyles.closeButtonText}>CLOSE</Text>
                 </TouchableOpacity>
-
               </View>
-
-
-
-
             </BottomSheetScrollView>
           </BottomSheet>
         </>
       )}
-
-
-
-
-
-
-
-
-
-
-
     </SafeAreaView>
   );
 };
@@ -731,7 +801,7 @@ const modalStyles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 8,
     // color: '#666',
-    color: "#4E4B66"
+    color: '#4E4B66',
   },
   dropdown: {
     height: 48,
@@ -744,7 +814,7 @@ const modalStyles = StyleSheet.create({
     height: 48,
     backgroundColor: '#F5F5F5',
     borderRadius: 8,
-    color:'#000',
+    color: '#000',
     padding: 12,
     marginBottom: 24,
   },
@@ -768,13 +838,13 @@ const modalStyles = StyleSheet.create({
   closeButton: {
     padding: 16,
     alignItems: 'center',
-    backgroundColor: "red",
-    borderRadius: 10
+    backgroundColor: 'red',
+    borderRadius: 10,
   },
   closeButtonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: "700"
+    fontWeight: '700',
   },
 });
 const styles = StyleSheet.create({
@@ -836,19 +906,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   productName: {
-    
     fontSize: 16,
     fontWeight: 'bold',
-     flexWrap:'wrap'
+    flexWrap: 'wrap',
   },
   subproductName: {
-    paddingVertical:5,
+    paddingVertical: 5,
     fontSize: 16,
-    flexWrap:'wrap'
+    flexWrap: 'wrap',
   },
   stockValue: {
     fontSize: 14,
-    paddingVertical:5,
+    paddingVertical: 5,
   },
   dropdownContainer: {
     padding: 16,
@@ -859,7 +928,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: "gray"
+    borderColor: 'gray',
     // shadowColor: '#000',
     // shadowOffset: {
     //   width: 0,
@@ -896,13 +965,13 @@ const styles = StyleSheet.create({
     // backgroundColor:"green"
   },
   overlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent overlay
-    justifyContent: "flex-end", // Ensures BottomSheet stays at the bottom
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent overlay
+    justifyContent: 'flex-end', // Ensures BottomSheet stays at the bottom
   },
   transparentBackground: {
     flex: 1, // Takes full space above the BottomSheet
@@ -919,7 +988,7 @@ const styles = StyleSheet.create({
     fontSize: 25,
     fontWeight: 'bold',
     color: 'white',
-    color: "black"
+    color: 'black',
   },
   modalHeader: {
     flexDirection: 'row',
