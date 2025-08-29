@@ -24,7 +24,7 @@ import {
   setSelectedVehicle,
   clearVehicleType,
 } from '../../Redux/slices/VehicleSlice';
-import {ScrollView} from 'react-native-gesture-handler';
+import {FlatList, ScrollView} from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import {SvgUri} from 'react-native-svg';
 
@@ -329,7 +329,7 @@ const Vehicles = () => {
         </View>
 
         <View style={styles.vehicleTypeGrid}>
-          <FlashList
+          <FlatList
             data={Object.entries(vehicleTypeMapping)}
             renderItem={({item: [type, details]}) => (
               <VehicleCard
@@ -368,7 +368,7 @@ const Vehicles = () => {
   return (
     <View style={styles.container}>
       <Loading loading={isLoading && !refreshing} />
-      <FlashList
+      <FlatList
         data={searchFilteredVehicles}
         renderItem={renderVehicleItem}
         estimatedItemSize={56}

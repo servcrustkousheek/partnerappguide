@@ -163,7 +163,7 @@ export default NotificationsScreen;
 const styles = StyleSheet.create({
   header: {
     width: SCREEN_WIDTH,
-    height: Platform.OS === "ios" ? SCREEN_HEIGHT * 0.1 : 60,
+    height: Platform.OS === "ios" ? SCREEN_HEIGHT * 0.1 : SCREEN_HEIGHT*0.15,
     backgroundColor: 'transparent',
     flexDirection: "row",
     alignItems: Platform.OS === "ios" ? "flex-end" : "center",

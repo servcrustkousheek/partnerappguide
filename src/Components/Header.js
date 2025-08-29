@@ -101,7 +101,7 @@ const Header = props => {
     <>
     
       <StatusBar barStyle="dark-content" />
-      <SafeAreaView>
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#FFFFFF' }}>
       <View style={styles.headerContainer}>
         {['dashboard', 'myOrders', 'sales', 'vehicles', 'stocks'].includes(
           route?.name,

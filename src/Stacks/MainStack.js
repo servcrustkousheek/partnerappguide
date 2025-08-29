@@ -1,4 +1,6 @@
 import React from 'react';
+import { SafeAreaView, View, Text, TouchableOpacity } from 'react-native';
+
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {
   CancelledBricksSales,
@@ -15,6 +17,7 @@ import {
   PlacedOnlineSales,
   Profile,
   Master,
+  SettlePage,
   NotificationScreen,
   TripDetails,
   Vehicles,
@@ -45,6 +48,41 @@ const MainStack = () => {
             contentStyle: {backgroundColor: BRANDCOLOR},
           }}
         />
+          <Stack.Screen
+          name="settlepage"
+          component={SettlePage}
+         options={({ navigation }) => ({
+    header: () => (
+      <SafeAreaView style={{ backgroundColor: 'purple' }}>
+  <View
+    style={{
+      height: 56,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    {/* Back Button (left aligned) */}
+    <TouchableOpacity
+      onPress={() => navigation.goBack()}
+      style={{ position: 'absolute', left: 15, padding: 8 }}
+    >
+      <Text style={{ color: 'white' }}>Back</Text>
+    </TouchableOpacity>
+
+    {/* Center Title */}
+    <Text style={{ color: 'white', fontSize: 18, textAlign: 'center' }}>
+      My Custom Header
+    </Text>
+  </View>
+</SafeAreaView>
+
+
+    ),
+    contentStyle: { backgroundColor: BRANDCOLOR },
+  })}
+        />
+
           <Stack.Screen
           name="NotificationScreen"
           component={NotificationScreen}

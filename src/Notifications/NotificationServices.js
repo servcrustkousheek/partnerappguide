@@ -22,7 +22,6 @@ export const getFCMToken = async () => {
     if (!token) {
       try {
         
-        const APNSToken=await messaging().registerDeviceForRemoteMessages()
         const APNTokenIOS=await messaging().getAPNSToken();
         const FcmToken = await messaging().getToken();
         console.log(APNTokenIOS,"hello")
