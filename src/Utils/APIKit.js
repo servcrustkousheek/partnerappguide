@@ -1,16 +1,20 @@
-
-
 // APIKit.js
 import axios from 'axios';
 import {getCredentials} from './RefreshToken';
 import Toast from 'react-native-toast-message';
-import {URI, ONBOARDING_AUTH_URL, OMS_NOAUTH_URL} from '../../env-var';
+import {
+  URI,
+  ONBOARDING_AUTH_URL,
+  OMS_NOAUTH_URL,
+  REWARD_URL,
+} from '../../env-var';
 
 // Debug log available URLs
 console.log('Available URLs:', {
   URI,
   ONBOARDING_AUTH_URL,
   OMS_NOAUTH_URL,
+  REWARD_URL,
 });
 
 // Create separate axios instances for different endpoints
@@ -30,17 +34,20 @@ const APIKit = {
   default: null,
   onboard: null,
   noAuth: null,
+  reward: null,
 };
 
 try {
   APIKit.default = createAxiosInstance(URI);
   APIKit.onboard = createAxiosInstance(ONBOARDING_AUTH_URL);
   APIKit.noAuth = createAxiosInstance(OMS_NOAUTH_URL);
+  APIKit.reward = createAxiosInstance(REWARD_URL);
 
   console.log('APIKit instances created:', {
     default: !!APIKit.default,
     onboard: !!APIKit.onboard,
     noAuth: !!APIKit.noAuth,
+    reward: !!APIKit.reward,
   });
 } catch (error) {
   console.error('Error creating APIKit instances:', error);
@@ -95,6 +102,7 @@ const getAuthHeaders = async () => {
     console.log('data : token :: ', cred);
     console.log('Retrieved credentials:', cred ? 'Found' : 'Not found');
     console.log(cred, 'accessToken');
+    console.log('id', cred?.token);
 
     // if (!cred) {
     //   throw new Error('APIKIT GET CREDENTIALS ERROR OCCURRED');
@@ -105,6 +113,7 @@ const getAuthHeaders = async () => {
       Accept: 'application/json',
       'Content-Type': 'application/json',
       Authorization: `Bearer ${cred?.token}`,
+      // Authorization: `Bearer token=${cred?.token}`,npm
       logoutInfo: cred?.Accesstoken,
       Parameter1: `Partner_${cred?.id}`,
     };
@@ -136,7 +145,10 @@ const getAPIInstance = endpoint => {
     console.log('Using noAuth instance');
     return 'noAuth';
   }
-
+  if (endpoint.toLowerCase().includes('reward')) {
+    console.log('Using reward instance');
+    return 'reward';
+  }
   console.log('Using default instance');
   return 'default';
 };

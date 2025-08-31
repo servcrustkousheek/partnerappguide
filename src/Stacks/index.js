@@ -14,6 +14,7 @@ export {default as DashBoard} from '../Pages/DashBoardScreens/DashBoard';
 
 // Profile
 export {default as Profile} from '../Pages/Profile/Profile';
+export {default as Rewards} from '../Pages/Profile/Rewards';
 export {default as NotificationScreen} from '../Pages/NotificationScreen/NotificationScreen'
 
 // Tabs
@@ -38,3 +39,4 @@ export {default as ConfirmedBricksSales} from '../Pages/Sales/BricksOnlineSales/
 export {default as DispatchBricksSales} from '../Pages/Sales/BricksOnlineSales/DispatchBricks';
 export {default as DeliveredBricksSales} from '../Pages/Sales/BricksOnlineSales/DeliveredBricks';
 export {default as CancelledBricksSales} from '../Pages/Sales/BricksOnlineSales/CancelledBricks';
+ 

@@ -19,6 +19,7 @@ import {
   TripDetails,
   Vehicles,
   ViewDocuments,
+  Rewards,
 } from './index';
 import {BRANDCOLOR} from '../Utils/Colors';
 
@@ -45,7 +46,15 @@ const MainStack = () => {
             contentStyle: {backgroundColor: BRANDCOLOR},
           }}
         />
-          <Stack.Screen
+        <Stack.Screen
+          name="Rewards"
+          component={Rewards}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        <Stack.Screen
           name="NotificationScreen"
           component={NotificationScreen}
           options={{
