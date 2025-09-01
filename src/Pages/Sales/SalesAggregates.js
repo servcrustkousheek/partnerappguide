@@ -1145,6 +1145,26 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
+    // tabItem: {
+    //   height: 40,
+    //   width: SCREEN_WIDTH / 2.3,
+    //   alignItems: 'center',
+    //   flexDirection: 'row',
+    //   borderRadius: 10,
+    //   borderWidth: 0.5,
+    //   borderColor: '#B6B0B0',
+    //   justifyContent: 'space-around',
+    //   paddingHorizontal: 5,
+    // },
+
+  //    tabBar: {
+  //   flexDirection: 'row',
+  //   backgroundColor: 'white',
+  //   paddingVertical: 10,
+  //   justifyContent: 'space-between',
+  //   paddingHorizontal: 16,
+  // },
+
 });
 
 export default SalesAggregates;

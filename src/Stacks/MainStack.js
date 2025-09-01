@@ -18,12 +18,15 @@ import {
   Profile,
   Master,
   SettlePage,
+  PaymentSettle,
+  CustomerOrders,
   NotificationScreen,
   TripDetails,
   Vehicles,
   ViewDocuments,
 } from './index';
 import {BRANDCOLOR} from '../Utils/Colors';
+import { SvgUri } from 'react-native-svg';
 
 const Stack = createNativeStackNavigator();
 const MainStack = () => {
@@ -53,7 +56,7 @@ const MainStack = () => {
           component={SettlePage}
          options={({ navigation }) => ({
     header: () => (
-      <SafeAreaView style={{ backgroundColor: 'purple' }}>
+      <SafeAreaView style={{ backgroundColor: '#148B7E' }}>
   <View
     style={{
       height: 56,
@@ -67,12 +70,19 @@ const MainStack = () => {
       onPress={() => navigation.goBack()}
       style={{ position: 'absolute', left: 15, padding: 8 }}
     >
-      <Text style={{ color: 'white' }}>Back</Text>
+       <SvgUri
+                      uri={
+                       'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrowbackwhite.svg'
+                      }
+                      height={22}
+                      width={22}
+                      resizeMode="contain"
+                    />
     </TouchableOpacity>
 
     {/* Center Title */}
-    <Text style={{ color: 'white', fontSize: 18, textAlign: 'center' }}>
-      My Custom Header
+    <Text style={{ color: 'white', fontSize: 20, textAlign: 'center' }}>
+      Customer Order History
     </Text>
   </View>
 </SafeAreaView>
@@ -81,6 +91,61 @@ const MainStack = () => {
     ),
     contentStyle: { backgroundColor: BRANDCOLOR },
   })}
+        />
+
+        
+
+
+
+         <Stack.Screen
+          name="customerOrders"
+          component={CustomerOrders}
+         options={({ navigation }) => ({
+    header: () => (
+      <SafeAreaView style={{ backgroundColor: 'white' }}>
+  <View
+    style={{
+      height: 56,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    {/* Back Button (left aligned) */}
+    <TouchableOpacity
+      onPress={() => navigation.goBack()}
+      style={{ position: 'absolute', left: 15, padding: 8 }}
+    >
+      {/* <Text style={{ color: 'white' }}>Back</Text> */}
+        <SvgUri
+                      uri={
+                        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
+                      }
+                      height={26}
+                      width={26}
+                      resizeMode="contain"
+                    />
+    </TouchableOpacity>
+
+    {/* Center Title */}
+    <Text style={{ color: '#333333', fontSize: 20, textAlign: 'center' }}>
+      Customer Order History
+    </Text>
+  </View>
+</SafeAreaView>
+
+
+    ),
+    contentStyle: { backgroundColor: BRANDCOLOR },
+  })}
+        />
+           <Stack.Screen
+          name="paymentsettle"
+          component={PaymentSettle}
+          options={{
+            headerShown: false,
+            contentStyle: {backgroundColor: BRANDCOLOR},
+          }}
         />
 
           <Stack.Screen

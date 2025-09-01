@@ -16,7 +16,8 @@ export {default as DashBoard} from '../Pages/DashBoardScreens/DashBoard';
 export {default as Profile} from '../Pages/Profile/Profile';
 export {default as NotificationScreen} from '../Pages/NotificationScreen/NotificationScreen';
 export {default as SettlePage} from '../Pages/Sales/SettlePage';
-
+export {default as CustomerOrders} from '../Pages/Sales/CustomerOrders';
+export {default as PaymentSettle} from '../Pages/Sales/PaymentSettle'
 // Tabs
 export {default as AllOrdersTab} from '../Tabs/AllOrdersTab';
 export {default as DashBoardTab} from '../Tabs/DashBoardTab';
