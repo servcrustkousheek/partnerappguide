@@ -24,6 +24,7 @@ import {
   TripDetails,
   Vehicles,
   ViewDocuments,
+  Rewards,
 } from './index';
 import {BRANDCOLOR} from '../Utils/Colors';
 import { SvgUri } from 'react-native-svg';
@@ -149,6 +150,14 @@ const MainStack = () => {
         />
 
           <Stack.Screen
+          name="Rewards"
+          component={Rewards}
+          options={{
+            headerShown: false,
+          }}
+        />
+
+        <Stack.Screen
           name="NotificationScreen"
           component={NotificationScreen}
           options={{

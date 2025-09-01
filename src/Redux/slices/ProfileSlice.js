@@ -1,62 +1,162 @@
-import { createSlice } from '@reduxjs/toolkit';
-import { GetDataRequest } from '../../Utils/APIKit';
+// src/redux/slices/rewardSlice.js
+import {createSlice} from '@reduxjs/toolkit';
+import {Linking} from 'react-native';
+import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
 
 const slice = createSlice({
-    name: 'Auth',
-    initialState: {
-        isLoading: false,
-        error: null,
-        rewardShow: false,
-        rewardsData: []
-
+  name: 'rewards',
+  initialState: {
+    error: null,
+    rewardsData: [],
+    filterRewardsData: [],
+    rewardsError: null,
+    filterRewardsError: null,
+    rewardsLoaded: false,
+    filterRewardsLoaded: false,
+    Linking: false,
+  },
+  reducers: {
+    startRewardsLoading(state) {
+      state.rewardsLoaded = true;
     },
-    reducers: {
-        startLoading(state) {
-            state.isLoading = true;
-        },
-        // Stop LOADING
-        stopLoading(state) {
-            state.isLoading = false;
-        },
-
-        // HAS ERROR
-        hasError(state, action) {
-            state.isLoading = false;
-            state.error = action.payload;
-        },
-        showRewardSuccess(state, action) {
-            state.rewardShow = action.payload
-        },
-        rewardDataSuccess(state, action) {
-            state.rewardsData = action.payload
-        }
-
-
+    stopRewardsLoading(state) {
+      state.rewardsLoaded = false;
     },
+    startfilterRewardsLoading(state) {
+      state.filterRewardsLoaded = true;
+    },
+    stopfilterRewardsLoading(state) {
+      state.filterRewardsLoaded = false;
+    },
+
+    rewardData(state, action) {
+      state.isLoading = false;
+      state.rewardsData = action.payload;
+    },
+
+    filterRewardData(state, action) {
+      state.isLoading = false;
+      state.filterRewardsData = action.payload;
+    },
+
+    resetFilterRewards(state) {
+      state.filterRewardsData = [];
+    },
+
+    rewardDataError(state, action) {
+      state.isLoading = false;
+      state.rewardsError = action.payload;
+    },
+
+    filterRewardDataError(state, action) {
+      state.isLoading = false;
+      state.filterRewardsError = action.payload;
+    },
+    redeemRewardError(state, action) {
+      state.isLoading = false;
+      state.error = action.payload;
+    },
+    startLoading(state) {
+      state.Linking = true;
+    },
+    stopLoading(state) {
+      state.Linking = false;
+    },
+  },
 });
 
 export const {
-    startLoading,
-    stopLoading,
-    hasError,
-    showRewardSuccess,
-    rewardDataSuccess
-
+  startLoading,
+  stopLoading,
+  hasError,
+  rewardData,
+  filterRewardData,
+  resetFilterRewards,
+  rewardDataError,
+  filterRewardDataError,
+  startRewardsLoading,
+  stopRewardsLoading,
+  startfilterRewardsLoading,
+  stopfilterRewardsLoading,
+  redeemRewardError,
 } = slice.actions;
 
-// export const fetchData = (path, params = {}, service = null) => (dispatch) => {
-//   dispatch(startLoading());
-
-//   return GetDataRequest(path, params, service)
-//     .then((response) => {
-//       dispatch(fetchDataSuccess(response.data));
-//       return { status: 'SUCCESS', data: response.data }; // Return success with data
-//     })
-//     .catch((error) => {
-//       const errorMessage = error.response?.data || error.message;
-//       dispatch(fetchDataFailure(errorMessage));
-//       return { status: 'ERROR', error: errorMessage }; // Return error with message
-//     });
-// };
-
 export default slice.reducer;
+
+export const fetchRewardsData = () => async dispatch => {
+  try {
+    dispatch(startRewardsLoading());
+
+    const res = await PostDataRequest(
+      'referralPointsRedemptions/operatorRewards',
+      null,
+      'reward',
+    );
+    console.log('fetchRewardsData res', res.data);
+
+    if (res && (res.status === 200 || res.status === 201)) {
+      if (res.data) {
+        dispatch(rewardData(res.data));
+      }
+    } else {
+      dispatch(rewardDataError('Unexpected response'));
+    }
+  } catch (err) {
+    dispatch(rewardDataError(err.response?.data || err.message));
+    console.log(err.response?.data || err.message);
+  } finally {
+    dispatch(stopRewardsLoading());
+  }
+};
+
+export const fetchRewardsByDate = payload => async dispatch => {
+  try {
+    dispatch(startfilterRewardsLoading());
+    const res = await PostDataRequest(
+      'referralPointsRedemptions/operatorRewardsBreakup',
+      payload,
+      'reward',
+    );
+
+    if (res && (res.status === 200 || res.status === 201)) {
+      console.log('fetchRewardsByDate res', res.data);
+
+      if (res.data) {
+        dispatch(filterRewardData(res.data));
+      }
+    } else {
+      dispatch(filterRewardDataError('Unexpected response'));
+    }
+  } catch (err) {
+    dispatch(filterRewardDataError(err.response?.data || err.message));
+    console.log(err.response?.data || err.message);
+  } finally {
+    dispatch(stopfilterRewardsLoading());
+  }
+};
+
+export const redeemReward = plinkId => async dispatch => {
+  try {
+    dispatch(startLoading());
+
+    const res = await GetDataRequest(
+      `salesmarketing/Mason/payoutLinkDetails/${plinkId}`,
+      null,
+      'reward',
+    );
+
+    console.log('res get mapping redeem reward', res.data.redeemUrl);
+    if (res.data.redeemUrl) {
+      Linking.openURL(res.data.redeemUrl).catch(err => {
+        console.error('Failed to open URL:', err);
+      });
+    } else {
+      console.warn('redeemUrl not found in response');
+    }
+  } catch (err) {
+    console.error('redeemReward error', err);
+    dispatch(redeemRewardError(err.response?.data || err.message));
+  } finally {
+    dispatch(stopLoading());
+  }
+};

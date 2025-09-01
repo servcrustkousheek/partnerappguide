@@ -18,6 +18,8 @@ export {default as NotificationScreen} from '../Pages/NotificationScreen/Notific
 export {default as SettlePage} from '../Pages/Sales/SettlePage';
 export {default as CustomerOrders} from '../Pages/Sales/CustomerOrders';
 export {default as PaymentSettle} from '../Pages/Sales/PaymentSettle'
+export {default as Rewards} from '../Pages/Profile/Rewards';
+
 // Tabs
 export {default as AllOrdersTab} from '../Tabs/AllOrdersTab';
 export {default as DashBoardTab} from '../Tabs/DashBoardTab';
@@ -40,3 +42,4 @@ export {default as ConfirmedBricksSales} from '../Pages/Sales/BricksOnlineSales/
 export {default as DispatchBricksSales} from '../Pages/Sales/BricksOnlineSales/DispatchBricks';
 export {default as DeliveredBricksSales} from '../Pages/Sales/BricksOnlineSales/DeliveredBricks';
 export {default as CancelledBricksSales} from '../Pages/Sales/BricksOnlineSales/CancelledBricks';
+ 

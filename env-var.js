@@ -31,6 +31,8 @@ const ENV = {
       'https://dot7zrbnpa.execute-api.ap-south-1.amazonaws.com/prestaging/onboarding',
     OMS_NOAUTH_URL:
       'https://7bq42679v1.execute-api.ap-south-1.amazonaws.com/prestaging/omsNoAuth',
+    REWARD_URL:
+      'https://709vsffbmd.execute-api.ap-south-1.amazonaws.com/prestaging/rewards',
   },
   STAGING: {
     USER_POOL_ID: 'ap-south-1_xdzx1UnxD',
@@ -40,6 +42,8 @@ const ENV = {
       'https://uahq9snbx9.execute-api.ap-south-1.amazonaws.com/staging/onboarding',
     OMS_NOAUTH_URL:
       'https://1uxgot3dne.execute-api.ap-south-1.amazonaws.com/staging/omsNoAuth',
+        REWARD_URL:
+      'https://5se61s66wl.execute-api.ap-south-1.amazonaws.com/staging/rewards',
     //pre-staging
     // USER_POOL_ID: 'ap-south-1_83Uv3JSaZ',
     // CLIENT_ID: '7cf5to5s6hvfo6hkh01lr2g8s6',
@@ -57,6 +61,8 @@ const ENV = {
       'https://21m3itjn9b.execute-api.ap-south-1.amazonaws.com/preprod/onboarding',
     OMS_NOAUTH_URL:
       'https://pnyye12wsg.execute-api.ap-south-1.amazonaws.com/preprod/omsNoAuth',
+          REWARD_URL:
+      'https://xcidgchjh6.execute-api.ap-south-1.amazonaws.com/preprod/rewards',
   },
   PRODUCTION: {
     USER_POOL_ID: 'ap-south-1_eMTkNAqcy',
@@ -66,6 +72,8 @@ const ENV = {
       'https://zt5799xb91.execute-api.ap-south-1.amazonaws.com/prod/onboarding',
     OMS_NOAUTH_URL:
       'https://zt5799xb91.execute-api.ap-south-1.amazonaws.com/prod/onboardingNoAuth',
+          REWARD_URL:
+      'https://bac4bd08g5.execute-api.ap-south-1.amazonaws.com/prod/rewards',
   },
   SANDBOX: {
     USER_POOL_ID: 'ap-south-1_eDErxNLoB',
@@ -88,6 +96,7 @@ export const {
   URI,
   ONBOARDING_AUTH_URL,
   OMS_NOAUTH_URL,
+  REWARD_URL,
 } = currentEnv;
 
 // Optional: Export a function to get the current environment name
