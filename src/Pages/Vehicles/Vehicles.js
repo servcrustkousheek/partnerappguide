@@ -11,7 +11,6 @@ import {
   Platform,
   Image,
 } from 'react-native';
-import {FlashList} from '@shopify/flash-list';
 import {Dropdown} from 'react-native-element-dropdown';
 import CustomModal from '../../Components/CustomModal';
 import {useDispatch, useSelector} from 'react-redux';

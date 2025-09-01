@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {
   View,
   Text,
@@ -14,31 +14,38 @@ import {
   Alert,
   Linking,
   SafeAreaView,
-  RefreshControl
+  RefreshControl,
 } from 'react-native';
-import { useSelector, useDispatch } from 'react-redux';
-import { GetDataRequest, PostDataRequest } from '../../Utils/APIKit';
-import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
-import Toast from "react-native-toast-message";
-import { Dropdown } from 'react-native-element-dropdown';
+import {useSelector, useDispatch} from 'react-redux';
+import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
+import {GetBranchesList} from '../../Redux/slices/DashboardSlice';
+import Toast from 'react-native-toast-message';
+import {Dropdown} from 'react-native-element-dropdown';
 import AddSaleModal from '../../Components/AddSaleModal';
 import CustomModal from '../../Components/CustomModal';
 import DatePicker from 'react-native-date-picker';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
-import { SvgUri } from 'react-native-svg';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
+import {SvgUri} from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
 import Loading from '../../Components/Loading';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 
-const { width } = Dimensions.get('window');
+const {width} = Dimensions.get('window');
 
-const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropdown }) => {
+const FilterModal = ({
+  visible,
+  onClose,
+  branchesData,
+  onApplyFilters,
+  showDropdown,
+}) => {
   const today = new Date(); // Get today's date
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
+  // Define symbols using Unicode escape sequences
 
   // Reset form when modal opens
   useEffect(() => {
@@ -54,17 +61,19 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
     setSelectedBranch(null);
   };
 
-  const formatDate = (date) => {
-    return date.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).replace(/\//g, '-');
+  const formatDate = date => {
+    return date
+      .toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+      .replace(/\//g, '-');
   };
 
   const handleSubmit = () => {
     // Format dates to YYYY-MM-DD
-    const formatToDateString = (date) => {
+    const formatToDateString = date => {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
@@ -74,7 +83,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
     onApplyFilters({
       startDate: formatToDateString(startDate),
       endDate: formatToDateString(endDate),
-      branch: selectedBranch
+      branch: selectedBranch,
     });
     onClose();
   };
@@ -84,13 +93,13 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
     onApplyFilters({
       startDate: formatToDateString(today),
       endDate: formatToDateString(today),
-      branch: null
+      branch: null,
     });
     onClose();
   };
 
   // Helper function to format date to YYYY-MM-DD
-  const formatToDateString = (date) => {
+  const formatToDateString = date => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -106,8 +115,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
           <Text style={styles.filterLabel}>Start Date</Text>
           <TouchableOpacity
             style={styles.dateInput}
-            onPress={() => setShowStartDatePicker(true)}
-          >
+            onPress={() => setShowStartDatePicker(true)}>
             <Text>{formatDate(startDate)}</Text>
           </TouchableOpacity>
         </View>
@@ -116,8 +124,7 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
           <Text style={styles.filterLabel}>End Date</Text>
           <TouchableOpacity
             style={styles.dateInput}
-            onPress={() => setShowEndDatePicker(true)}
-          >
+            onPress={() => setShowEndDatePicker(true)}>
             <Text>{formatDate(endDate)}</Text>
           </TouchableOpacity>
         </View>
@@ -139,17 +146,11 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
           </View>
         )}
 
-        <TouchableOpacity
-          style={styles.submitButton}
-          onPress={handleSubmit}
-        >
+        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
           <Text style={styles.submitButtonText}>Submit</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.clearButton}
-          onPress={clearFilters}
-        >
+        <TouchableOpacity style={styles.clearButton} onPress={clearFilters}>
           <Text style={styles.clearButtonText}>Clear Filter</Text>
         </TouchableOpacity>
 
@@ -158,12 +159,12 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
           open={showStartDatePicker}
           date={startDate}
           mode="date"
-          onConfirm={(date) => {
-            setShowStartDatePicker(false)
-            setStartDate(date)
+          onConfirm={date => {
+            setShowStartDatePicker(false);
+            setStartDate(date);
           }}
           onCancel={() => {
-            setShowStartDatePicker(false)
+            setShowStartDatePicker(false);
           }}
         />
 
@@ -172,12 +173,12 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
           open={showEndDatePicker}
           date={endDate}
           mode="date"
-          onConfirm={(date) => {
-            setShowEndDatePicker(false)
-            setEndDate(date)
+          onConfirm={date => {
+            setShowEndDatePicker(false);
+            setEndDate(date);
           }}
           onCancel={() => {
-            setShowEndDatePicker(false)
+            setShowEndDatePicker(false);
           }}
         />
       </View>
@@ -185,25 +186,22 @@ const FilterModal = ({ visible, onClose, branchesData, onApplyFilters, showDropd
   );
 };
 
-
-
-const PaymentConfirmationAlert = ({ 
-  visible, 
-  onConfirm, 
+const PaymentConfirmationAlert = ({
+  visible,
+  onConfirm,
   onCancel,
-  title = "Confirm Payment",
-  message = "This will finalize the transaction and update the payment status. Please review all details before proceeding.",
-  warningText = "This action cannot be undone.",
-  confirmText = "Confirm Payment",
-  cancelText = "Cancel"
+  title = 'Confirm Payment',
+  message = 'This will finalize the transaction and update the payment status. Please review all details before proceeding.',
+  warningText = 'This action cannot be undone.',
+  confirmText = 'Confirm Payment',
+  cancelText = 'Cancel',
 }) => {
   return (
     <Modal
       transparent={true}
       visible={visible}
       animationType="fade"
-      onRequestClose={onCancel}
-    >
+      onRequestClose={onCancel}>
       <View style={styles.overlay}>
         <View style={styles.alertContainer}>
           {/* Warning Icon */}
@@ -224,19 +222,17 @@ const PaymentConfirmationAlert = ({
 
           {/* Buttons */}
           <View style={styles.buttonContainer}>
-            <TouchableOpacity 
-              style={styles.confirmButton} 
+            <TouchableOpacity
+              style={styles.confirmButton}
               onPress={onConfirm}
-              activeOpacity={0.8}
-            >
+              activeOpacity={0.8}>
               <Text style={styles.confirmButtonText}>{confirmText}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              style={styles.cancelButton} 
+            <TouchableOpacity
+              style={styles.cancelButton}
               onPress={onCancel}
-              activeOpacity={0.8}
-            >
+              activeOpacity={0.8}>
               <Text style={styles.cancelButtonText}>{cancelText}</Text>
             </TouchableOpacity>
           </View>
@@ -246,48 +242,56 @@ const PaymentConfirmationAlert = ({
   );
 };
 
-
-
-
-const OrderDetailsModal = ({ visible, onClose, orderDetails,setShowAlert }) => {
-  console.log("order data :",orderDetails);
+const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
+  console.log('order data :', orderDetails);
   const getDeliveryChallan = () => {
     if (orderDetails?.id) {
-      GetDataRequest(`orders/generateDCForIdDS/${orderDetails.id}`, null, 'default')
-        .then((dcRes) => {
-          console.log("Delivery Challan URL response:", dcRes);
+      GetDataRequest(
+        `orders/generateDCForIdDS/${orderDetails.id}`,
+        null,
+        'default',
+      )
+        .then(dcRes => {
+          console.log('Delivery Challan URL response:', dcRes);
           if (dcRes?.status === 200 || dcRes?.status === 201) {
             const dcUrl = dcRes.data.deliveryChallanUrl;
-            return GetDataRequest(`orders/getPreSignedUrl/${dcUrl}`, null, 'default');
+            return GetDataRequest(
+              `orders/getPreSignedUrl/${dcUrl}`,
+              null,
+              'default',
+            );
           } else {
-            throw new Error("Failed to get Delivery Challan URL");
+            throw new Error('Failed to get Delivery Challan URL');
           }
         })
-        .then((res) => {
-          console.log("Pre-signed URL response:", res);
+        .then(res => {
+          console.log('Pre-signed URL response:', res);
           if (res?.status === 200 || (res?.status === 201 && res.data?.url)) {
             return Linking.openURL(res.data.url);
           } else {
-            throw new Error("Invalid pre-signed URL response");
+            throw new Error('Invalid pre-signed URL response');
           }
         })
         .then(() => {
-          console.log("Successfully opened Delivery Challan URL");
+          console.log('Successfully opened Delivery Challan URL');
         })
-        .catch((error) => {
-          console.error("Error in getDeliveryChallan:", error);
-          let errorMessage = "Failed to download Delivery Challan";
-          if (error.message === "Failed to get Delivery Challan URL") {
-            errorMessage = "Unable to retrieve Delivery Challan. Please try again later.";
-          } else if (error.message === "Invalid pre-signed URL response") {
-            errorMessage = "Error in generating download link. Please contact support.";
-          } else if (error.message.includes("EUNSPECIFIED")) {
-            errorMessage = "Unable to open Delivery Challan. It may have been downloaded to your device.";
+        .catch(error => {
+          console.error('Error in getDeliveryChallan:', error);
+          let errorMessage = 'Failed to download Delivery Challan';
+          if (error.message === 'Failed to get Delivery Challan URL') {
+            errorMessage =
+              'Unable to retrieve Delivery Challan. Please try again later.';
+          } else if (error.message === 'Invalid pre-signed URL response') {
+            errorMessage =
+              'Error in generating download link. Please contact support.';
+          } else if (error.message.includes('EUNSPECIFIED')) {
+            errorMessage =
+              'Unable to open Delivery Challan. It may have been downloaded to your device.';
           }
-          Alert.alert("Error", errorMessage);
+          Alert.alert('Error', errorMessage);
         });
     } else {
-      Alert.alert("Info", "No order selected");
+      Alert.alert('Info', 'No order selected');
     }
   };
 
@@ -300,25 +304,21 @@ const OrderDetailsModal = ({ visible, onClose, orderDetails,setShowAlert }) => {
     </View>
   );
 
-  
   return (
     <Modal
       visible={visible}
       transparent={true}
       animationType="slide"
-      onRequestClose={onClose}
-    >
+      onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{orderDetails?.id}</Text>
             <TouchableOpacity onPress={onClose}>
-
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
                 }
-
                 height={30}
                 width={30}
               />
@@ -334,16 +334,18 @@ const OrderDetailsModal = ({ visible, onClose, orderDetails,setShowAlert }) => {
             {renderDetailRow('Pay Status', orderDetails?.paymentStatus || null)}
             {renderDetailRow('Vehicle No', orderDetails?.vehicleNo || null)}
             {renderDetailRow('Created On', orderDetails?.createdAt || null)}
-
           </ScrollView>
-          {orderDetails?.paymentMode === "PAYONDELIVERY" && orderDetails?.paymentStatus === "PENDING" ?
-  <TouchableOpacity style={styles.CPButton} onPress={() => setShowAlert(true)}>
-            <Text style={styles.CPButtonText}>Confirm Payment</Text>
-          </TouchableOpacity>
-          :
-          null
-}
-          <TouchableOpacity style={styles.dcButton} onPress={getDeliveryChallan}>
+          {orderDetails?.paymentMode === 'PAYONDELIVERY' &&
+          orderDetails?.paymentStatus === 'PENDING' ? (
+            <TouchableOpacity
+              style={styles.CPButton}
+              onPress={() => setShowAlert(true)}>
+              <Text style={styles.CPButtonText}>Confirm Payment</Text>
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity
+            style={styles.dcButton}
+            onPress={getDeliveryChallan}>
             <Text style={styles.dcButtonText}>DC</Text>
           </TouchableOpacity>
         </View>
@@ -352,7 +354,7 @@ const OrderDetailsModal = ({ visible, onClose, orderDetails,setShowAlert }) => {
   );
 };
 
-const SalesAggregates = ({ navigation }) => {
+const SalesAggregates = ({navigation}) => {
   const [salesData, setSalesData] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -367,12 +369,13 @@ const SalesAggregates = ({ navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [currentFilters, setCurrentFilters] = useState(null);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
-const [showAlert, setShowAlert] = useState(false);
-  const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
-  const { branchesList } = useSelector((state) => state.Dash);
+  const [showAlert, setShowAlert] = useState(false);
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
   const dispatch = useDispatch();
   const navigation1 = useNavigation();
-
+  const plus = '\uFF0B'; // ＋
+  const checkmark = '\u2714'; // ✔
   // Initial setup based on user role
   // Initial setup when component mounts
   useEffect(() => {
@@ -396,17 +399,19 @@ const [showAlert, setShowAlert] = useState(false);
   }, [userDetails, BranchesCount]);
 
   const setupByUserRole = () => {
-    const userRole = userDetails?.["custom:role"]?.toLowerCase();
-    const stockCompanyId = userDetails?.["custom:companyId"];
+    const userRole = userDetails?.['custom:role']?.toLowerCase();
+    const stockCompanyId = userDetails?.['custom:companyId'];
 
-    if (userRole === "admin") {
+    if (userRole === 'admin') {
       setIsAdmin(true);
       if (BranchesCount?.[0]?.branchesCount > 1) {
-        dispatch(GetBranchesList(
-          `companybranches/getBranches/${stockCompanyId}`,
-          null,
-          'onboard'
-        ));
+        dispatch(
+          GetBranchesList(
+            `companybranches/getBranches/${stockCompanyId}`,
+            null,
+            'onboard',
+          ),
+        );
         setShowDropdown(true);
         setSelectedBranch(null); // Set to null for "All" branches
         fetchSalesData(null); // Fetch data for all branches
@@ -417,57 +422,56 @@ const [showAlert, setShowAlert] = useState(false);
         setSelectedBranch(singleBranchId);
         fetchSalesData(singleBranchId);
       }
-    } else if (userRole === "manager") {
+    } else if (userRole === 'manager') {
       // Manager role
       setIsAdmin(false);
-      const managerBranchId = userDetails?.["custom:branchId"];
+      const managerBranchId = userDetails?.['custom:branchId'];
       setDefaultBranchId(managerBranchId);
       fetchSalesData(managerBranchId);
     }
   };
 
   // 2. Add these handler functions in SalesAggregates component (before return statement):
-const handleConfirmPayment = async () => {
-  console.log('Payment confirmed for order:', selectedOrder?.id);
+  const handleConfirmPayment = async () => {
+    console.log('Payment confirmed for order:', selectedOrder?.id);
     const body = {
-        companyId: userDetails?.["custom:companyId"],
-        branchId: isAdmin ? selectedBranch : defaultBranchId,
-        id: selectedOrder?.id
-      };
+      companyId: userDetails?.['custom:companyId'],
+      branchId: isAdmin ? selectedBranch : defaultBranchId,
+      id: selectedOrder?.id,
+    };
 
-      console.log('Payment confirmed for order body:', JSON.stringify(body));
-  
-  try {
-    // Replace with your actual API endpoint
-    const response = await PostDataRequest(
-    "orders/settlePaymentOfDirectSalesUsingActionButton",
-      body,
-      'default'
-    );
-    
-    if (response?.status === 200 || response?.status === 201) {
-      Toast.show({
-        type: 'success',
-        text1: 'Payment Confirmed',
-        text2: 'Payment has been successfully confirmed'
-      });
-      
-      // Refresh the data to show updated status
-      fetchSalesData(selectedBranch, currentFilters);
+    console.log('Payment confirmed for order body:', JSON.stringify(body));
+
+    try {
+      // Replace with your actual API endpoint
+      const response = await PostDataRequest(
+        'orders/settlePaymentOfDirectSalesUsingActionButton',
+        body,
+        'default',
+      );
+
+      if (response?.status === 200 || response?.status === 201) {
+        Toast.show({
+          type: 'success',
+          text1: 'Payment Confirmed',
+          text2: 'Payment has been successfully confirmed',
+        });
+
+        // Refresh the data to show updated status
+        fetchSalesData(selectedBranch, currentFilters);
+      }
+    } catch (error) {
+      handleApiError(error, 'Error confirming payment');
     }
-  } catch (error) {
-    handleApiError(error, 'Error confirming payment');
-  }
-  
-  setShowAlert(false);
-  setShowOrderDetails(false);
-};
 
-const handleCancelPayment = () => {
-  console.log('Payment confirmation cancelled');
-  setShowAlert(false);
-};
+    setShowAlert(false);
+    setShowOrderDetails(false);
+  };
 
+  const handleCancelPayment = () => {
+    console.log('Payment confirmation cancelled');
+    setShowAlert(false);
+  };
 
   // React Navigation's useFocusEffect to refresh data when screen comes into focus
   useFocusEffect(
@@ -489,7 +493,7 @@ const handleCancelPayment = () => {
         // Cleanup when screen loses focus
         console.log('Screen unfocused');
       };
-    }, [])  // Empty dependency array ensures it runs on every focus
+    }, []), // Empty dependency array ensures it runs on every focus
   );
 
   // Add useEffect to watch for selectedBranch changes
@@ -513,22 +517,25 @@ const handleCancelPayment = () => {
 
     try {
       const body = {
-        companyId: userDetails?.["custom:companyId"],
-        branchId: isAdmin ? selectedBranch : defaultBranchId
+        companyId: userDetails?.['custom:companyId'],
+        branchId: isAdmin ? selectedBranch : defaultBranchId,
       };
 
       console.log('Fetching fresh data with body:', JSON.stringify(body));
       const response = await PostDataRequest(
-        "orders/directSalesAlongWithFilters",
+        'orders/directSalesAlongWithFilters',
         body,
-        'default'
+        'default',
       );
 
       if (response?.status === 200 || response?.status === 201) {
         console.log('Data refresh successful, items:', response.data.length);
         setSalesData(response.data);
       } else {
-        console.log('Data refresh received unexpected status:', response?.status);
+        console.log(
+          'Data refresh received unexpected status:',
+          response?.status,
+        );
       }
     } catch (error) {
       console.error('Error in refreshDataWithoutFilters:', error);
@@ -543,20 +550,20 @@ const handleCancelPayment = () => {
   const fetchSalesData = async (branchId, filters = null) => {
     try {
       const body = {
-        companyId: userDetails?.["custom:companyId"],
+        companyId: userDetails?.['custom:companyId'],
         branchId: isAdmin ? branchId : defaultBranchId,
         ...(filters && {
           startDate: filters.startDate,
           endDate: filters.endDate,
-          branch: filters.branch
-        })
+          branch: filters.branch,
+        }),
       };
 
       setLoading(true);
       const response = await PostDataRequest(
-        "orders/directSalesAlongWithFilters",
+        'orders/directSalesAlongWithFilters',
         body,
-        'default'
+        'default',
       );
 
       if (response?.status === 200 || response?.status === 201) {
@@ -578,23 +585,25 @@ const handleCancelPayment = () => {
 
   // Transform branches data for dropdown
   const branchesData = [
-    { label: "All", value: null },
+    {label: 'All', value: null},
     ...(branchesList?.map(branch => ({
       label: branch.branchName,
-      value: branch.id
-    })) || [])
+      value: branch.id,
+    })) || []),
   ];
 
-  const handleOrderPress = (order) => {
+  const handleOrderPress = order => {
     setSelectedOrder(order);
     setShowOrderDetails(true);
   };
 
-  const renderSaleItem = ({ item }) => (
+  const renderSaleItem = ({item}) => (
     <TouchableOpacity style={styles.saleCard}>
       <View>
         <SvgUri
-          uri={'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/whitetruck.svg'}
+          uri={
+            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/whitetruck.svg'
+          }
           height={52}
           width={52}
         />
@@ -605,10 +614,11 @@ const handleCancelPayment = () => {
       </View>
       <TouchableOpacity
         style={styles.arrowContainer}
-        onPress={() => handleOrderPress(item)}
-      >
+        onPress={() => handleOrderPress(item)}>
         <SvgUri
-          uri={'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/fowardoutline.svg'}
+          uri={
+            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/fowardoutline.svg'
+          }
           height={28}
           width={28}
         />
@@ -617,31 +627,45 @@ const handleCancelPayment = () => {
   );
 
   const filteredSales = salesData.filter(sale =>
-    sale.id.toLowerCase().includes(searchQuery.toLowerCase())
+    sale.id.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient colors={['#FFFFFF', '#5372E7']} style={styles.container}>
-        <View style={styles.header1}> 
-           <TouchableOpacity
+        <View style={styles.header1}>
+          <TouchableOpacity
             style={styles.addButton}
-            onPress={() => setShowAddSale(true)} >
-            <Text style={styles.addButtonText}>Add Sales</Text>
+            onPress={() => setShowAddSale(true)}>
+            <Text style={styles.addButtonText}>
+              {' '}
+              <Text style={{fontSize: 18}}>{plus}</Text> Add Sales
+            </Text>
           </TouchableOpacity>
-            <TouchableOpacity
+          <TouchableOpacity
             style={styles.addButton}
-           onPress={() => navigation1.navigate('settlepage', {
-              companyId: userDetails?.["custom:companyId"],
-        branchId: isAdmin ? selectedBranch : defaultBranchId,
-    }) } >
-            <Text style={styles.addButtonText}>Settle</Text>
+            onPress={() =>
+              navigation1.navigate('settlepage', {
+                companyId: userDetails?.['custom:companyId'],
+                branchId: isAdmin ? selectedBranch : defaultBranchId,
+              })
+            }>
+            <Text style={styles.addButtonText}>
+              {' '}
+              <Text style={{fontSize: 18}}>{checkmark} </Text> Settle
+            </Text>
+            {/* <Text style={[styles.addButtonText, {color: 'white'}]}>
+              ＋ Add Sales
+            </Text>
+            <Text style={[styles.addButtonText, {color: 'white'}]}>
+              ✔ Settle
+            </Text> */}
           </TouchableOpacity>
-          </View>
+        </View>
         <View style={styles.header}>
           <View style={styles.searchContainer}>
             <Image
-              source={{ uri: 'search' }}
+              source={{uri: 'search'}}
               style={styles.searchIcon}
               resizeMode="contain"
             />
@@ -655,10 +679,9 @@ const handleCancelPayment = () => {
           </View>
           <TouchableOpacity
             style={styles.filterButton}
-            onPress={() => setShowFilter(true)}
-          >
+            onPress={() => setShowFilter(true)}>
             <Image
-              source={{ uri: 'filters' }}
+              source={{uri: 'filters'}}
               style={styles.filterIcon}
               resizeMode="contain"
             />
@@ -674,7 +697,7 @@ const handleCancelPayment = () => {
         {loading && <Loading />}
 
         {salesData.length > 0 ? (
-          <View style={{ paddingBottom: 80, flex: 1 }}>
+          <View style={{paddingBottom: 80, flex: 1}}>
             <FlatList
               data={filteredSales}
               renderItem={renderSaleItem}
@@ -696,7 +719,11 @@ const handleCancelPayment = () => {
         ) : (
           <View style={styles.noDataContainer}>
             <ScrollView
-              contentContainerStyle={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+              contentContainerStyle={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}
@@ -704,10 +731,11 @@ const handleCancelPayment = () => {
                   colors={['#298573']}
                   tintColor={'#298573'}
                 />
-              }
-            >
+              }>
               <SvgUri
-                uri={'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/nodata.svg'}
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/nodata.svg'
+                }
                 style={styles.noDataImage}
               />
             </ScrollView>
@@ -718,7 +746,7 @@ const handleCancelPayment = () => {
           visible={showOrderDetails}
           onClose={() => setShowOrderDetails(false)}
           orderDetails={selectedOrder}
-            setShowAlert={setShowAlert}  // Add this prop
+          setShowAlert={setShowAlert} // Add this prop
         />
 
         <FilterModal
@@ -726,7 +754,7 @@ const handleCancelPayment = () => {
           onClose={() => setShowFilter(false)}
           branchesData={branchesData}
           showDropdown={isAdmin && BranchesCount?.[0]?.branchesCount > 1}
-          onApplyFilters={(filters) => {
+          onApplyFilters={filters => {
             if (filters) {
               setCurrentFilters({
                 startDate: filters.startDate,
@@ -752,15 +780,15 @@ const handleCancelPayment = () => {
         />
 
         <PaymentConfirmationAlert
-  visible={showAlert}
-  onConfirm={handleConfirmPayment}
-  onCancel={handleCancelPayment}
-  title="Confirm Payment"
-  message="This will finalize the transaction and update the payment status. Please review all details before proceeding."
-  warningText="This action cannot be undone."
-  confirmText="Confirm Payment"
-  cancelText="Cancel"
-/>
+          visible={showAlert}
+          onConfirm={handleConfirmPayment}
+          onCancel={handleCancelPayment}
+          title="Confirm Payment"
+          message="This will finalize the transaction and update the payment status. Please review all details before proceeding."
+          warningText="This action cannot be undone."
+          confirmText="Confirm Payment"
+          cancelText="Cancel"
+        />
       </LinearGradient>
     </SafeAreaView>
   );
@@ -775,11 +803,11 @@ const styles = StyleSheet.create({
   },
   header1: {
     flexDirection: 'row',
-    justifyContent:'space-between',
+    justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 5,
-   gap: 8,
+    gap: 8,
   },
   header: {
     flexDirection: 'row',
@@ -824,11 +852,12 @@ const styles = StyleSheet.create({
   },
   addButton: {
     backgroundColor: '#298573',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+
     borderRadius: 8,
-    height: 40,
+    height: 42,
     justifyContent: 'center',
+    width: '45%',
+    alignItems: 'center',
   },
   addButtonText: {
     color: '#FFFFFF',
@@ -879,14 +908,13 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     tintColor: 'black',
-    transform: [{ rotate: "-180deg" }]
+    transform: [{rotate: '-180deg'}],
   },
   loader: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-
 
   // Modal Styles
   modalOverlay: {
@@ -924,12 +952,11 @@ const styles = StyleSheet.create({
   detailRow: {
     flexDirection: 'row',
     paddingVertical: 8,
-
   },
   detailLabel: {
     width: 140,
     fontSize: 18,
- 
+
     color: '#333',
     fontWeight: '400',
   },
@@ -944,14 +971,14 @@ const styles = StyleSheet.create({
     color: '#333',
     fontWeight: '500',
   },
-    CPButton: {
+  CPButton: {
     backgroundColor: '#298573',
     marginHorizontal: 16,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
   },
-   CPButtonText: {
+  CPButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
@@ -969,8 +996,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-
-
   dropdownContainer: {
     padding: 16,
   },
@@ -980,7 +1005,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     borderWidth: 1.5,
-    borderColor: "gray"
+    borderColor: 'gray',
   },
   messageText: {
     textAlign: 'center',
@@ -1145,17 +1170,17 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
-    // tabItem: {
-    //   height: 40,
-    //   width: SCREEN_WIDTH / 2.3,
-    //   alignItems: 'center',
-    //   flexDirection: 'row',
-    //   borderRadius: 10,
-    //   borderWidth: 0.5,
-    //   borderColor: '#B6B0B0',
-    //   justifyContent: 'space-around',
-    //   paddingHorizontal: 5,
-    // },
+  // tabItem: {
+  //   height: 40,
+  //   width: SCREEN_WIDTH / 2.3,
+  //   alignItems: 'center',
+  //   flexDirection: 'row',
+  //   borderRadius: 10,
+  //   borderWidth: 0.5,
+  //   borderColor: '#B6B0B0',
+  //   justifyContent: 'space-around',
+  //   paddingHorizontal: 5,
+  // },
 
   //    tabBar: {
   //   flexDirection: 'row',
@@ -1164,7 +1189,6 @@ const styles = StyleSheet.create({
   //   justifyContent: 'space-between',
   //   paddingHorizontal: 16,
   // },
-
 });
 
 export default SalesAggregates;
