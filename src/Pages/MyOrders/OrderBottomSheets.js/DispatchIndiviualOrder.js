@@ -82,9 +82,9 @@ const DispatchIndiviualOrder = () => {
       );
 
       if (response?.status === 'SUCCESS') {
-        setDeliveryLoad(false);
-
+  setDeliveryLoad(false);
         SuccessBottomSheetRef?.current?.present();
+        
       } else {
         console.log('Failed to confirm order');
         setDeliveryLoad(false);

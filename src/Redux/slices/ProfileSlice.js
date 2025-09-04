@@ -2,6 +2,7 @@
 import {createSlice} from '@reduxjs/toolkit';
 import {Linking} from 'react-native';
 import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
 
 const slice = createSlice({
   name: 'rewards',
@@ -101,9 +102,11 @@ export const fetchRewardsData = () => async dispatch => {
     } else {
       dispatch(rewardDataError('Unexpected response'));
     }
-  } catch (err) {
-    dispatch(rewardDataError(err.response?.data || err.message));
-    console.log(err.response?.data || err.message);
+  } catch (error) {
+   // dispatch(rewardDataError(err.response?.data || err.message));
+  handleApiError(error, 'Error refreshing data');
+
+   // console.log(err.response?.data || err.message);
   } finally {
     dispatch(stopRewardsLoading());
   }
@@ -127,9 +130,10 @@ export const fetchRewardsByDate = payload => async dispatch => {
     } else {
       dispatch(filterRewardDataError('Unexpected response'));
     }
-  } catch (err) {
-    dispatch(filterRewardDataError(err.response?.data || err.message));
-    console.log(err.response?.data || err.message);
+  } catch (error) {
+    //dispatch(filterRewardDataError(err.response?.data || err.message));
+    // console.log(err.response?.data || err.message);
+      handleApiError(error, 'Error refreshing data');
   } finally {
     dispatch(stopfilterRewardsLoading());
   }
@@ -155,7 +159,8 @@ export const redeemReward = plinkId => async dispatch => {
     }
   } catch (err) {
     console.error('redeemReward error', err);
-    dispatch(redeemRewardError(err.response?.data || err.message));
+    //dispatch(redeemRewardError(err.response?.data || err.message));
+      handleApiError(err, 'redeemReward error');
   } finally {
     dispatch(stopLoading());
   }

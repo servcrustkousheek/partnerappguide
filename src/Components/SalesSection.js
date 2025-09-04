@@ -3,6 +3,7 @@ import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import Container from './Container';
 import Card from './Card';
 import { PostDataRequest } from '../Utils/APIKit';
+import { handleApiError } from '../ErrorScreens/HandleErrors';
 
 const SalesSection = ({ activeTab, onlineSalesData, directSalesData }) => {
   const formatValue = (amount, count) => {

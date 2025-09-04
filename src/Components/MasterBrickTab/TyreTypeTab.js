@@ -16,6 +16,7 @@ import EditTyreType from '../EditTyreType';
 import BottomSheet, {BottomSheetScrollView} from '@gorhom/bottom-sheet';
 import {SCREEN_WIDTH, SCREEN_HEIGHT} from '../../Utils/Dimensions';
 import {SvgUri} from 'react-native-svg';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
 
 const TyreTypeTab = ({branchId, companyId}) => {
   const [loading, setLoading] = useState(false);
@@ -59,8 +60,10 @@ const [tyreName,setTyreName] = useState()
           setTyreTypes(sortedData);
         }
       })
-      .catch(err => {
-        console.error('Error fetching tyre types:', err);
+      .catch(error => {
+        console.error('Error fetching tyre types:', error);
+         handleApiError(error, 'Error fetching tyre types');
+
       })
       .finally(() => {
         setLoading(false);
@@ -97,9 +100,10 @@ const [tyreName,setTyreName] = useState()
         console.error('Failed to fetch dimension data - unexpected response format');
         setDimensionData([]);
       }
-    } catch (err) {
-      console.error('Error fetching dimension data:', err);
+    } catch (error) {
+      console.error('Error fetching dimension data:', error);
       setDimensionData([]);
+         handleApiError(error, 'Error fetching dimension data');
     } finally {
       setDimensionLoading(false);
     }

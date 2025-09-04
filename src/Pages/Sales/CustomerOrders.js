@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
 import { useNavigation } from '@react-navigation/native';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import { SvgUri } from 'react-native-svg';
 
 const CustomerOrders = ({ route}) => {
   const { companyId, phoneNumber, customerName, outstandingAmount, totalUnPaidOrders } = route.params;
@@ -50,7 +52,7 @@ const CustomerOrders = ({ route}) => {
       }
     } catch (error) {
       console.error('Error in getcustomerdata:', error);
-      Alert.alert('Error', 'Failed to fetch customer data');
+       handleApiError(error, 'Error in getcustomerdata');
     } finally {
       setLoading(false);
     }
@@ -298,7 +300,8 @@ const CustomerOrders = ({ route}) => {
       }
     } catch (error) {
       console.error('Error in auto settlement:', error);
-      Alert.alert('Error', 'Failed to get auto settlement preview');
+      handleApiError(error, 'Error in auto settlement:');
+
     } finally {
       setLoading(false);
     }
@@ -347,7 +350,12 @@ const CustomerOrders = ({ route}) => {
   const isSettleButtonEnabled = () => {
     const hasAmount = amountReceived && parseFloat(amountReceived) > 0;
     const hasSelection = paymentMode === 'auto' || selectedOrders.length > 0;
-    return hasAmount && hasSelection;
+  // ✅ Only apply outstanding vs received check for manual mode
+  const isValidAmount =
+    paymentMode === 'manual'
+      ? outstandingAmount && parseFloat(outstandingAmount) >= parseFloat(amountReceived || 0)
+      : true;
+  return hasAmount && hasSelection && isValidAmount;
   };
 
   // Helper function to check if an order is selected
@@ -409,7 +417,23 @@ const CustomerOrders = ({ route}) => {
             }}
           >
             <View style={styles.radioButton}>
-              {paymentMode === 'auto' && <View style={styles.radioButtonInner} />}
+              {paymentMode === 'auto' ?
+             <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/radio button selected.svg'
+            }
+             height={18}
+            width={18}
+          />
+          :
+         <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/radio button deselected.svg'
+            }
+            height={18}
+            width={18}
+          />
+              }
             </View>
             <Text style={[styles.modeText, paymentMode === 'auto' && styles.activeModeText]}>
               Auto
@@ -424,7 +448,22 @@ const CustomerOrders = ({ route}) => {
             }}
           >
             <View style={styles.radioButton}>
-              {paymentMode === 'manual' && <View style={styles.radioButtonInner} />}
+              {paymentMode === 'manual' ?   
+              <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/radio button selected.svg'
+            }
+            height={18}
+            width={18}
+          />
+          :
+         <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/radio button deselected.svg'
+            }
+             height={18}
+            width={18}
+          />}
             </View>
             <Text style={[styles.modeText, paymentMode === 'manual' && styles.activeModeText]}>
               Manual
@@ -605,7 +644,7 @@ const styles = StyleSheet.create({
     marginRight: 24,
   },
   activeModeButton: {
-    backgroundColor: '#F0F8FF',
+    //backgroundColor: '#F0F8FF',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
@@ -613,9 +652,9 @@ const styles = StyleSheet.create({
   radioButton: {
     width: 20,
     height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#DDD',
+    //borderRadius: 10,
+   // borderWidth: 2,
+   // borderColor: '#DDD',
     marginRight: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -623,15 +662,15 @@ const styles = StyleSheet.create({
   radioButtonInner: {
     width: 10,
     height: 10,
-    borderRadius: 5,
-    backgroundColor: '#007AFF',
+   // borderRadius: 5,
+   // backgroundColor: '#148B7E',
   },
   modeText: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#666',
   },
   activeModeText: {
-    color: '#007AFF',
+    color: '#148B7E',
     fontWeight: '500',
   },
   amountInput: {

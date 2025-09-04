@@ -15,8 +15,10 @@ import {useDispatch, useSelector} from 'react-redux';
 import SuccessPage from '../../../Components/SuccessPage';
 import { ConfirmOrder } from '../../../Redux/slices/SalesSlice';
 import SuccessBottomSheet from '../../../Components/SuccessBottomSheet';
+import { useNavigation } from '@react-navigation/native';
 
 const DateSelectorAllOrders = () => {
+  const navigation = useNavigation();
   const {SingleOrderDetails} = useSelector(state => state.Sale);
   const [selectedDate, setSelectedDate] = useState(
     moment().format('YYYY-MM-DD'),
@@ -64,6 +66,8 @@ const DateSelectorAllOrders = () => {
         SuccessBottomSheetRef?.current?.present();
       } else {
         console.log('Failed to confirm order');
+              setLoading(prevState => ({...prevState, [type]: false}));
+                SuccessBottomSheetRef?.current?.present();
       }
     } catch (error) {
       console.error('Error confirming order:', error);
@@ -98,6 +102,7 @@ const DateSelectorAllOrders = () => {
         SuccessBottomSheetRef?.current?.present();
       } else {
         console.log('Failed to confirm order');
+            setLoading(prevState => ({...prevState, calendar: false})); // Stop loading
       }
     } catch (error) {
       console.error('Error confirming order:', error);

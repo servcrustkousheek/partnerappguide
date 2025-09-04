@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView, View, Text, TouchableOpacity } from 'react-native';
+import {View, Text, TouchableOpacity } from 'react-native';
 
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {
@@ -28,6 +28,7 @@ import {
 } from './index';
 import {BRANDCOLOR} from '../Utils/Colors';
 import { SvgUri } from 'react-native-svg';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Stack = createNativeStackNavigator();
 const MainStack = () => {
@@ -144,7 +145,14 @@ const MainStack = () => {
           name="paymentsettle"
           component={PaymentSettle}
           options={{
-            headerShown: false,
+            header: () => (
+      <SafeAreaView>
+  <View>
+  </View>
+</SafeAreaView>
+
+
+    ),
             contentStyle: {backgroundColor: BRANDCOLOR},
           }}
         />

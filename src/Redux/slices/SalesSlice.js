@@ -584,12 +584,17 @@ export const GetQuantitybasedOrders =
     console.log('path', path, 'params', params, 'service', service);
     return GetDataRequest(path, params, service)
       .then(response => {
-        console.log(response, 'response');
+        console.log(response, 'response dispatched');
         if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
           dispatch(GetQuantityBasedonOrders(response.data));
           return {status: 'SUCCESS', data: response.data}; // Return success with data
-        } else {
+        }
+        else if( response.status === 504){
+          
+
+        }
+         else {
           dispatch(stopLoading());
           throw new Error('Unexpected response from server');
         }

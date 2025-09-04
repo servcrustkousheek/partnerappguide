@@ -15,6 +15,7 @@ import { SvgUri } from 'react-native-svg';
 import { useSelector, useDispatch } from 'react-redux';
 import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { handleApiError } from "../../ErrorScreens/HandleErrors";
 
 const SettlePage = ({ route }) => {
   const [refreshing, setRefreshing] = useState(false);
@@ -84,7 +85,15 @@ const SettlePage = ({ route }) => {
           <View style={styles.customerDetails}>
             <Text style={styles.customerName}>{item.customerName}</Text>
             <View style={styles.contactRow}>
-              <Text style={styles.contactIcon}>📞</Text>
+              {/* <Text style={styles.contactIcon}>📞</Text> */}
+                <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/proicons_call.svg'
+            }
+            height={18}
+            width={18}
+            style={styles.contactIcon}
+          />
               <Text style={styles.customerContact}>Customer Info</Text>
             </View>
           </View>
@@ -133,6 +142,8 @@ const SettlePage = ({ route }) => {
     } catch (error) {
       console.error('Error in refreshDataWithoutFilters:', error);
       setSettleData([]);
+         handleApiError(error, 'Error in refreshDataWithoutFilters');
+
     } finally {
       setRefreshing(false);
     }
@@ -141,35 +152,58 @@ const SettlePage = ({ route }) => {
 
   const renderEmptyState = () => (
     <View style={styles.emptyStateContainer}>
-      <View style={styles.searchIconContainer}>
-        <Text style={styles.searchIconLarge}>🔍</Text>
-      </View>
+     
+          <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/search%20with%20background.svg'
+            }
+            height={70}
+            width={70}
+           style={styles.searchIconContainer}
+          />
       <Text style={styles.emptyStateTitle}>Find Customer Orders</Text>
       <Text style={styles.emptyStateSubtitle}>
         Enter a customer name or phone number to view their order history and manage payments
       </Text>
       
       <View style={styles.actionButtonsContainer}>
-        <TouchableOpacity style={styles.actionButton}>
-          <View style={[styles.actionButtonIcon, { backgroundColor: '#E3F2FD' }]}>
-            <Text style={styles.actionButtonIconText}>📋</Text>
-          </View>
+        <View style={styles.actionButton}>
+              <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/view%20orders.svg'
+            }
+            height={64}
+            width={64}
+            style={styles.actionButtonIcon}
+          />
+
+          {/* </View> */}
           <Text style={styles.actionButtonText}>View Orders</Text>
-        </TouchableOpacity>
+        </View>
         
-        <TouchableOpacity style={styles.actionButton}>
-          <View style={[styles.actionButtonIcon, { backgroundColor: '#E8F5E8' }]}>
-            <Text style={styles.actionButtonIconText}>💳</Text>
-          </View>
+        <View style={styles.actionButton}>
+             <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/collect%20payment.svg'
+            }
+           height={64}
+            width={64}
+            style={styles.actionButtonIcon}
+          />
           <Text style={styles.actionButtonText}>Collect Payment</Text>
-        </TouchableOpacity>
+        </View>
         
-        <TouchableOpacity style={styles.actionButton}>
-          <View style={[styles.actionButtonIcon, { backgroundColor: '#F3E5F5' }]}>
-            <Text style={styles.actionButtonIconText}>👤</Text>
-          </View>
+        <View style={styles.actionButton}>
+             <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/customer%20info.svg'
+            }
+            height={64}
+            width={64}
+            style={styles.actionButtonIcon}
+          />
           <Text style={styles.actionButtonText}>Customer Info</Text>
-        </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -179,7 +213,13 @@ const SettlePage = ({ route }) => {
       {/* Header with Search */}
       <View style={styles.header}>
         <View style={styles.searchContainer}>
-          <Text style={styles.searchIcon}>🔍</Text>
+            <SvgUri
+            uri={
+              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/search.svg'
+            }
+            height={18}
+            width={18}
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by name or phone number"
@@ -315,13 +355,13 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#298573',
+    backgroundColor: '#F0FDF4',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   customerIconText: {
-    color: '#FFFFFF',
+    color: '#16A34A',
     fontSize: 20,
     fontWeight: '600',
   },

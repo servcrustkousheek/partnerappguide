@@ -20,6 +20,7 @@ import EditProduct from '../EditProduct';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 import { SvgUri } from 'react-native-svg';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
 
 const ProductsTab = ({ branchId, companyId }) => {
 
@@ -59,21 +60,21 @@ const ProductsTab = ({ branchId, companyId }) => {
 
 //-------------------end --------------------------
 
-  const handleApiError = (error) => {
-    if (error.response) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error.response.data.errorMessage || 'Something went wrong',
-      });
-    } else {
-      Toast.show({
-        type: 'error',
-        text1: 'Network Error',
-        text2: 'Please check your internet connection',
-      });
-    }
-  };
+  // const handleApiError = (error) => {
+  //   if (error.response) {
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Error',
+  //       text2: error.response.data.errorMessage || 'Something went wrong',
+  //     });
+  //   } else {
+  //     Toast.show({
+  //       type: 'error',
+  //       text1: 'Network Error',
+  //       text2: 'Please check your internet connection',
+  //     });
+  //   }
+  // };
 
   const formatDate = (dateString) => {
     if (!dateString) return '';

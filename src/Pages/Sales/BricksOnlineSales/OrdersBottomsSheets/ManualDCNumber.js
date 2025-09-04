@@ -87,7 +87,7 @@ function ManualDCNumber() {
     try {
       const response = await dispatch(
         AddManualDcNumber(
-          '/orders',
+          'orders',
           {
             ...SingleOrderDetails,
             id: SingleOrderDetails?.id,

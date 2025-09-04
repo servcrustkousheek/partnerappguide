@@ -49,7 +49,6 @@ console.warn("Quantities api hit")
      // categoryType: "stoneaggregate",
       branchId: branchId
     };
-  //  PostDataRequest("quantity/allQuantitiesBasedOnBranch", body, 'default')
   PostDataRequest("tyreType/allTyreTypesBasedOnBranch", body, 'default')
       .then(res => {
         console.log("Quantities api hit",res)
@@ -61,6 +60,7 @@ console.warn("Quantities api hit")
       })
       .catch(err => {
         console.error("Error fetching quantities:", err);
+         handleApiError(err, 'Error fetching quantities');
       })
       .finally(() => {
         setLoading(false);

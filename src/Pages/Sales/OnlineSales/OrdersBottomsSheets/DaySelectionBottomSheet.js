@@ -92,11 +92,13 @@ const DateSelector = () => {
         ),
       );
 
+      console.log("confirm button data :: ",response)
       if (response?.status === 'SUCCESS') {
         console.log('Order Confirmed Successfully:', response.data);
 
         SuccessBottomSheetRef?.current?.present();
-      } else {
+      }
+       else {
         console.log('Failed to confirm order');
       }
     } catch (error) {

@@ -29,6 +29,7 @@ import {SvgUri} from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
 import Loading from '../../Components/Loading';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import PaymentSuccessModal from '../../Components/PaymentSuccessModal';
 
 const {width} = Dimensions.get('window');
 
@@ -296,12 +297,12 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
   };
 
   // Render a detail row with label and value
-  const renderDetailRow = (label, value) => (
-    <View style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailColon}>:</Text>
-      <Text style={styles.detailValue}>{value || 'N/A'}</Text>
-    </View>
+ const renderDetailRow = (label, value) => (
+  <View style={styles.detailRow}>
+    <Text style={styles.detailLabel}>{label}</Text>
+    <Text style={styles.detailColon}>:</Text>
+      <Text style={styles.detailValue}>{value ?? 'N/A'}</Text>
+  </View>
   );
 
   return (
@@ -326,14 +327,17 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
           </View>
 
           <ScrollView style={styles.modalBody}>
-            {renderDetailRow('Name', orderDetails?.customerName || null)}
-            {renderDetailRow('ProductName', orderDetails?.productName || null)}
-            {renderDetailRow('Quantity', orderDetails?.quantityValueDs || null)}
-            {renderDetailRow('Bill Amount', orderDetails?.billAmount || null)}
-            {renderDetailRow('Pay Mode', orderDetails?.paymentMode || null)}
-            {renderDetailRow('Pay Status', orderDetails?.paymentStatus || null)}
-            {renderDetailRow('Vehicle No', orderDetails?.vehicleNo || null)}
-            {renderDetailRow('Created On', orderDetails?.createdAt || null)}
+{renderDetailRow('Customer Name', orderDetails?.customerName)}
+{renderDetailRow('Phone Number', orderDetails?.phoneNum)}
+{renderDetailRow('Aggregates', orderDetails?.productName)}
+{renderDetailRow('Quantity', orderDetails?.quantityValueDs)} 
+{renderDetailRow('Payment Mode', orderDetails?.paymentMode)}
+{renderDetailRow('Payment Status', orderDetails?.paymentStatus)}
+{renderDetailRow('Bill Amount', orderDetails?.billAmount)}
+{renderDetailRow('Vehicle No', orderDetails?.vehicleNo)}
+{renderDetailRow('Settled', orderDetails?.settledAmount)}
+{renderDetailRow('Balance', orderDetails?.balance)}
+{renderDetailRow('Created On', orderDetails?.createdAt)}
           </ScrollView>
           {orderDetails?.paymentMode === 'PAYONDELIVERY' &&
           orderDetails?.paymentStatus === 'PENDING' ? (
@@ -341,7 +345,7 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
               style={styles.CPButton}
               onPress={() => setShowAlert(true)}>
               <Text style={styles.CPButtonText}>Confirm Payment</Text>
-            </TouchableOpacity>
+            </TouchableOpacity>  
           ) : null}
           <TouchableOpacity
             style={styles.dcButton}
@@ -372,6 +376,7 @@ const SalesAggregates = ({navigation}) => {
   const [showAlert, setShowAlert] = useState(false);
   const {userDetails, BranchesCount} = useSelector(state => state.Auth);
   const {branchesList} = useSelector(state => state.Dash);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const dispatch = useDispatch();
   const navigation1 = useNavigation();
   const plus = '\uFF0B'; // ＋
@@ -451,11 +456,11 @@ const SalesAggregates = ({navigation}) => {
       );
 
       if (response?.status === 200 || response?.status === 201) {
-        Toast.show({
-          type: 'success',
-          text1: 'Payment Confirmed',
-          text2: 'Payment has been successfully confirmed',
-        });
+         console.log('Success! About to show success modal'); // Add this debug log
+      
+      // Show success modal
+      setShowSuccessModal(true);
+      console.log('showSuccessModal set to true');
 
         // Refresh the data to show updated status
         fetchSalesData(selectedBranch, currentFilters);
@@ -637,10 +642,15 @@ const SalesAggregates = ({navigation}) => {
           <TouchableOpacity
             style={styles.addButton}
             onPress={() => setShowAddSale(true)}>
-            <Text style={styles.addButtonText}>
-              {' '}
-              <Text style={{fontSize: 18}}>{plus}</Text> Add Sales
-            </Text>
+          <View style={styles.addButton1}>
+  <SvgUri
+    uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
+    //"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
+    width={18}
+    height={18}
+  />
+  <Text style={styles.addButtonText}>Add Sales</Text>
+</View>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.addButton}
@@ -650,10 +660,15 @@ const SalesAggregates = ({navigation}) => {
                 branchId: isAdmin ? selectedBranch : defaultBranchId,
               })
             }>
-            <Text style={styles.addButtonText}>
-              {' '}
-              <Text style={{fontSize: 18}}>{checkmark} </Text> Settle
-            </Text>
+                 <View style={styles.addButton1}>
+  <SvgUri
+    uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/check.svg"
+    //"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
+    width={22}
+    height={22}
+  />
+              <Text Text style={styles.addButtonText}>Settle </Text>
+            </View>
             {/* <Text style={[styles.addButtonText, {color: 'white'}]}>
               ＋ Add Sales
             </Text>
@@ -778,6 +793,7 @@ const SalesAggregates = ({navigation}) => {
           onClose={() => setShowAddSale(false)}
           onSaleAdded={handleSaleAdded}
         />
+     
 
         <PaymentConfirmationAlert
           visible={showAlert}
@@ -789,6 +805,12 @@ const SalesAggregates = ({navigation}) => {
           confirmText="Confirm Payment"
           cancelText="Cancel"
         />
+        <PaymentSuccessModal
+  visible={showSuccessModal}
+  onClose={() => setShowSuccessModal(false)}
+  title="Payment Settled"
+  message="Your Payment request has been submitted Successfully"
+/>
       </LinearGradient>
     </SafeAreaView>
   );
@@ -859,11 +881,16 @@ const styles = StyleSheet.create({
     width: '45%',
     alignItems: 'center',
   },
-  addButtonText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
-  },
+  addButton1: {
+  flexDirection: 'row',   // icon + text in a row
+  alignItems: 'center',
+},
+addButtonText: {
+  color: '#FFFFFF',
+  fontSize: 18,
+  fontWeight: '600',
+  marginLeft: 5,          // spacing between icon & text
+},
   listContainer: {
     padding: 16,
   },

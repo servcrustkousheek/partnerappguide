@@ -10,6 +10,8 @@ import {
   ActivityIndicator
 } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import { SvgUri } from 'react-native-svg';
 
 const PaymentSettle = ({ route }) => {
   const navigation = useNavigation();
@@ -99,7 +101,6 @@ const PaymentSettle = ({ route }) => {
             {
               text: 'OK',
               onPress: () => {
-                //navigation.goBack();
                  navigation.navigate('settlepage', {
   companyId: companyId,
   phoneNumber: customerData.phoneNumber,
@@ -120,11 +121,12 @@ const PaymentSettle = ({ route }) => {
       }
     } catch (error) {
       console.error('Error in handleAutoConfirmPayment:', error);
-      Alert.alert(
-        'Error',
-        'Failed to complete auto settlement. Please check your connection and try again.',
-        [{ text: 'OK' }]
-      );
+        handleApiError(error, 'Error in handleAutoConfirmPayment');
+      // Alert.alert(
+      //   'Error',
+      //   'Failed to complete auto settlement. Please check your connection and try again.',
+      //   [{ text: 'OK' }]
+      // );
     } finally {
       setLoading(false);
     }
@@ -187,17 +189,18 @@ const PaymentSettle = ({ route }) => {
       } else {
         Alert.alert(
           'Error',
-          response?.message || 'Failed to settle payment. Please try again.',
+          response?.errorMesssge || 'Failed to settle payment. Please try again.',
           [{ text: 'OK' }]
         );
       }
     } catch (error) {
       console.error('Error in handleManualConfirmPayment:', error);
-      Alert.alert(
-        'Error',
-        'Failed to settle payment. Please check your connection and try again.',
-        [{ text: 'OK' }]
-      );
+         handleApiError(error, 'Error in handleManualConfirmPayment');
+      // Alert.alert(
+      //   'Error',
+      //   'Failed to settle payment. Please check your connection and try again.',
+      //   [{ text: 'OK' }]
+      // );
     } finally {
       setLoading(false);
     }
@@ -233,6 +236,13 @@ const PaymentSettle = ({ route }) => {
       <ScrollView style={styles.container}>
         {/* Auto Settlement Header */}
         <View style={styles.header}>
+           <SvgUri
+                      uri={
+                        'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/user icon with background.svg'
+                      }
+                      height={50}
+                      width={50}
+                    />
           <View style={styles.headerText}>
             <Text style={styles.headerTitle}>Auto Settlement Preview</Text>
             <Text style={styles.headerSubtitle}>Oldest orders auto-settled first.</Text>
@@ -338,6 +348,7 @@ const PaymentSettle = ({ route }) => {
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
+
         <View style={styles.headerText}>
           <Text style={styles.headerTitle}>Confirm Payment Collection</Text>
           <Text style={styles.headerSubtitle}>Check payment details before confirming.</Text>
