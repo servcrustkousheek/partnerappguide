@@ -21,6 +21,7 @@ import {
   redeemReward,
 } from '../../Redux/slices/ProfileSlice';
 import Loading from '../../Components/Loading';
+import {ConsecutiveNumbers} from '@shopify/flash-list/dist/recyclerview/helpers/ConsecutiveNumbers';
 const PAGE_SIZE = 3; // how many items per page
 const Rewards = () => {
   const navigation = useNavigation();
@@ -68,144 +69,12 @@ const Rewards = () => {
     fetchData();
   }, [page]);
 
-  const renderOrder = (orderKey, orderData, i, plinkKey) => {
-    const isExpanded = expandedOrderId === orderKey;
-
-    // Check if order is cancelled based on actions
-    const isCancelled = orderData.actions.some(action =>
-      action.action.toLowerCase().includes('cancel'),
-    );
-
-    // Helper function to parse custom date format
-    const parseCustomDate = dateStr => {
-      if (!dateStr) return new Date(0);
-
-      try {
-        const [datePart, timePart, ampm] = dateStr.split(' ');
-        const [year, month, day] = datePart.split('-');
-        const [hours, minutes, seconds] = timePart.split(':');
-
-        let hour24 = parseInt(hours);
-        if (ampm === 'PM' && hour24 !== 12) hour24 += 12;
-        if (ampm === 'AM' && hour24 === 12) hour24 = 0;
-
-        return new Date(year, month - 1, day, hour24, minutes, seconds);
-      } catch (error) {
-        console.warn('Date parsing error:', dateStr);
-        return new Date(0);
-      }
-    };
-
-    const sortedActions = orderData.actions
-      ? [...orderData.actions].sort((a, b) => {
-          const dateA = parseCustomDate(a.actionAt);
-          const dateB = parseCustomDate(b.actionAt);
-          return dateB.getTime() - dateA.getTime();
-        })
-      : [];
-
-    return (
-      <AnimatedBox
-        visible={true}
-        animation="slide"
-        slideFrom="fade"
-        index={i}
-        key={orderKey}
-        duration={600}
-        delay={i * 100}
-        style={[
-          styles.orderBox,
-          {borderLeftColor: isCancelled ? 'red' : 'green'},
-        ]}>
-        <TouchableOpacity
-          onPress={() => setExpandedOrderId(isExpanded ? null : orderKey)}>
-          <View style={styles.orderRow}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <View style={{marginRight: 10}}>
-                <SvgUri
-                  uri={`https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/${
-                    isCancelled ? 'cancel' : 'tick mark'
-                  }.svg`}
-                />
-              </View>
-              <View>
-                <Text style={styles.orderId}>#{orderKey}</Text>
-                <Text style={styles.orderDate}>
-                  {orderData.ordCreatedAt?.split(' ')[0]}
-                </Text>
-              </View>
-            </View>
-
-            <View
-              style={{
-                alignItems: 'center',
-                flexDirection: 'row',
-              }}>
-              <Text
-                style={[
-                  styles.orderAmount,
-                  {color: isCancelled ? 'red' : 'green'},
-                ]}>
-                {isCancelled ? 'Null' : `${RS}${orderData.totalAmount}`}
-              </Text>
-              <SvgUri
-                uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/small%20down%20arrow.svg"
-                style={{marginTop: 4}}
-              />
-            </View>
-          </View>
-        </TouchableOpacity>
-
-        {/* Show breakdown when expanded */}
-
-        {isExpanded && sortedActions.length > 0 && (
-          <AnimatedBox
-            visible={true}
-            animation="flip"
-            style={styles.receivedBox}>
-            <Text style={styles.breakdownTitle}>REWARDS BREAKDOWN</Text>
-            {sortedActions.map((action, actionIndex) => (
-              <View
-                key={`${plinkKey}-${orderKey}-${actionIndex}`}
-                style={styles.breakdownRow}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <View
-                    style={[
-                      styles.statusDot,
-                      {
-                        backgroundColor: isCancelled ? 'red' : 'green',
-                      },
-                    ]}
-                  />
-                  <View>
-                    <Text style={styles.receivedText}>{action.action}</Text>
-                    <Text style={styles.actionDate}>{action.actionAt}</Text>
-                  </View>
-                </View>
-
-                <Text
-                  style={[
-                    styles.receivedAmount,
-                    {color: isCancelled ? 'red' : 'green'},
-                  ]}>
-                  {isCancelled ? `${RS}0` : `${RS}${action.actionAmount}`}
-                </Text>
-              </View>
-            ))}
-          </AnimatedBox>
-        )}
-      </AnimatedBox>
-    );
-  };
-
   const renderItem = ({item, index}) => {
     const [plinkKey, plinkData] = item;
 
     const isExpanded = expandedId === plinkKey;
     const cardBorderColor =
-      plinkData.rewardAmount === plinkData.totalPlinkAmount
-        ? 'green'
-        : 'orange';
+      plinkData.considerForRedeem === 'LINKGENERATED' ? 'green' : 'orange';
 
     // Helper function to parse custom date format
     const parseCustomDate = dateStr => {
@@ -235,7 +104,7 @@ const Rewards = () => {
         return dateB.getTime() - dateA.getTime();
       },
     );
-
+    console.log('sortedOrders in the render items function', sortedOrders);
     return (
       <View style={{alignItems: 'center'}}>
         <AnimatedBox
@@ -330,11 +199,6 @@ const Rewards = () => {
           {/* Expanded Details */}
           {isExpanded && (
             <View style={styles.detailsBox}>
-              {/* {Object.entries(plinkData.orders).map(
-                ([orderKey, orderData], orderIndex) =>
-                  renderOrder(orderKey, orderData, orderIndex, plinkKey),
-              )} */}
-
               {sortedOrders.map(([orderKey, orderData], orderIndex) =>
                 renderOrder(orderKey, orderData, orderIndex, plinkKey),
               )}
@@ -342,6 +206,173 @@ const Rewards = () => {
           )}
         </AnimatedBox>
       </View>
+    );
+  };
+
+  const renderOrder = (orderKey, orderData, i, plinkKey) => {
+    const isExpanded = expandedOrderId === orderKey;
+
+    // Check if order is cancelled based on actions
+
+    const cancelAction = orderData?.actions?.find(
+      a => a?.action?.toLowerCase().includes('cancel') || !a?.action?.trim(),
+    );
+
+    const cancelStatus = orderData?.orderStatus
+      ?.toLowerCase()
+      .includes('cancel')
+      ? orderData.orderStatus
+      : cancelAction
+      ? cancelAction.action?.trim() || 'Cancelled'
+      : null;
+
+    const isCancelled = !!cancelStatus;
+    const delivarypending =
+      orderData?.orderStatus?.toUpperCase() === 'DELIVERYUNDERREVIEW'
+        ? true
+        : false;
+
+    // Helper function to parse custom date format
+    const parseCustomDate = dateStr => {
+      if (!dateStr) return new Date(0);
+
+      try {
+        const [datePart, timePart, ampm] = dateStr.split(' ');
+        const [year, month, day] = datePart.split('-');
+        const [hours, minutes, seconds] = timePart.split(':');
+
+        let hour24 = parseInt(hours);
+        if (ampm === 'PM' && hour24 !== 12) hour24 += 12;
+        if (ampm === 'AM' && hour24 === 12) hour24 = 0;
+
+        return new Date(year, month - 1, day, hour24, minutes, seconds);
+      } catch (error) {
+        console.warn('Date parsing error:', dateStr);
+        return new Date(0);
+      }
+    };
+
+    console.log(
+      'orderData.actions status in orders function for status',
+      orderData.orderStatus,
+      orderKey,
+    );
+
+    const sortedActions = orderData.actions
+      ? [...orderData.actions].sort((a, b) => {
+          const dateA = parseCustomDate(a.actionAt);
+          const dateB = parseCustomDate(b.actionAt);
+          return dateB.getTime() - dateA.getTime();
+        })
+      : [];
+    console.log('sortedActions', sortedActions);
+    return (
+      <AnimatedBox
+        visible={true}
+        animation="slide"
+        slideFrom="fade"
+        index={i}
+        key={orderKey}
+        duration={600}
+        delay={i * 100}
+        style={[
+          styles.orderBox,
+          {borderLeftColor: isCancelled ? 'red' : 'green'},
+        ]}>
+        <TouchableOpacity
+          onPress={() => setExpandedOrderId(isExpanded ? null : orderKey)}>
+          <View style={styles.orderRow}>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <View style={{marginRight: 10}}>
+                <SvgUri
+                  uri={`https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/${
+                    isCancelled ? 'cancel' : 'tick mark'
+                  }.svg`}
+                />
+              </View>
+              <View >
+                <Text style={styles.orderId}>#{orderKey}</Text>
+                {(isCancelled || delivarypending) && (
+                  <Text
+                    style={{
+                      color: isCancelled ? '#d86767ff' : '#f3c776ff',
+                      fontSize: 12,
+                      fontWeight: '400',
+                      fontStyle: 'italic',
+                    }}>
+                    {orderData.orderStatus}
+                  </Text>
+                )}
+                <Text style={styles.orderDate}>
+                  {orderData.ordCreatedAt?.split(' ')[0]}
+                </Text>
+              </View>
+            </View>
+
+            <View
+              style={{
+                alignItems: 'center',
+                flexDirection: 'row',
+               
+              }}>
+              <Text
+                style={[
+                  styles.orderAmount,
+                  // {color: isCancelled ? 'red' : 'green'},
+                  { color: isCancelled ? '#FF0000' : (delivarypending ? '#f3c776ff' : '#008000'),}
+                ]}>
+                {isCancelled ? 'Null' : `${RS}${orderData.totalAmount}`}
+              </Text>
+              <SvgUri
+                uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/small%20down%20arrow.svg"
+                style={{marginTop: 4}}
+              />
+            </View>
+          </View>
+        </TouchableOpacity>
+
+        {/* Show breakdown when expanded */}
+
+        {isExpanded && sortedActions.length > 0 && (
+          <AnimatedBox
+            visible={true}
+            animation="flip"
+            style={styles.receivedBox}>
+            <Text style={styles.breakdownTitle}>REWARDS BREAKDOWN</Text>
+            {sortedActions.map((action, actionIndex) => (
+              <View
+                key={`${plinkKey}-${orderKey}-${actionIndex}`}
+                style={styles.breakdownRow}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <View
+                    style={[
+                      styles.statusDot,
+                      {
+                        backgroundColor: isCancelled ? 'red' : 'green',
+                      },
+                    ]}
+                  />
+                  <View>
+                    <Text style={styles.receivedText}>
+                      {action.action?.trim() ? action.action : 'Cancelled'}
+                    </Text>
+
+                    <Text style={styles.actionDate}>{action.actionAt}</Text>
+                  </View>
+                </View>
+
+                <Text
+                  style={[
+                    styles.receivedAmount,
+                    {color: isCancelled ? 'red' : 'green'},
+                  ]}>
+                  {isCancelled ? `${RS}0` : `${RS}${action.actionAmount}`}
+                </Text>
+              </View>
+            ))}
+          </AnimatedBox>
+        )}
+      </AnimatedBox>
     );
   };
 
@@ -523,6 +554,7 @@ const Rewards = () => {
                     {RS}
                     {rewardsData.rewardJson.totalRewards}
                   </Text>
+
                   <Text style={styles.lastUpdated}>
                     Last updated:
                     {formatRewardsDate(rewardsData.rewardJson.latestCreatedAt)}
@@ -562,14 +594,12 @@ const Rewards = () => {
             <View style={styles.row1}>
               <View style={styles.block1}>
                 <Text style={{fontSize: 20, color: 'black'}}>
-                  {RS}
                   {rewardsData.monthlyRewardJson.claimedCount}
                 </Text>
                 <Text style={styles.blockText}>Claimed</Text>
               </View>
               <View style={styles.block1}>
                 <Text style={{fontSize: 20, color: 'black'}}>
-                  {RS}
                   {rewardsData.monthlyRewardJson.pendingCount}
                 </Text>
                 <Text style={styles.blockText}>Ready to</Text>
@@ -867,7 +897,8 @@ const styles = StyleSheet.create({
     borderTopColor: '#ddd',
     borderRightColor: '#ddd',
     borderBottomColor: '#ddd',
-    overflow: 'hidden', // Add this for cleaner animations
+    overflow: 'hidden', 
+    // paddingVertical: 10,
   },
   orderRow: {
     flexDirection: 'row',
@@ -876,10 +907,12 @@ const styles = StyleSheet.create({
   orderId: {
     fontSize: 13,
     fontWeight: '600',
+    marginBottom: 1,
   },
   orderDate: {
     fontSize: 10,
     color: '#555',
+    // marginTop: 1,
   },
   orderAmount: {
     fontSize: 13,
