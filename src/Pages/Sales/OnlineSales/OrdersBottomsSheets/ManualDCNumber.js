@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -11,17 +11,17 @@ import {
   ActivityIndicator,
   Keyboard,
 } from 'react-native';
-import {useFormik} from 'formik';
+import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import Toast from 'react-native-toast-message';
-import {SCREEN_WIDTH} from '../../../../Utils/Dimensions';
-import {useDispatch, useSelector} from 'react-redux';
-import {AddManualDcNumber} from '../../../../Redux/slices/SalesSlice';
+import { SCREEN_WIDTH } from '../../../../Utils/Dimensions';
+import { useDispatch, useSelector } from 'react-redux';
+import { AddManualDcNumber } from '../../../../Redux/slices/SalesSlice';
 import SuccessBottomSheet from '../../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../../Components/SuccessPage';
 
 function ManualDCNumber() {
-  const {SingleOrderDetails, Quantity} = useSelector(state => state.Sale);
+  const { SingleOrderDetails, Quantity } = useSelector(state => state.Sale);
   const [errormsg, setErrormsg] = useState('');
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
@@ -33,7 +33,7 @@ function ManualDCNumber() {
     const numericMatch = qtyStr.match(/^[\d.]+/);
     return numericMatch ? parseFloat(numericMatch[0]) : 0;
   };
-  
+
   const orderedQtyValue = extractNumericValue(SingleOrderDetails.qtyStr);
   const minDispatchQty = orderedQtyValue; // Ordered quantity from SingleOrderDetails.qtyStr
   const maxDispatchQty = orderedQtyValue + 2; // SingleOrderDetails.qtyStr + 2
@@ -47,8 +47,7 @@ function ManualDCNumber() {
       .notRequired() // Make it not required
       .test(
         'is-valid-range',
-        `Dispatched Quantity must be between ${minDispatchQty} and ${maxDispatchQty} ${
-          SingleOrderDetails?.qtyUnit || ''
+        `Dispatched Quantity must be between ${minDispatchQty} and ${maxDispatchQty} ${SingleOrderDetails?.qtyUnit || ''
         }`,
         function (value) {
           // If value is not provided (undefined, null, empty string), it's valid
@@ -153,7 +152,7 @@ function ManualDCNumber() {
           <TextInput
             style={[
               styles.textInput,
-              {borderColor: formik.errors.manualDcNo ? 'red' : '#DFDFDF'},
+              { borderColor: formik.errors.manualDcNo ? 'red' : '#DFDFDF' },
             ]}
             value={formik.values.manualDcNo}
             onChangeText={formik.handleChange('manualDcNo')}
@@ -184,7 +183,7 @@ function ManualDCNumber() {
               <TextInput
                 style={[
                   styles.textInput,
-                  {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
+                  { borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF' },
                 ]}
                 keyboardType="decimal-pad"
                 value={formik.values.qtyDiff}
@@ -223,7 +222,7 @@ function ManualDCNumber() {
               <TextInput
                 style={[
                   styles.textInput,
-                  {borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF'},
+                  { borderColor: formik.errors.qtyDiff ? 'red' : '#DFDFDF' },
                 ]}
                 keyboardType="decimal-pad"
                 value={formik.values.qtyDiff}
@@ -257,10 +256,10 @@ function ManualDCNumber() {
           )}
         </ScrollView>
 
-        <View style={{alignSelf: 'center'}}>
+        <View style={{ alignSelf: 'center' }}>
           <TouchableOpacity
-            style={[styles.button, {backgroundColor: 'green'}]}
-            onPress={formik.handleSubmit}>
+            style={[styles.button, { backgroundColor: 'green' }]}
+            onPress={formik.handleSubmit} disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'white'} />
             ) : (
@@ -285,7 +284,7 @@ function ManualDCNumber() {
   );
 }
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const styles = {
   container: {},

@@ -19,7 +19,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import { GetBranchesList } from '../Redux/slices/DashboardSlice';
 import { handleApiError } from '../ErrorScreens/HandleErrors';
 import Toast from 'react-native-toast-message';
-import { PostDataRequest } from '../Utils/APIKit';
+import { GetDataRequest, PostDataRequest } from '../Utils/APIKit';
  
  
  
@@ -36,6 +36,7 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [vehicleNumber, setVehicleNumber] = useState('');
   const [payMode, setPayMode] = useState(null);
+  const [isLoadingCustomer, setIsLoadingCustomer] = useState(false);
  
   // Aggregate-related state
   const [aggregateTypes, setAggregateTypes] = useState([]);
@@ -101,6 +102,7 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
     setAmount('');
     setCalculatedAmount('');
     setErrors({});
+    setIsLoadingCustomer(false);
     
     // Reset branch selection only if user is admin with multiple branches
     if (isAdmin && BranchesCount?.[0]?.branchesCount > 1) {
@@ -140,6 +142,66 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
     return null;
   };
  
+ // Function to fetch customer name by phone number
+  const fetchCustomerByPhoneNumber = async (phoneNum) => {
+    if (!validatePhoneNumber(phoneNum)) return;
+    
+    setIsLoadingCustomer(true);
+    try {
+      const cleanPhoneNumber = phoneNum.replace('+91', ''); // Remove +91 if present
+     const response = await GetDataRequest(
+  `orders/getCustomerNameByNumber?customerPhoneNumber=${cleanPhoneNumber}`,
+  null,
+  'default'
+);
+      console.log("getCustomerNameByNumber api :",response)
+      if (response.status === 200 && response.data?.customerName) {
+        if(response.data.customerName === "NA"){
+ setName('');
+        }else{
+   setName(response.data.customerName);
+        }
+     
+        // Clear name error if it exists
+        if (errors.name) {
+          setErrors({ ...errors, name: null });
+        }
+      } else {
+        // If no customer found, keep the name field empty for manual entry
+        setName('');
+      }
+    } catch (err) {
+      // Don't show error for customer not found - just keep name field empty
+      console.log('Customer not found or error fetching customer:', err);
+      setName('');
+    } finally {
+      setIsLoadingCustomer(false);
+    }
+  };
+
+  // Enhanced phone number change handler
+  const handlePhoneNumberChange = (text) => {
+    let formattedNumber = text.replace(/[^\+\d]/g, "");
+    if (formattedNumber.startsWith("+91")) {
+      formattedNumber = "+91" + formattedNumber.substring(3).slice(0, 10);
+    } else {
+      formattedNumber = formattedNumber.slice(0, 10);
+    }
+    setPhoneNumber(formattedNumber);
+    
+    // Clear phone number error immediately when user starts typing
+    if (errors.phoneNumber) {
+      setErrors({ ...errors, phoneNumber: null });
+    }
+    
+    // Check if phone number is valid and fetch customer info
+    if (validatePhoneNumber(formattedNumber)) {
+      fetchCustomerByPhoneNumber(formattedNumber);
+    } else {
+      setName(''); // Clear name if phone number is invalid
+    }
+  };
+
   const handleQuantityChange = (text) => {
     const numericValue = text.replace(/[^0-9.]/g, '');
     setQuantityValue(numericValue);
@@ -448,34 +510,35 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
               {/* Phone Number Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Phone Number</Text>
-                <TextInput
-                  ref={phoneInputRef}
-                  style={[styles.input, errors.phoneNumber && styles.inputError]}
-                  placeholder="Enter phone number"
-                  placeholderTextColor="#C0C0C0"
-                  value={phoneNumber}
-                  onChangeText={(text) => {
-                    let formattedNumber = text.replace(/[^\+\d]/g, "");
-                    if (formattedNumber.startsWith("+91")) {
-                      formattedNumber = "+91" + formattedNumber.substring(3).slice(0, 10);
-                    } else {
-                      formattedNumber = formattedNumber.slice(0, 10);
-                    }
-                    setPhoneNumber(formattedNumber);
-                  }}
-                  keyboardType="phone-pad"
-                  returnKeyType="next"
-                  autoCorrect={false}
-                  textContentType="telephoneNumber"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => {
-                    if (quantityInputRef.current && selectedAggregate) {
-                      quantityInputRef.current.focus();
-                    } else if (vehicleInputRef.current) {
-                      vehicleInputRef.current.focus();
-                    }
-                  }}
-                />
+                <View style={styles.inputWithLoader}>
+                  <TextInput
+                    ref={phoneInputRef}
+                    style={[styles.input, errors.phoneNumber && styles.inputError]}
+                    placeholder="Enter phone number"
+                    placeholderTextColor="#C0C0C0"
+                    value={phoneNumber}
+                    onChangeText={handlePhoneNumberChange}
+                    keyboardType="phone-pad"
+                    returnKeyType="next"
+                    autoCorrect={false}
+                    textContentType="telephoneNumber"
+                    blurOnSubmit={false}
+                    onSubmitEditing={() => {
+                      if (quantityInputRef.current && selectedAggregate) {
+                        quantityInputRef.current.focus();
+                      } else if (vehicleInputRef.current) {
+                        vehicleInputRef.current.focus();
+                      }
+                    }}
+                  />
+                  {isLoadingCustomer && (
+                    <ActivityIndicator 
+                      size="small" 
+                      color="#08776E" 
+                      style={styles.inputLoader} 
+                    />
+                  )}
+                </View>
                 {renderError('phoneNumber')}
               </View>
  
@@ -661,13 +724,12 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
         <View style={styles.modalContent}>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Add Sale</Text>
-          <TouchableOpacity onPress={handleClose}> {/* Use handleClose instead of onClose */}
+          <TouchableOpacity onPress={handleClose}>
             <Image
               source={{ uri: 'close' }}
               style={styles.closeIcon}
               resizeMode="contain"
             />
-            
           </TouchableOpacity>
         </View>
         
@@ -710,22 +772,23 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
           {/* Phone Number Input */}
           <View style={styles.inputContainer}>
             <Text style={styles.inputLabel}>Phone Number</Text>
-            <TextInput
-              style={[styles.input, errors.phoneNumber && styles.inputError]}
-              placeholder="Enter phone number"
-              placeholderTextColor="#C0C0C0"
-              value={phoneNumber}
-              onChangeText={(text) => {
-                let formattedNumber = text.replace(/[^\+\d]/g, "");
-                if (formattedNumber.startsWith("+91")) {
-                  formattedNumber = "+91" + formattedNumber.substring(3).slice(0, 10);
-                } else {
-                  formattedNumber = formattedNumber.slice(0, 10);
-                }
-                setPhoneNumber(formattedNumber);
-              }}
-              keyboardType="phone-pad"
-            />
+            <View style={styles.inputWithLoader}>
+              <TextInput
+                style={[styles.input, errors.phoneNumber && styles.inputError]}
+                placeholder="Enter phone number"
+                placeholderTextColor="#C0C0C0"
+                value={phoneNumber}
+                onChangeText={handlePhoneNumberChange}
+                keyboardType="phone-pad"
+              />
+              {isLoadingCustomer && (
+                <ActivityIndicator 
+                  size="small" 
+                  color="#08776E" 
+                  style={styles.inputLoader} 
+                />
+              )}
+            </View>
             {errors.phoneNumber && (
               <Text style={styles.errorText}>{errors.phoneNumber}</Text>
             )}

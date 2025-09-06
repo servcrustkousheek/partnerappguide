@@ -181,7 +181,7 @@ const DeleveryUnderReviewDetails = props => {
             bgColor={'#0A858F'}
             height={46}
             width={SCREEN_WIDTH / 1.2}
-            onPress={handleGetInvoice}>
+            onPress={handleGetInvoice} >
             <Text style={styles.text}>Invoice</Text>
           </Button>
         </View>
@@ -190,7 +190,7 @@ const DeleveryUnderReviewDetails = props => {
             bgColor={'#1FBF21'}
             height={46}
             width={SCREEN_WIDTH / 1.2}
-            onPress={InitializeCallById}>
+            onPress={InitializeCallById} disabled={callLoad}>
             {callLoad ? (
               <ActivityIndicator size={24} color={'#fff'} />
             ) : (

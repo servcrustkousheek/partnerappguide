@@ -114,7 +114,7 @@ console.log("single order pdf details :: ",SingleOrderDetails)
           bgColor={'#0A858F'}
           height={46}
           width={SCREEN_WIDTH / 1.2}
-          onPress={handleGetAggergatePDF}>
+          onPress={handleGetAggergatePDF} disabled={AggregateLoad}>
           {AggregateLoad ? (
             <ActivityIndicator size={24} color={'#fff'} />
           ) : (
@@ -128,7 +128,7 @@ console.log("single order pdf details :: ",SingleOrderDetails)
           bgColor={'#0A858F'}
           height={46}
           width={SCREEN_WIDTH / 1.2}
-          onPress={handleGetLogisticsPDF}>
+          onPress={handleGetLogisticsPDF} disabled={LogisticLoad}>
           {LogisticLoad ? (
             <ActivityIndicator size={24} color={'#fff'} />
           ) : (
@@ -141,7 +141,7 @@ console.log("single order pdf details :: ",SingleOrderDetails)
           bgColor={'#0A858F'}
           height={46}
           width={SCREEN_WIDTH / 1.2}
-          onPress={handleGetPODPDF}>
+          onPress={handleGetPODPDF} disabled={PODLoad}>
           {PODLoad ? (
             <ActivityIndicator size={24} color={'#fff'} />
           ) : (

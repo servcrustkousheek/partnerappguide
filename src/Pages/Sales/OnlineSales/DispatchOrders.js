@@ -553,7 +553,7 @@ const DispatchOrders = ({route}) => {
 
         <View style={styles.buttons}>
           <CallButtons />
-          <Card bgColor={'#FF9F24'} height={72} onPress={handleUpdateOrder}>
+          <Card bgColor={'#FF9F24'} height={72} onPress={handleUpdateOrder} disabled={deliveryLoad}>
             {deliveryLoad ? (
               <ActivityIndicator size={24} color={'#fff'} />
             ) : (
@@ -581,7 +581,7 @@ const DispatchOrders = ({route}) => {
             bgColor={'#0A858F'}
             height={46}
             width={SCREEN_WIDTH / 1.2}
-            onPress={handleGetChallan}>
+            onPress={handleGetChallan} disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'#fff'} />
             ) : (

@@ -135,7 +135,7 @@ const ConfirmedIndiviualOrder = props => {
           </View>
           <TouchableOpacity
             style={{paddingHorizontal: 20}}
-            onPress={handleOpenTripSheet}>
+            onPress={handleOpenTripSheet} disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'#000000'} />
             ) : (
@@ -260,7 +260,7 @@ const ConfirmedIndiviualOrder = props => {
             SingleOrderDetails?.tripDetails?.length > 0
               ? handleDispatch
               : handleOpenTripSheet
-          }>
+          } disabled={load}>
           {load && SingleOrderDetails?.tripDetails?.length === 0 ? (
             <ActivityIndicator size={24} color={'white'} />
           ) : (

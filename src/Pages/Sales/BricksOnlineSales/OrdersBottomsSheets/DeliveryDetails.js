@@ -191,7 +191,7 @@ const DeliveryDetails = props => {
             bgColor={'#1FBF21'}
             height={46}
             width={SCREEN_WIDTH / 1.2}
-            onPress={InitializeCallById}>
+            onPress={InitializeCallById} disabled={callLoad}>
             {callLoad ? (
               <ActivityIndicator size={24} color={'#fff'} />
             ) : (

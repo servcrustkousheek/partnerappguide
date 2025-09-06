@@ -6,6 +6,10 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  Keyboard,
+  Dimensions,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as Yup from 'yup';
@@ -35,6 +39,9 @@ const AddTrip = ({title}) => {
   const {SingleOrderDetails, GetVehicles} = useSelector(state => state.Bricks);
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
+  const scrollViewRef = useRef(null);
+  const driverNameRef = useRef(null);
+  const driverPhoneRef = useRef(null);
 
   const [tripDetails, setTripDetails] = useState({
     orderId: SingleOrderDetails?.id,
@@ -57,10 +64,11 @@ const AddTrip = ({title}) => {
   });
 
   const [filteredVehicles, setFilteredVehicles] = useState([]);
-   const [displayTyreType, setDisplayTyreType] = useState('');
+  const [displayTyreType, setDisplayTyreType] = useState('');
   const [loading, setLoading] = useState(false);
   const [driverStatusMessage, setDriverStatusMessage] = useState('');
   const [driverStatusType, setDriverStatusType] = useState('');
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   useEffect(() => {
     if (GetVehicles?.length > 0) {
@@ -79,6 +87,45 @@ const AddTrip = ({title}) => {
     }
     
   }, []);
+
+  // Keyboard event listeners
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      (e) => {
+        setKeyboardHeight(e.endCoordinates.height);
+      }
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardHeight(0);
+      }
+    );
+
+    return () => {
+      keyboardDidHideListener?.remove();
+      keyboardDidShowListener?.remove();
+    };
+  }, []);
+
+  // Function to handle input focus and scroll to the field
+  const handleInputFocus = (inputRef) => {
+    setTimeout(() => {
+      if (inputRef?.current && scrollViewRef?.current) {
+        inputRef.current.measureInWindow((x, y, width, height) => {
+          const screenHeight = Dimensions.get('window').height;
+          const keyboardOffset = keyboardHeight > 0 ? keyboardHeight : 280; // Default keyboard height
+          const targetY = Math.max(0, y + height - screenHeight + keyboardOffset + 50);
+          
+          scrollViewRef.current.scrollTo({
+            y: targetY,
+            animated: true,
+          });
+        });
+      }
+    }, 100);
+  };
 
   const checkDriverStatus = async phoneNumber => {
     if (phoneNumber.length === 10) {
@@ -133,7 +180,14 @@ const AddTrip = ({title}) => {
       setDriverStatusType('');
     }
   };
+  
   const handleAddTrip = async values => {
+    // Check driver status if needed
+    if (values.driverContactNumber.length === 10 && driverStatusType === 'error') {
+      // Don't proceed if driver status check failed
+      return;
+    }
+
     setLoad(true);
     try {
       const response = await dispatch(
@@ -154,14 +208,30 @@ const AddTrip = ({title}) => {
 
       if (response?.status === 'SUCCESS') {
         console.log('Order Confirmed Successfully:', response.data);
+        Toast.show({
+          type: 'success',
+          text1: 'Trip Added',
+        });
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
       } else {
         console.log('Failed to confirm order');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: response?.error || 'Failed to add trip',
+        });
         setLoad(false);
       }
     } catch (error) {
       console.error('Error confirming order:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2:
+          error.response?.data?.errorMessage ||
+          'An error occurred while adding the trip',
+      });
       setLoad(false);
     } finally {
       setLoad(false);
@@ -169,6 +239,16 @@ const AddTrip = ({title}) => {
   };
 
   const handleUpdateTrip = async values => {
+    // Check driver status if phone number changed
+    if (
+      values.driverContactNumber !==
+      SingleOrderDetails?.tripDetails[0]?.driverContactNumber &&
+      driverStatusType === 'error'
+    ) {
+      // Don't proceed if driver status check failed
+      return;
+    }
+
     setLoad(true);
     try {
       const response = await dispatch(
@@ -186,14 +266,30 @@ const AddTrip = ({title}) => {
 
       if (response?.status === 'SUCCESS') {
         console.log('Order Confirmed Successfully:', response.data);
+        Toast.show({
+          type: 'success',
+          text1: 'Trip Updated',
+        });
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
       } else {
         console.log('Failed to confirm order');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: response?.error || 'Failed to update trip',
+        });
         setLoad(false);
       }
     } catch (error) {
       console.error('Error confirming order:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2:
+          error.response?.data?.errorMessage ||
+          'An error occurred while updating the trip',
+      });
       setLoad(false);
     } finally {
       setLoad(false);
@@ -202,186 +298,227 @@ const AddTrip = ({title}) => {
 
   return (
     <>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: 20}}>
-        <Formik
-          initialValues={{
-            ...tripDetails,
-          }}
-          validationSchema={validationSchema}
-          onSubmit={values => {
-            if (SingleOrderDetails?.tripDetails?.length > 0) {
-              handleUpdateTrip(values);
-            } else {
-              handleAddTrip(values);
-            }
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            touched,
-            setFieldValue,
-          }) => (
-            <>
-              <View style={styles.container}>
-                <Text style={styles.title}>{title}</Text>
-                <Text
-                  style={{fontSize: 16, fontWeight: '900', marginBottom: 10}}>
-                  {SingleOrderDetails?.id}
-                </Text>
-
-
-                                    {/* Tyre Type Display (Read-only) */}
-                                {GetVehicles?.length > 0 ? (
-                            <>
-                              <Text style={styles.label}>Tyre Type</Text>
-                              <TextInput
-                                placeholder="Tyre Type"
-                                value={displayTyreType}
-                                editable={false}
-                                style={styles.input}
-                              />
-                            </>
-                          ) : null}
-                {/* Vehicle Selection Dropdown */}
-                <Text style={styles.label}>Select Vehicle</Text>
-                <Dropdown
-                  style={styles.dropdown}
-                  placeholderStyle={{fontSize: 16}}
-                  selectedTextStyle={{fontSize: 16}}
-                  inputSearchStyle={{fontSize: 16}}
-                  data={
-                    tripDetails?.head === 'Edit Trip'
-                      ? [
-                          ...filteredVehicles,
-                          {vehicleNo: tripDetails?.vehicleNumber},
-                        ]
-                      : filteredVehicles
-                  }
-                  search
-                  maxHeight={200}
-                  labelField="vehicleNo"
-                  valueField="vehicleNo"
-                  placeholder="Select item"
-                  searchPlaceholder="Search..."
-                  value={values.vehicleNumber}
-                  onChange={item => {
-                    setFieldValue('vehicleNumber', item.vehicleNo);
-                    setTripDetails({
-                      ...tripDetails,
-                      vehicleNumber: item.vehicleNo,
-                      vehicleId: item?.id,
-                    });
-                  }}
-                />
-                {touched.vehicleNumber && errors.vehicleNumber && (
-                  <Text style={styles.error}>{errors.vehicleNumber}</Text>
-                )}
-                {filteredVehicles?.length === 0 && (
-                  <Text style={styles.error}>
-                    No Vehicles present at this moment
+      <KeyboardAvoidingView 
+        style={styles.keyboardAvoidingView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}>
+        <ScrollView
+          ref={scrollViewRef}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollViewContent}
+          keyboardShouldPersistTaps="handled">
+          <Formik
+            initialValues={{
+              ...tripDetails,
+            }}
+            validationSchema={validationSchema}
+            onSubmit={values => {
+              if (SingleOrderDetails?.tripDetails?.length > 0) {
+                handleUpdateTrip(values);
+              } else {
+                handleAddTrip(values);
+              }
+            }}>
+            {({
+              handleChange,
+              handleBlur,
+              handleSubmit,
+              values,
+              errors,
+              touched,
+              setFieldValue,
+            }) => (
+              <>
+                <View style={styles.container}>
+                  <Text style={styles.title}>{title}</Text>
+                  <Text
+                    style={{fontSize: 16, fontWeight: '900', marginBottom: 10}}>
+                    {SingleOrderDetails?.id}
                   </Text>
-                )}
 
-                {/* Delivery Charge */}
-                <Text style={styles.label}>Delivery Charge</Text>
-                <TextInput
-                  placeholder="Delivery Charge"
-                  keyboardType="numeric"
-                  value={tripDetails?.deliveryCharges + ''}
-                  onChangeText={handleChange('deliveryCharge')}
-                  onBlur={handleBlur('deliveryCharge')}
-                  editable={false}
-                  style={styles.input}
-                />
+                  {/* Tyre Type Display (Read-only) */}
+                  {GetVehicles?.length > 0 ? (
+                    <>
+                      <Text style={styles.label}>Tyre Type</Text>
+                      <TextInput
+                        placeholder="Tyre Type"
+                        value={displayTyreType}
+                        editable={false}
+                        style={styles.input}
+                      />
+                    </>
+                  ) : null}
 
-                {/* Driver Name */}
-                <Text style={styles.label}>Driver Name</Text>
-                <TextInput
-                  placeholder="Driver Name"
-                  value={values.driverName}
-                  onChangeText={handleChange('driverName')}
-                  onBlur={handleBlur('driverName')}
-                  style={styles.input}
-                />
-                {touched.driverName && errors.driverName && (
-                  <Text style={styles.error}>{errors.driverName}</Text>
-                )}
-
-                {/* Driver Number */}
-                <Text style={styles.label}>Driver Number</Text>
-                <TextInput
-                  placeholder="Driver Number"
-                  keyboardType="phone-pad"
-                  value={values.driverContactNumber}
-                  maxLength={10} // Ensures the input doesn't exceed 10 digits
-                  onChangeText={text => {
-                    // Allow only numbers and limit to 10 characters
-                    const filteredText = text
-                      .replace(/[^0-9]/g, '')
-                      .slice(0, 10);
-                    handleChange('driverContactNumber')(filteredText);
-
-                    if (filteredText.length === 10) {
-                      checkDriverStatus(filteredText); // Only check status when 10 digits are entered
+                  {/* Vehicle Selection Dropdown */}
+                  <Text style={styles.label}>Select Vehicle</Text>
+                  <Dropdown
+                    style={[
+                      styles.dropdown,
+                      touched.vehicleNumber &&
+                        errors.vehicleNumber &&
+                        styles.inputError,
+                    ]}
+                    placeholderStyle={{fontSize: 16}}
+                    selectedTextStyle={{fontSize: 16}}
+                    inputSearchStyle={{fontSize: 16}}
+                    data={
+                      tripDetails?.head === 'Edit Trip'
+                        ? [
+                            ...filteredVehicles,
+                            {vehicleNo: tripDetails?.vehicleNumber},
+                          ]
+                        : filteredVehicles
                     }
-                  }}
-                  onBlur={handleBlur('driverContactNumber')}
-                  style={styles.input}
-                />
-                {touched.driverContactNumber && errors.driverContactNumber && (
-                  <Text style={styles.error}>{errors.driverContactNumber}</Text>
-                )}
-
-                {loading ? (
-                  <ActivityIndicator size="small" color="#0000ff" />
-                ) : (
-                  driverStatusMessage && (
-                    <Text
-                      style={{
-                        color: driverStatusType === 'error' ? 'red' : 'green',
-                      }}>
-                      {driverStatusMessage}
-                    </Text>
-                  )
-                )}
-
-                <View style={{alignSelf: 'center', marginTop: 20}}>
-                  {SingleOrderDetails?.tripDetails?.length > 0 ? (
-                    <Button
-                      bgColor={'#1FBF21'}
-                      height={60}
-                      width={SCREEN_WIDTH / 1.2}
-                      onPress={handleSubmit}>
-                      {load ? (
-                        <ActivityIndicator size={24} color={'#fff'} />
-                      ) : (
-                        <Text style={styles.buttonText}>Update Trip</Text>
-                      )}
-                    </Button>
-                  ) : (
-                    <Button
-                      bgColor={'#1FBF21'}
-                      height={60}
-                      width={SCREEN_WIDTH / 1.2}
-                      onPress={handleSubmit}>
-                      {load ? (
-                        <ActivityIndicator size={24} color={'#fff'} />
-                      ) : (
-                        <Text style={styles.buttonText}>Confirm</Text>
-                      )}
-                    </Button>
+                    search
+                    maxHeight={200}
+                    labelField="vehicleNo"
+                    valueField="vehicleNo"
+                    placeholder="Select item"
+                    searchPlaceholder="Search..."
+                    value={values.vehicleNumber}
+                    onChange={item => {
+                      setFieldValue('vehicleNumber', item.vehicleNo);
+                      setTripDetails({
+                        ...tripDetails,
+                        vehicleNumber: item.vehicleNo,
+                        vehicleId: item?.id,
+                      });
+                    }}
+                  />
+                  {touched.vehicleNumber && errors.vehicleNumber && (
+                    <Text style={styles.error}>{errors.vehicleNumber}</Text>
                   )}
+                  {filteredVehicles?.length === 0 && (
+                    <Text style={styles.error}>
+                      No Vehicles present at this moment
+                    </Text>
+                  )}
+
+                  {/* Delivery Charge */}
+                  <Text style={styles.label}>Delivery Charge</Text>
+                  <TextInput
+                    placeholder="Delivery Charge"
+                    keyboardType="numeric"
+                    value={tripDetails?.deliveryCharges + ''}
+                    onChangeText={handleChange('deliveryCharge')}
+                    onBlur={handleBlur('deliveryCharge')}
+                    editable={false}
+                    style={styles.input}
+                  />
+
+                  {/* Driver Name */}
+                  <Text style={styles.label}>Driver Name</Text>
+                  <TextInput
+                    ref={driverNameRef}
+                    placeholder="Driver Name"
+                    value={values.driverName}
+                    onChangeText={handleChange('driverName')}
+                    onBlur={handleBlur('driverName')}
+                    onFocus={() => handleInputFocus(driverNameRef)}
+                    style={[
+                      styles.input,
+                      touched.driverName &&
+                        errors.driverName &&
+                        styles.inputError,
+                    ]}
+                  />
+                  {touched.driverName && errors.driverName && (
+                    <Text style={styles.error}>{errors.driverName}</Text>
+                  )}
+
+                  {/* Driver Number */}
+                  <Text style={styles.label}>Driver Number</Text>
+                  <TextInput
+                    ref={driverPhoneRef}
+                    placeholder="Driver Number"
+                    keyboardType="phone-pad"
+                    value={values.driverContactNumber}
+                    maxLength={10} // Ensures the input doesn't exceed 10 digits
+                    onFocus={() => handleInputFocus(driverPhoneRef)}
+                    onChangeText={text => {
+                      // Allow only numbers and limit to 10 characters
+                      const filteredText = text
+                        .replace(/[^0-9]/g, '')
+                        .slice(0, 10);
+                      handleChange('driverContactNumber')(filteredText);
+
+                      if (filteredText.length === 10) {
+                        checkDriverStatus(filteredText); // Only check status when 10 digits are entered
+                      } else {
+                        setDriverStatusMessage('');
+                        setDriverStatusType('');
+                      }
+                    }}
+                    onBlur={handleBlur('driverContactNumber')}
+                    style={[
+                      styles.input,
+                      touched.driverContactNumber &&
+                        errors.driverContactNumber &&
+                        styles.inputError,
+                      driverStatusType === 'error' && styles.inputError,
+                      driverStatusType === 'success' && styles.inputSuccess,
+                    ]}
+                  />
+                  {touched.driverContactNumber && errors.driverContactNumber && (
+                    <Text style={styles.error}>{errors.driverContactNumber}</Text>
+                  )}
+
+                  {loading ? (
+                    <ActivityIndicator 
+                      style={styles.statusIndicator} 
+                      size="small" 
+                      color="#0000ff" 
+                    />
+                  ) : (
+                    driverStatusMessage && (
+                      <Text
+                        style={[
+                          styles.driverStatus,
+                          {
+                            color: driverStatusType === 'error' ? '#FF3B30' : '#34C759',
+                          },
+                        ]}>
+                        {driverStatusMessage}
+                      </Text>
+                    )
+                  )}
+
+                  <View style={styles.buttonContainer}>
+                    {SingleOrderDetails?.tripDetails?.length > 0 ? (
+                      <Button
+                        bgColor={'#1FBF21'}
+                        height={60}
+                        width={SCREEN_WIDTH / 1.2}
+                        onPress={handleSubmit} 
+                        disabled={load || driverStatusType === 'error'}>
+                        {load ? (
+                          <ActivityIndicator size={24} color={'#fff'} />
+                        ) : (
+                          <Text style={styles.buttonText}>Update Trip</Text>
+                        )}
+                      </Button>
+                    ) : (
+                      <Button
+                        bgColor={'#1FBF21'}
+                        height={60}
+                        width={SCREEN_WIDTH / 1.2}
+                        onPress={handleSubmit} 
+                        disabled={load || driverStatusType === 'error'}>
+                        {load ? (
+                          <ActivityIndicator size={24} color={'#fff'} />
+                        ) : (
+                          <Text style={styles.buttonText}>Confirm</Text>
+                        )}
+                      </Button>
+                    )}
+                  </View>
                 </View>
-              </View>
-            </>
-          )}
-        </Formik>
-      </ScrollView>
+              </>
+            )}
+          </Formik>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
       {/* Success Modal */}
       <SuccessBottomSheet ref={SuccessBottomSheetRef}>
         <SuccessPage
@@ -405,6 +542,13 @@ const AddTrip = ({title}) => {
 };
 
 const styles = StyleSheet.create({
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  scrollViewContent: {
+    paddingBottom: 150, // Add extra padding at the bottom
+    flexGrow: 1,
+  },
   container: {
     padding: 20,
     backgroundColor: '#fff',
@@ -434,10 +578,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     fontSize: 16,
   },
+  inputError: {
+    borderColor: '#FF3B30',
+  },
+  inputSuccess: {
+    borderColor: '#34C759',
+  },
   error: {
-    color: 'red',
+    color: '#FF3B30',
     fontSize: 12,
-    marginBottom: 5,
+    marginTop: -8,
+    marginBottom: 12,
+    marginLeft: 4,
   },
   label: {
     fontSize: 14,
@@ -448,8 +600,18 @@ const styles = StyleSheet.create({
   },
   driverStatus: {
     fontSize: 14,
-    color: 'blue',
-    marginTop: 5,
+    marginTop: -8,
+    marginBottom: 12,
+    marginLeft: 4,
+  },
+  statusIndicator: {
+    marginTop: -4,
+    marginBottom: 12,
+  },
+  buttonContainer: {
+    alignSelf: 'center',
+    marginTop: 20,
+    marginBottom: 60, // Add extra margin at bottom
   },
   buttonText: {
     fontSize: 18,

@@ -58,7 +58,7 @@ const PaymentStatusUpdate = () => {
           bgColor={'#0A858F'}
           height={46}
           width={SCREEN_WIDTH / 1.2}
-          onPress={handleUpdatePaymentStatus}>
+          onPress={handleUpdatePaymentStatus} disabled={paymentLoad}>
           {paymentLoad ? (
             <ActivityIndicator size={24} color={'#fff'} />
           ) : (

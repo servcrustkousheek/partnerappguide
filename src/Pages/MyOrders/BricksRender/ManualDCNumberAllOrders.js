@@ -222,7 +222,7 @@ function ManualDCNumberAllOrders() {
         <View style={{alignSelf: 'center'}}>
           <TouchableOpacity
             style={[styles.button, {backgroundColor: 'green'}]}
-            onPress={formik.handleSubmit}>
+            onPress={formik.handleSubmit} disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'white'} />
             ) : (

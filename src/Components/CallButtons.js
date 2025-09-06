@@ -49,7 +49,7 @@ const CallButtons = () => {
   };
 
   return (
-    <Card bgColor={'#1FBF21'} height={72} onPress={InitializeCallById}>
+    <Card bgColor={'#1FBF21'} height={72} onPress={InitializeCallById} disabled={callLoad}>
       {callLoad ? (
         <ActivityIndicator size={24} color={'#fff'} />
       ) : (
