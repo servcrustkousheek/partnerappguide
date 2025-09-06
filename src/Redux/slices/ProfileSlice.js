@@ -31,12 +31,12 @@ const slice = createSlice({
     },
 
     rewardData(state, action) {
-      state.isLoading = false;
+      // state.isLoading = false;
       state.rewardsData = action.payload;
     },
 
     filterRewardData(state, action) {
-      state.isLoading = false;
+      // state.isLoading = false;
       state.filterRewardsData = action.payload;
     },
 
@@ -45,16 +45,16 @@ const slice = createSlice({
     },
 
     rewardDataError(state, action) {
-      state.isLoading = false;
+      // state.isLoading = false;
       state.rewardsError = action.payload;
     },
 
     filterRewardDataError(state, action) {
-      state.isLoading = false;
+      // state.isLoading = false;
       state.filterRewardsError = action.payload;
     },
     redeemRewardError(state, action) {
-      state.isLoading = false;
+      // state.isLoading = false;
       state.error = action.payload;
     },
     startLoading(state) {
@@ -102,11 +102,11 @@ export const fetchRewardsData = () => async dispatch => {
     } else {
       dispatch(rewardDataError('Unexpected response'));
     }
-  } catch (error) {
-   // dispatch(rewardDataError(err.response?.data || err.message));
-  handleApiError(error, 'Error refreshing data');
-
-   // console.log(err.response?.data || err.message);
+  } catch (err) {
+    dispatch(rewardDataError(err.response?.data || err.message));
+    console.log(err.response?.data || err.message);
+    console.log('fetchRewardsData error', err);
+      handleApiError(err);
   } finally {
     dispatch(stopRewardsLoading());
   }
@@ -120,7 +120,7 @@ export const fetchRewardsByDate = payload => async dispatch => {
       payload,
       'reward',
     );
-
+    console.log('fetchRewardsByDate res object', res);
     if (res && (res.status === 200 || res.status === 201)) {
       console.log('fetchRewardsByDate res', res.data);
 
@@ -130,10 +130,10 @@ export const fetchRewardsByDate = payload => async dispatch => {
     } else {
       dispatch(filterRewardDataError('Unexpected response'));
     }
-  } catch (error) {
-    //dispatch(filterRewardDataError(err.response?.data || err.message));
-    // console.log(err.response?.data || err.message);
-      handleApiError(error, 'Error refreshing data');
+  } catch (err) {
+    dispatch(filterRewardDataError(err.response?.data || err.message));
+    console.log(err.response?.data || err.message);
+    handleApiError(err);
   } finally {
     dispatch(stopfilterRewardsLoading());
   }
@@ -159,8 +159,8 @@ export const redeemReward = plinkId => async dispatch => {
     }
   } catch (err) {
     console.error('redeemReward error', err);
-    //dispatch(redeemRewardError(err.response?.data || err.message));
-      handleApiError(err, 'redeemReward error');
+    dispatch(redeemRewardError(err.response?.data || err.message));
+    handleApiError(err);
   } finally {
     dispatch(stopLoading());
   }

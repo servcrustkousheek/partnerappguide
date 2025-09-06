@@ -1,38 +1,3 @@
-// import React from 'react';
-// import {View, StyleSheet, Modal} from 'react-native';
-
-// const CalendarModal = ({isVisible, onBackdropPress = null, children}) => {
-//   return (
-//     <Modal
-//       visible={isVisible}
-//       animationIn="zoomIn"
-//       animationOut="zoomOut"
-//       animationInTiming={500}
-//       animationOutTiming={500}
-//       backdropColor="black"
-//       backdropOpacity={0.58}
-//       // onBackdropPress={onClose} // Close on tapping outside
-//       onBackdropPress={onBackdropPress ? onBackdropPress : undefined} // conditional closing
-//       style={styles.modal} // Fullscreen Modal
-//     >
-//       <View style={styles.modalContent}>{children}</View>
-//     </Modal>
-//   );
-// };
-
-// const styles = StyleSheet.create({
-//   modal: {
-//     flex: 1,
-//     margin: 0, // Removes default margin & makes it fullscreen
-//   },
-//   modalContent: {
-//     flex: 1,
-//     backgroundColor: 'transparent',
-//     justifyContent: 'center',
-//   },
-// });
-
-// export default CalendarModal; // Export the CalendarModal;
 import React from 'react';
 import {View, StyleSheet, Modal, TouchableWithoutFeedback} from 'react-native';
 

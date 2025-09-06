@@ -19,8 +19,6 @@ import {logoutSuccess} from '../../Redux/slices/AuthSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SvgUri} from 'react-native-svg';
 import {logoutDashboardall} from '../../Redux/slices/DashboardSlice';
-import {GetDataRequest} from '../../Utils/APIKit';
-import {handleApiError} from '../../ErrorScreens/HandleErrors';
 import Loading from '../../Components/Loading';
 import {fetchRewardsData} from '../../Redux/slices/ProfileSlice';
 
@@ -37,6 +35,19 @@ const Profile = () => {
     state => state.Profile,
   );
 
+  console.log('rewardsData', rewardsData);
+
+  useEffect(() => {
+    if (rewardsError) {
+      console.log('rewardsError', rewardsError);
+      Alert.alert(
+        'Error',
+        rewardsError?.error || 'Something went wrong. Please try again.',
+        [{text: 'OK'}],
+      );
+    }
+  }, [rewardsError]);
+
   useEffect(() => {
     if (userDetails && userDetails['custom:role']) {
       setUserRole(userDetails['custom:role']);
@@ -45,7 +56,7 @@ const Profile = () => {
 
   useEffect(() => {
     const isAdmin = userRole?.toLowerCase() === 'admin';
-
+    console.log('isAdmin', isAdmin);
     if (isAdmin) {
       setShowRewards(false);
       setLoading(false);
@@ -91,7 +102,6 @@ const Profile = () => {
             />
           </View>
         </View>
-
         <View style={styles.namePlate}>
           <Text style={styles.nametext}>
             {userDetails?.['cognito:username']}
@@ -100,34 +110,47 @@ const Profile = () => {
             <Text style={styles.gamiltext}>{userDetails?.email}</Text>
           </View>
         </View>
-        {/* {showRewards && rewardsData !rewardsLoaded && ( */}
-        {showRewards && !rewardsLoaded && rewardsData?.rewardJson && (
+
+        {showRewards && !rewardsLoaded && rewardsData && (
           <TouchableOpacity
             style={styles.rewardsContainer}
-            onPress={() => navigation.navigate('Rewards')}>
+            onPress={() => {
+              if (rewardsError) {
+                Alert.alert(
+                  'Error',
+                  rewardsError?.error ||
+                    'Something went wrong. Please try again.',
+                  [{text: 'OK'}],
+                );
+                return;
+              }
+              navigation.navigate('Rewards');
+            }}>
             <View style={styles.rewardBox}>
               <Text style={styles.rewardsvalue}>
-                {RS}
-                {rewardsData.rewardJson.totalRewards}
+                {RS} {rewardsData?.rewardJson?.totalRewards || '--'}
               </Text>
 
               <Text style={styles.rewardstext}>Total Rewards</Text>
             </View>
             <View style={styles.rewardBox}>
               <Text style={styles.rewardsvalue}>
-                {rewardsData.rewardJson.totalOrders}
+                {rewardsData?.rewardJson?.totalOrders || '--'}
               </Text>
 
               <Text style={styles.rewardstext}>Total Orders</Text>
             </View>
-
-            <SvgUri
-              uri={
-                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrow%20white.svg'
-              }
-              height={42}
-              width={42}
-            />
+            <View
+              style={{
+                alignSelf: 'center',
+                justifyContent: 'center',
+                marginBottom: 10,
+              }}>
+              <Text
+                style={{color: 'white', fontSize: 50, paddingHorizontal: 10}}>
+                {'\u2192'}
+              </Text>
+            </View>
           </TouchableOpacity>
         )}
         {/* <View style={[styles.mpinContainer, { marginTop: 20 }]}>
