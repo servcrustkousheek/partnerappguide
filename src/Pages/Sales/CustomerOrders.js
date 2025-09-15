@@ -520,11 +520,11 @@ const CustomerOrders = ({ route}) => {
                     )}
                   </View>
                   {/* Show selection order number */}
-                  {isOrderSelected(order.orderId) && (
+                  {/* {isOrderSelected(order.orderId) && (
                     <Text style={styles.selectionOrder}>
                       {getSelectionOrder(order.orderId)}
                     </Text>
-                  )}
+                  )} */}
                 </TouchableOpacity>
               )}
               
