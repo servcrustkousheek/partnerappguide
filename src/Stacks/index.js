@@ -25,6 +25,7 @@ export {default as AllOrdersTab} from '../Tabs/AllOrdersTab';
 export {default as DashBoardTab} from '../Tabs/DashBoardTab';
 export {default as SalesTab} from '../Tabs/SalesTab';
 export {default as StockTab} from '../Tabs/StockTab';
+export {default as Paymentdue} from '../Components/Paymentdue';
 
 //master setting 
 export {default as Master} from '../Pages/MasterScreens/Master'

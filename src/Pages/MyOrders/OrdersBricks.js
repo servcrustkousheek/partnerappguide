@@ -443,6 +443,31 @@ const OrdersBricks = props => {
               <DisputedIndiviualOrder />
             </>
           )}
+
+
+          {SingleOrderDetails?.orderStatus === 'TRANSFERDENIED' && (
+            <>
+              <UnpaidBricksIndiviualOrder />
+            </>
+          )}
+          {SingleOrderDetails?.orderStatus === 'TIMEDAUTO' && (
+            <>
+            <UnpaidBricksIndiviualOrder />
+            </>
+          )}
+          {SingleOrderDetails?.orderStatus === 'AWAITCUSCONFIRM' && (
+            <>
+            <UnpaidBricksIndiviualOrder />
+            </>
+          )}
+         
+
+          {SingleOrderDetails?.orderStatus === 'TRANSFERRED' && (
+            <>
+           <UnpaidBricksIndiviualOrder />
+            </>
+          )}
+
            {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
             <>
               <DeliveryUnderreviewIndivualOder />

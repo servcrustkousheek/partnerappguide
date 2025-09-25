@@ -46,7 +46,11 @@ const DashAggregates = () => {
   const { branchesList } = useSelector(state => state.Dash);
   // Add this state variable at the top with your other state declarations
   const [isInitialBranchSetup, setIsInitialBranchSetup] = useState(false);
-
+const [paymentDetails, setPaymentDetails] = useState({
+  paymentReceived: 0,
+  paymentDue: 0,
+  paymentDueOrders: [], // Add this line to store the orders array
+});
   const [refreshing, setRefreshing] = useState(false);
   const [showBranchSelector, setShowBranchSelector] = useState(true);
   const [branches, setBranches] = useState([]);
@@ -220,6 +224,38 @@ const DashAggregates = () => {
     }
   };
 
+  // Add this new function to fetch payment details
+const fetchPaymentDetails = async () => {
+  try {
+    const params = {
+      companyId: companyId,
+      startDate: dateRange.startDate,
+      endDate: dateRange.endDate,
+    };
+    console.log('fetchPaymentDetails data :: ', params);
+
+    const res = await PostDataRequest(
+      'dashBoard/partnerPaymentDetails',
+      params,
+      'default',
+    );
+    if (res && (res.status === 200 || res.status === 201)) {
+      console.log('Payment details data:', res.data);
+      console.log('paymentDueOrders :',res.data.paymentDueOrders);
+      if (res.data) {
+        setPaymentDetails({
+          paymentReceived: res.data.paymentReceived || 0,
+          paymentDue: res.data.paymentDue || 0,
+           paymentDueOrders: res.data.paymentDueOrders || [], // Store the orders array
+        });
+      }
+    }
+  } catch (err) {
+    console.error('Payment details error:', err);
+    handleApiError(err, 'Error fetching payment details');
+  }
+};
+
   const fetchAllDashboardData = async () => {
     if (!companyId) return;
 
@@ -235,6 +271,7 @@ const DashAggregates = () => {
         fetchVehiclesSold(),
         fetchDashboardDetails(),
         fetchOrderCountsByPaymentMode(),
+          fetchPaymentDetails(), // Add this new API call
       ];
 
       // Only add fetchRewards to apiCalls if user is not an admin
@@ -720,23 +757,6 @@ const DashAggregates = () => {
     }
   };
 
-  // const fetchRewards = async () => {
-  //   // Only fetch rewards if showRewards is true (non-admin users)
-  //   if (!showRewards) return;
-
-  //   try {
-  //     const res = await GetDataRequest("dashBoard/operatorRewardsForDashBoard", null, 'default');
-  //     if (res && (res.status === 200 || res.status === 201)) {
-  //       console.log("Rewards data:", res.data);
-  //       if (res.data && res.data.operatorRewardsJson) {
-  //         setRewards(res.data.operatorRewardsJson);
-  //       }
-  //     }
-  //   } catch (err) {
-  //     console.error("Rewards data error:", err);
-  //     handleApiError(err, "Error fetching rewards data");
-  //   }
-  // };
   const fetchRewards = async () => {
     // Only fetch rewards if showRewards is true (non-admin users)
     // Only fetch rewards if user is NOT an admin
@@ -839,6 +859,11 @@ const DashAggregates = () => {
     setNotificationCount(0);
     navigation.navigate('NotificationsScreen');
   };
+
+const PaymentdueOrders = () =>{
+      navigation.navigate('Paymentdue');
+       paymentDueOrders: paymentDetails.paymentDueOrders || []
+}
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1208,7 +1233,7 @@ const DashAggregates = () => {
               {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
               {/* Revenue Section */}
               <View style={{ paddingHorizontal: 15 }}>
-                <Container height={150} style={styles.largeContainer} disabled={true}>
+                <Container height={250} style={styles.largeContainer} disabled={true}>
                   <View style={styles.revenueSection}>
                     <Text style={styles.sectionTitle}>Revenue</Text>
                     <View style={styles.revenueCards}>
@@ -1258,7 +1283,71 @@ const DashAggregates = () => {
                           Logistics / {calculatePercentage(revenue.logistics)}%
                         </Text>
                       </Card>
-                    </View>
+ {/* Second Row - Payment Received and Payment Due */}
+        <Card
+          bgColor="#28A745"
+          height={80}
+          width={SCREEN_WIDTH / 2.3}
+          disabled={true}>
+          <View style={styles.revenueCardContent}>
+            <View style={styles.revenueInfo}>
+              <Text style={styles.revenueAmount}>
+                ₹{paymentDetails.paymentReceived.toLocaleString()}
+              </Text>
+            </View>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/payment%20Received.svg'
+              }
+              height={34}
+              width={34}
+            />
+          </View>
+          <Text style={styles.revenueLabel}>
+            Payment Received
+          </Text>
+        </Card>
+        <TouchableOpacity onPress={() => navigation.navigate('Paymentdue', {
+       paymentDueOrders: paymentDetails.paymentDueOrders || []
+        
+        }
+        )}>
+        <Card
+          bgColor="#DC3545"
+          height={80}
+          width={SCREEN_WIDTH / 2.3}
+          disabled={true}>
+            <View style={{flexDirection:'row',}}>
+          <View style={styles.revenueCardContent1}>
+            <View style={{marginRight:6}}>
+              <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Payment%20Due.svg'
+              }
+              height={24}
+              width={24}
+            />
+            </View>
+              <Text style={styles.revenueAmount}>
+                ₹{paymentDetails.paymentDue.toLocaleString()}
+              </Text>
+          </View>
+          <SvgUri
+              uri={
+                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
+              }
+              height={20}
+              width={20}
+              style={{marginTop:30,marginLeft:10,transform: [{ rotate: '180deg' }]}}
+            />
+          </View>
+          <Text style={styles.revenueLabel}>
+            Payment Due
+          </Text>
+        </Card>
+        </TouchableOpacity>
+      </View>
+
                   </View>
                 </Container>
               </View>
@@ -1900,6 +1989,7 @@ const styles = StyleSheet.create({
   },
   revenueCards: {
     flexDirection: 'row',
+    flexWrap: 'wrap',  
     justifyContent: 'space-between',
     // gap: 10,
     // backgroundColor: "red",
@@ -1910,6 +2000,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // backgroundColor:"red"
     paddingHorizontal: 20,
+  },
+   revenueCardContent1: {
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    // backgroundColor:"red"
+   
   },
   revenueInfo: {
     flex: 1,

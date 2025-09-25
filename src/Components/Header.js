@@ -36,6 +36,8 @@ const Header = props => {
         return 'Cancelled';
       case 'master':
         return 'Master';
+        case 'Paymentdue':
+      return 'Payment Due';
 
       default:
         return '';

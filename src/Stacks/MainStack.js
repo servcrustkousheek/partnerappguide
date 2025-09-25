@@ -20,6 +20,7 @@ import {
   SettlePage,
   PaymentSettle,
   CustomerOrders,
+  Paymentdue,
   NotificationScreen,
   TripDetails,
   Vehicles,
@@ -186,6 +187,12 @@ const MainStack = () => {
             name="confirmedorders"
             component={ConfirmedOnlineSales}
           />
+ <Stack.Screen
+            name="Paymentdue"
+            component={Paymentdue}
+            
+          />
+
           <Stack.Screen
             name="dispatchorders"
             component={DispatchOnlineOrders}

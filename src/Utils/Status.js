@@ -35,6 +35,23 @@ const OrderStatus = [
     label: 'Disputed',
     value: 'DISPUTED',
   },
+   {
+    label: 'Transferred',
+    value: 'TRANSFERRED',
+  },
+   {
+    label: 'Trandfer Denied',
+    value: 'TRANSFERDENIED',
+  },
+   {
+    label: 'Timed Out',
+    value: 'TIMEDAUTO',
+  },
+  {
+    label: 'Await Customer Confirmation ',
+    value: 'AWAITCUSCONFIRM',
+  },
+
   {
     label: 'Cancelled By Admin',
     value: 'CANCELLEDBYADMIN',
