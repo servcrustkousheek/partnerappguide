@@ -7,6 +7,7 @@ export {default as Header} from '../Components/Header';
 
 // Authorization Screens
 export {default as Login} from '../Pages/LoginScreens/LoginScreen';
+export {default as PasswordLogIn} from '../Pages/LoginScreens/PasswordLogIn';
 
 // Vehicle Dashboard Screens
 export {default as Footer} from '../Pages/Footer/Footer';

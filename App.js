@@ -16,7 +16,10 @@ import {
   getFCMToken,
 } from './src/Notifications/NotificationServices';
 import {BottomSheetModalProvider} from '@gorhom/bottom-sheet';
-import { SystemBars } from 'react-native-edge-to-edge';
+import {SystemBars} from 'react-native-edge-to-edge';
+import {Amplify} from 'aws-amplify';
+import {amplifyConfig} from './amplifyconfiguration';
+Amplify.configure(amplifyConfig());
 
 const App = () => {
   const [isConnected, setIsConnected] = useState(false);
@@ -81,7 +84,7 @@ const App = () => {
 
   return (
     <>
-      <SystemBars style={'light'}/>
+      <SystemBars style={'light'} />
       <NavigationContainer>
         <Provider store={store}>
           <PersistGate loading={null} persistor={persistor}>
@@ -106,3 +109,5 @@ const App = () => {
 };
 
 export default App;
+
+

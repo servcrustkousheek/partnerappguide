@@ -2,7 +2,7 @@
 import {createSlice} from '@reduxjs/toolkit';
 import {Linking} from 'react-native';
 import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
 
 const slice = createSlice({
   name: 'rewards',
@@ -106,7 +106,7 @@ export const fetchRewardsData = () => async dispatch => {
     dispatch(rewardDataError(err.response?.data || err.message));
     console.log(err.response?.data || err.message);
     console.log('fetchRewardsData error', err);
-      handleApiError(err);
+    handleApiError(err);
   } finally {
     dispatch(stopRewardsLoading());
   }

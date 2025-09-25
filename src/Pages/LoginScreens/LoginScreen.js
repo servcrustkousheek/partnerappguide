@@ -1,619 +1,711 @@
-import React, {useState, useEffect, useRef, useMemo, useCallback} from 'react';
+import React, {useRef, useState, useEffect} from 'react';
 import {
   View,
   Text,
-  Alert,
   TextInput,
-  Image,
-  StyleSheet,
   TouchableOpacity,
-  Keyboard,
-  Dimensions,
-  Button,
-  Platform,
-  KeyboardAvoidingView,
-  ScrollView,
+  StyleSheet,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {CognitoUser, AuthenticationDetails} from 'amazon-cognito-identity-js';
-import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
-
-import {cognitoPool} from '../../Utils/cognito-pool';
-
-import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
-import {getFCMToken} from '../../Notifications/NotificationServices';
-import DeviceInfo from 'react-native-device-info';
-import {SCREEN_WIDTH} from '../../Utils/Dimensions';
-import {useDispatch} from 'react-redux';
-import {store} from '../../Redux/store';
 import {
-  storeAuthUser,
-  storeBranchesCount,
+  signIn,
+  signUp,
+  signOut,
+  confirmSignIn,
+  fetchUserAttributes,
+  fetchAuthSession,
+} from '@aws-amplify/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import DeviceInfo from 'react-native-device-info';
+import {v4 as uuidv4} from 'uuid';
+import {PostDataRequest, GetDataRequest} from '../../Utils/APIKit';
+import {getFCMToken} from '../../Notifications/NotificationServices';
+import {getLoginType, OMS_NOAUTH_URL, setLoginType} from '../../../env-var';
+import {DecryptText, EncryptText} from '../../Utils/EncryptPhone';
+import {useDispatch} from 'react-redux';
+import {
   storeUserDetails,
+  storeBranchesCount,
+  storeAuthUser,
 } from '../../Redux/slices/AuthSlice';
-import Loading from '../../Components/Loading';
-import { StoreBranchId } from '../../Redux/slices/DashboardSlice';
-
-const uuidv4 = () => {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-    const r = Math.floor(Math.random() * 16);
-    const v = c === 'x' ? r : (r % 4) + 8;
-    return v.toString(16);
-  });
-};
+import {StoreBranchId} from '../../Redux/slices/DashboardSlice';
+import axios from 'axios';
+import Svg, {Image, Path} from 'react-native-svg';
+import {SCREEN_HEIGHT} from '../../Utils/Dimensions';
 
 const LoginScreen = ({navigation}) => {
-  // const { setUser } = useGlobal();
-  const [loading, setLoading] = useState(false);
-  const [toggleCheckBox, setToggleCheckBox] = useState(true);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [errorMessage, setErrorMessage] = useState('');
-  const scrollViewRef = useRef();
   const dispatch = useDispatch();
-
-  const [loginData, setLoginData] = useState({
-    nameRef: true,
-    passwordRef: false,
-    invalidPassword: false,
-    invalidUserName: false,
-    invalid: '',
-    username: '',
-    password: '',
-    showPass: false,
-  });
+  const [mobile, setMobile] = useState('');
+  const [error, setError] = useState('');
+  const [disabled, setDisabled] = useState(true);
+  const [showSendOtp, setShowSendOtp] = useState(false);
+  const [showOtpField, setShowOtpField] = useState(false);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [otpError, setOtpError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [otpSent, setOtpSent] = useState(false);
 
   useEffect(() => {
-    getDetails();
-
-    const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
-      () => {
-        scrollViewRef.current.scrollToEnd({animated: true});
-      },
-    );
-
-    return () => {
-      keyboardDidShowListener.remove();
-    };
+    setLoginType('PASSWORDLESS');
   }, []);
 
-  const getDetails = async () => {
-    let details = JSON.parse(await AsyncStorage.getItem('CREDENTIALS'));
+  console.log('Current login type:', getLoginType());
+  // Fixed function declaration syntax
+  const handlenavigation = () => {
+    navigation.navigate('PasswordLogIn');
+  };
 
-    if (details) {
-      setLoginData({
-        ...loginData,
-        username: details.username,
-        password: details.password,
-      });
+  // Create refs for OTP inputs
+  const inputRefs = useRef(
+    Array(6)
+      .fill()
+      .map(() => React.createRef()),
+  );
+
+  const handleCodeChange = (text, index) => {
+    if (/^\d*$/.test(text)) {
+      const newOtp = [...otp];
+      newOtp[index] = text;
+      setOtp(newOtp);
+
+      // Auto-focus next input
+      if (text && index < 5) {
+        inputRefs.current[index + 1].focus();
+      }
+
+      // Clear previous error when typing
+      if (otpError) setOtpError(false);
+      if (errorMessage) setErrorMessage('');
     }
   };
 
-  const onPressLogin = async () => {
-    if (loginData.username.length === 0 || loginData.password.length === 0) {
-      setErrorMessage('Please enter both username and password.');
-      return;
+  const handleKeyPress = (e, index) => {
+    if (e.nativeEvent.key === 'Backspace' && otp[index] === '' && index > 0) {
+      inputRefs.current[index - 1].focus();
     }
-    if (loginData?.username?.length < 1) {
-      setLoginData({
-        ...loginData,
-        invalidUserName: true,
+  };
+
+  // Validate partner function to generate the OTP
+  const validatepartner = async phoneNumber => {
+    // console.log('partner validation response: new api123', res);
+    try {
+      console.log('Validating partner:', phoneNumber);
+      const cleanPhoneNumber = phoneNumber.replace(/^\+91/, '');
+      if (!/^\d{10}$/.test(cleanPhoneNumber)) {
+        return false;
+      }
+      const encrypted = EncryptText(cleanPhoneNumber);
+      const apiUrl = `${OMS_NOAUTH_URL}/api/users/validPartnerCheckWithEncryption`;
+      console.log('Validating driver with API:', apiUrl);
+
+      const response = await axios.post(apiUrl, null, {
+        params: {encPhoneNo: encrypted},
       });
-      return;
+      console.log('partner validation response:', response);
+      if (response?.status === 200 && response?.data === 'OK') {
+        return true;
+      } else {
+        Alert.alert('Invalid user', 'User not found. Please check the number.');
+        return false;
+      }
+    } catch (error) {
+      console.error('partner validation error:', error);
+      return false;
     }
+  };
 
-    if (loginData?.password?.length < 7) {
-      setLoginData({
-        ...loginData,
-        invalidPassword: true,
-      });
-      return;
-    }
-    setErrorMessage('');
-    setLoading(true);
+  // Main OTP sending function based on your Redux action
+  const sendOtp = async phoneNumber => {
+    try {
+      setLoading(true);
+      setErrorMessage('');
 
-    const authenticationDetails = new AuthenticationDetails({
-      Username: loginData?.username,
-      Password: loginData?.password,
-    });
+      // First validate the partner with the API
+      const isValidpartner = await validatepartner(phoneNumber);
 
-    const user = new CognitoUser({
-      Username: loginData?.username,
-      Pool: cognitoPool,
-    });
-
-    user.authenticateUser(authenticationDetails, {
-      onSuccess: async res => {
-        var token = res.getIdToken().getJwtToken();
-        // console.log("reaponse",res.getIdToken().payload)
-        var Accesstoken = res.getAccessToken().getJwtToken();
-        var userdetails = res.getIdToken().payload;
-        console.log(
-          'tokens data :: ',
-          token,
-          ' ',
-          'next :: ',
-          ' ',
-          userdetails,
+      if (!isValidpartner) {
+        setErrorMessage(
+          'partner validation failed. Please check your phone number.',
         );
+        setLoading(false);
+        return false;
+      }
+      // Format the phone number correctly for Cognito
+      const formattedPhone = phoneNumber.startsWith('+91')
+        ? phoneNumber
+        : `+91${phoneNumber.replace(/^\+91/, '')}`;
+
+      console.log('Sending OTP to:', formattedPhone);
+
+      // Try to sign out completely to clear any existing session
+      try {
+        await signOut({global: true});
+        console.log('Successfully signed out any existing sessions');
+      } catch (signOutError) {
+        // It's okay if this fails
+        console.log('Sign out before OTP send failed, but continuing');
+      }
+
+      // First try to create the user regardless of whether they exist or not
+      try {
+        console.log('Trying to create user first:', formattedPhone);
+        try {
+          // Try to sign up the user - this will fail with UserExistsException if already exists
+          await signUp({
+            username: formattedPhone,
+            password: 'TemporaryPassword123!',
+            options: {
+              userAttributes: {
+                phone_number: formattedPhone,
+              },
+            },
+          });
+          console.log('New user created successfully');
+        } catch (signUpError) {
+          // If the user already exists, that's fine - we'll continue with sign-in
+          if (signUpError && signUpError.code === 'UsernameExistsException') {
+            console.log('User already exists, proceeding with sign-in');
+          } else {
+            // For any other error, we'll log it but still try to sign in
+            console.log(
+              'Sign up error, but continuing:',
+              signUpError && signUpError.message,
+            );
+          }
+        }
+
+        // Now try signing in regardless of whether sign-up succeeded or failed
+        console.log('Proceeding with sign-in attempt');
+
+        const signInOutput = await signIn({
+          username: formattedPhone,
+          options: {
+            authFlowType: 'CUSTOM_WITHOUT_SRP',
+          },
+        });
+
+        console.log('Sign in output:', signInOutput);
+
+        if (
+          signInOutput &&
+          signInOutput.nextStep &&
+          signInOutput.nextStep.signInStep ===
+            'CONFIRM_SIGN_IN_WITH_CUSTOM_CHALLENGE'
+        ) {
+          setUser(signInOutput);
+          setOtpSent(true);
+          setShowOtpField(true);
+          setShowSendOtp(false);
+          setLoading(false);
+          console.log('OTP sent successfully');
+          return true;
+        } else {
+          throw new Error('Failed to trigger OTP challenge');
+        }
+      } catch (error) {
+        // If we get here, something went wrong with sign-in even after trying sign-up
+        console.log('Final error in sendOtp:', error && error.message);
+        setErrorMessage(
+          error && error.message ? error.message : 'Failed to send OTP',
+        );
+        setLoading(false);
+        return false;
+      }
+    } catch (error) {
+      let errorMessage = 'Failed to send OTP';
+      if (error && error.message) {
+        errorMessage = error.message;
+      }
+      console.log('Send OTP error:', errorMessage);
+
+      setErrorMessage(errorMessage);
+      setLoading(false);
+      return false;
+    }
+  };
+
+  // Handle OTP request
+  const requestOtp = async () => {
+    setOtp(['', '', '', '', '', '']);
+    const success = await sendOtp(mobile);
+    if (!success) {
+      return;
+    }
+  };
+
+  // Fixed function declaration syntax
+  const handleVerify = () => {
+    const otpValue = otp.join('');
+
+    if (otpValue.length === 6) {
+      confirmOtp(otpValue); // Call confirmOtp with the OTP value
+      console.log('otpValue', otpValue);
+    } else {
+      setOtpError(true);
+      setErrorMessage('Please enter all 6 digits');
+    }
+  };
+
+  const confirmOtp = async otpValue => {
+    if (!otpValue || otpValue.length !== 6) {
+      setErrorMessage('Please enter valid 6-digit OTP.');
+      return;
+    }
+
+    if (!user) {
+      setErrorMessage('Please request OTP first.');
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage('');
+    setOtpError(false);
+
+    try {
+      // --- Confirm OTP ---
+      const signInResult = await confirmSignIn({
+        challengeResponse: otpValue,
+      });
+      console.log('SignIn result:', signInResult);
+      // ✅ Only proceed if OTP was valid and user is signed in
+      if (!signInResult.isSignedIn) {
+        setErrorMessage('Invalid OTP. Please check and try again.');
+        return;
+      }
+
+      if (signInResult.isSignedIn) {
+        const session = await fetchAuthSession();
+        const idToken = session.tokens?.idToken?.toString();
+        const accessToken = session.tokens?.accessToken?.toString();
+        const refreshToken = session.tokens?.refreshToken?.toString();
+        const attributes = await fetchUserAttributes();
+        console.log('User attributes:', attributes);
 
         await AsyncStorage.setItem(
           'REFRESH_TOKEN',
           JSON.stringify({
-            token: token,
-            Accesstoken: Accesstoken,
+            token: idToken,
+            Accesstoken: accessToken,
             id: uuidv4(),
           }),
         );
 
-        const notifToken = await getFCMToken();
-        const id = await DeviceInfo.getUniqueId();
-        console.log('notifToken : ', notifToken, 'imeiNo :', id);
-        PostDataRequest(`roleUserRelation/allRoleUserRelationsForLoginUser`, {
-          mobileNotifyToken: notifToken,
-          imeiNo: id,
-        })
-          .then(async res => {
-            if (res?.status === 200 || res?.status === 201) {
-              console.log('login response :: ', res);
-              if (rememberMe) {
-                await AsyncStorage.setItem(
-                  'CREDENTIALS',
-                  JSON.stringify({
-                    username: loginData?.username,
-                    password: loginData?.password,
-                  }),
-                );
-              } else {
-                await AsyncStorage.removeItem('CREDENTIALS');
-              }
-              // await AsyncStorage.setItem('LOGIN_RESPONSE', JSON.stringify(userdetails));
-              //await AsyncStorage.setItem("branchesCount",JSON.stringify(res))
-              if (userdetails?.['custom:role'] === 'manager') {
-                const branchId = res?.data?.[0]?.branchId;
-                dispatch(storeUserDetails(userdetails));
-                dispatch(storeBranchesCount(res?.data));
-                dispatch(StoreBranchId(branchId));
-                console.log('manager without branches');
-              } else if (
-                userdetails?.['custom:role'].toLowerCase() === 'admin' &&
-                res?.data[0]?.branchesCount > 1
-              ) {
-                dispatch(storeUserDetails(userdetails));
-                dispatch(storeBranchesCount(res?.data));
-                console.log('admin with branches');
-              } else {
-                console.log(userdetails, 'admin role without branches');
-                const branchId = res?.data?.[0]?.branchId;
-                dispatch(storeUserDetails(userdetails));
-                dispatch(storeBranchesCount(res?.data));
-                dispatch(StoreBranchId(branchId));
-              }
-              // Store the username
-              await AsyncStorage.setItem('USER_USERNAME', user.username);
-              setTimeout(() => {
-                resetForm();
-                dispatch(storeAuthUser(user));
-              }, 350);
-            } else {
-              setTimeout(() => {
-                // console.log("saibaba log :: ",res)
-                setLoading(false);
-              }, 350);
-            }
-          })
-          .catch(e => {
-            console.error(e);
-            setLoading(false);
-          });
-      },
+        // Run both API calls, but don't stop execution if one fails
+        let res1, res, userDetails;
 
-      // onFailure: (err) => {
-      //   console.error(err);
-      //   setLoading(false);
+        try {
+          const notifToken = await getFCMToken();
+          const id = await DeviceInfo.getUniqueId();
 
-      //   switch (err.name) {
-      //     case "UserNotConfirmedException":
-      //       setLoginData({
-      //         ...loginData,
-      //         invalid: "Please confirm your email address.",
-      //       });
-      //       return;
-      //     case "NotAuthorizedException":
-      //       setLoginData({
-      //         ...loginData,
-      //         invalid: "Incorrect email or password.",
-      //       });
-      //       return;
-      //     default:
-      //       setLoginData({
-      //         ...loginData,
-      //         invalid:
-      //           "Oops! Looks like something went wrong. Please try again later.",
-      //       });
-      //       return;
-      //   }
-      // },
-      // mfaRequired: function (codeDeliveryDetails) {
-      //   // MFA is required to complete user authentication.
-      //   // Get the code from user and call
-      //   user.sendMFACode(mfaCode, this);
-      // },
-
-      // newPasswordRequired: function (userAttributes, requiredAttributes) {
-      //   setLoading(false);
-      //   // User was signed up by an admin and must provide new
-      //   // password and required attributes, if any, to complete
-      //   // authentication.
-
-      //   // the api doesn't accept this field back
-      //   delete userAttributes.email_verified;
-      // },
-
-      onFailure: err => {
-        console.error(err);
-        setLoading(false);
-
-        switch (err.name) {
-          case 'UserNotConfirmedException':
-            setErrorMessage('Please confirm your email address.');
-            break;
-          case 'NotAuthorizedException':
-            setErrorMessage('Incorrect email or password.');
-            break;
-          default:
-            setErrorMessage(
-              'Oops! Something went wrong. Please try again later.',
-            );
-            break;
+          res = await PostDataRequest(
+            'roleUserRelation/allRoleUserRelationsForLoginUser',
+            {mobileNotifyToken: notifToken, imeiNo: id},
+          );
+          console.log('PostDataRequest response:', res?.data);
+        } catch (err) {
+          console.error('Error in PostDataRequest:', err);
         }
-      },
-    });
+
+        try {
+          res1 = await GetDataRequest(
+            `users/detailsOfLoginUserByPhone`,
+            null,
+            'default',
+          );
+          console.log('Get users/detailsOfLoginUserByPhone ', res1?.data);
+          userDetails = res1?.data?.[0];
+          console.log('userDetails', userDetails);
+          console.log('userDetails', res1?.data);
+        } catch (err) {
+          console.error('Error in GetDataRequest:', err);
+        }
+
+        if (
+          (res1?.status === 200 || res1?.status === 201) &&
+          (res?.status === 200 || res?.status === 201)
+        ) {
+          console.log('branchId', userDetails?.['custom:branchId']);
+          console.log('role', userDetails?.['custom:role']?.toLowerCase());
+          console.log('branchCount', res?.data?.[0]?.branchesCount, res?.data);
+          console.log('userDetails', userDetails);
+
+          if (userDetails?.['custom:role']?.toLowerCase() === 'manager') {
+            const branchId = userDetails?.['custom:branchId'];
+            dispatch(storeUserDetails(userDetails));
+            dispatch(storeBranchesCount(res?.data));
+            dispatch(StoreBranchId(branchId));
+          } else if (
+            userDetails?.['custom:role']?.toLowerCase() === 'admin' &&
+            res?.data?.[0]?.branchesCount > 1
+          ) {
+            dispatch(storeUserDetails(userDetails));
+            dispatch(storeBranchesCount(res?.data));
+          } else {
+            const branchId = userDetails?.['custom:branchId'];
+            dispatch(storeUserDetails(userDetails));
+            dispatch(storeBranchesCount(res?.data));
+            dispatch(StoreBranchId(branchId));
+          }
+          await AsyncStorage.setItem('USER_USERNAME', mobile);
+          dispatch(storeAuthUser(signInResult));
+        }
+        await AsyncStorage.setItem('USER_USERNAME', mobile);
+      } else {
+        setErrorMessage('Authentication incomplete. Please try again.');
+      }
+    } catch (err) {
+      console.error('OTP confirm/sign-in error:', err);
+      let errorMsg = 'Invalid OTP or login failed.';
+
+      if (err.name === 'CodeMismatchException') {
+        errorMsg = 'Invalid OTP. Please check and try again.';
+      } else if (err.name === 'ExpiredCodeException') {
+        errorMsg = 'OTP has expired. Please request a new one.';
+      } else if (err.name === 'NotAuthorizedException') {
+        errorMsg = 'Invalid OTP. Please try again.';
+      }
+      setErrorMessage(errorMsg);
+      setOtpError(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const resetForm = () => {
-    setLoginData({
-      ...loginData,
-      username: '',
-      password: '',
-    });
+  const handleChange = value => {
+    if (/^\d*$/.test(value)) {
+      setMobile(value);
+
+      let errorMessage = '';
+
+      if (value.length > 0) {
+        // ❌ Rule 1: First digit must be 6, 7, 8, or 9
+        if (!/^[6789]/.test(value)) {
+          errorMessage = 'Phone number must start with 6, 7, 8, or 9';
+        }
+
+        // ❌ Rule 2: When exactly 10 digits, validate full number
+        else if (value.length === 10) {
+          if (!/^[6789]\d{9}$/.test(value)) {
+            errorMessage = 'Must be 10 digits & start with 6,7,8,9';
+          } else {
+            // ❌ Rule 3: No digit can repeat more than 8 times
+            const digitCounts = value.split('').reduce((acc, digit) => {
+              acc[digit] = (acc[digit] || 0) + 1;
+              return acc;
+            }, {});
+            if (Object.values(digitCounts).some(count => count > 8)) {
+              errorMessage = 'A digit cannot repeat more than 8 times';
+            }
+          }
+        }
+      }
+
+      setError(errorMessage);
+
+      // ✅ Enable button only if valid & 10 digits
+      if (errorMessage === '' && value.length === 10) {
+        setDisabled(false);
+      } else {
+        setDisabled(true);
+      }
+    } else {
+      setError('Only numbers are allowed');
+      setDisabled(true);
+    }
   };
 
-  const onFocusName = () => {
-    setLoginData({
-      ...loginData,
-      nameRef: true,
-    });
-  };
-
-  const onFocusPass = () => {
-    setLoginData({
-      ...loginData,
-      passwordRef: true,
-    });
-  };
-
-  const onBlurName = () => {
-    setLoginData({
-      ...loginData,
-      nameRef: false,
-    });
-  };
-
-  const onBlurPass = () => {
-    setLoginData({
-      ...loginData,
-      passwordRef: false,
-    });
-  };
+  // Derived state to check if OTP is complete
+  const isOtpComplete = otp.join('').length === 6;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={{flex: 1, backgroundColor: '#298573'}}>
-        {loading && <Loading />}
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardAvoidingView}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
-          <ScrollView
-            contentContainerStyle={styles.scrollView}
-            ref={scrollViewRef}
-            keyboardShouldPersistTaps="handled">
-            {/* Logo */}
-            <View style={styles.logoContainer}>
-              <Image
-                source={{uri: 'logo_servcrust'}}
-                style={styles.logo}
-                resizeMode="contain"
-              />
-              <Text style={styles.head}>PARTNER</Text>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: showOtpField ? SCREEN_HEIGHT * 0.2 : SCREEN_HEIGHT * 0.3,
+        },
+      ]}>
+      <Text style={styles.title}>Welcome user</Text>
+      <Text style={styles.subtitle}>Sign in using Mobile number</Text>
 
-              <Image
-                source={{uri: 'main_logo'}}
-                style={styles.mainlogo}
-                resizeMode="contain"
-              />
-            </View>
-
-            {/* <Text style={styles.subHead}>Sign in to continue to ServCrust</Text> */}
-
-            {/* Title */}
-            <Text style={styles.title}>Sign in</Text>
-
-            {/* Sub Title */}
-            {/* <Text style={styles.subTitle}>Sign up for continue explore!</Text> */}
-
-            <View style={styles.inputContainer}>
-              <Text style={styles.inpText}>Username</Text>
-              <View
-                style={[
-                  styles.inputWrapper,
-                  loginData.nameRef && styles.inputWrapperFocused,
-                ]}>
-                <TextInput
-                  style={styles.input}
-                  autoCapitalize="none"
-                  selectionColor="#FFF"
-                  onFocus={() => setLoginData({...loginData, nameRef: true})}
-                  onBlur={() => setLoginData({...loginData, nameRef: false})}
-                  maxLength={45}
-                  onChangeText={e => {
-                    setLoginData({
-                      ...loginData,
-                      username: e,
-                      invalidUserName: false,
-                      invalid: '',
-                    });
-                  }}
-                  placeholderTextColor={'#1c1c1e50'}
-                  placeholder="Username"
-                  value={loginData.username}
-                />
-                {loginData.username.length >= 1 && (
-                  <Image
-                    source={{uri: 'check_circle_fill'}}
-                    style={[
-                      styles.inputIcon,
-                      {
-                        marginTop: 10,
-                        width: 22,
-                        height: 22,
-                        tintColor: 'white',
-                      },
-                    ]}
-                    resizeMode="contain"
-                  />
-                )}
-              </View>
-              {loginData.invalidUserName && (
-                <Text style={styles.errorTxt}>
-                  Please enter a valid email address or username.
-                </Text>
-              )}
-            </View>
-            {/* Username */}
-
-            {/* Password */}
-            <View style={styles.inputContainer}>
-              <Text style={styles.inpText}>Password</Text>
-              <View
-                style={[
-                  styles.inputWrapper,
-                  loginData.passwordRef && styles.inputWrapperFocused,
-                ]}>
-                <TextInput
-                  style={styles.input}
-                  autoCapitalize="none"
-                  selectionColor="#FFF"
-                  onChangeText={e => {
-                    setLoginData({
-                      ...loginData,
-                      password: e,
-                      invalidPassword: false,
-                      invalid: '',
-                    });
-                  }}
-                  placeholder="Password"
-                  onFocus={() =>
-                    setLoginData({...loginData, passwordRef: true})
-                  }
-                  onBlur={() =>
-                    setLoginData({...loginData, passwordRef: false})
-                  }
-                  placeholderTextColor={'#1c1c1e50'}
-                  maxLength={31}
-                  secureTextEntry={!loginData.showPass}
-                  value={loginData.password}
-                />
-                <TouchableOpacity
-                  onPress={() => {
-                    setLoginData({...loginData, showPass: !loginData.showPass});
-                  }}
-                  style={{marginTop: 10}}>
-                  <Image
-                    source={{
-                      uri: loginData.showPass ? 'visibility' : 'visibility_off',
-                    }}
-                    style={[styles.inputIcon, {tintColor: 'white'}]}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-              </View>
-              {loginData.invalidPassword && (
-                <Text style={styles.errorTxt}>
-                  Your password must be at least 6 characters long.
-                </Text>
-              )}
-            </View>
-            {errorMessage !== '' && (
-              <Text style={styles.errorTxt}>{errorMessage}</Text>
-            )}
-            {/* <Text
+      {/* Mobile input */}
+      <TextInput
         style={[
-          styles.errorTxt,
-          {
-            marginHorizontal: width * 0.05,
-            paddingHorizontal: 12,
-            marginTop: 12,
-          },
-        ]}>
-        {loginData?.invalid}
-      </Text> */}
-            {/* Login button */}
-            <View style={styles.rememberMeContainer}>
-              <TouchableOpacity onPress={() => setRememberMe(!rememberMe)}>
-                <Image
-                  source={{uri: rememberMe ? 'check_box' : 'check_box_outline'}}
-                  style={{tintColor: 'white', height: 24, width: 24}}
-                  resizeMode="contain"
-                />
-              </TouchableOpacity>
-              <Text style={styles.rememberMeText}>Remember Me</Text>
-            </View>
+          styles.input,
+          error ? {borderColor: 'red', color: 'red'} : {marginBottom: 10}, // change border & text color if error
+        ]}
+        placeholder="Mobile"
+        keyboardType="number-pad"
+        value={mobile}
+        // onChangeText={setMobile}
+        onChangeText={handleChange}
+        maxLength={10}
+        onFocus={() => {
+          setDisabled(true);
+          setShowSendOtp(true);
+          if (!otpSent) {
+            setShowOtpField(false);
+          }
+        }}
+        // editable={!loading}
+        editable={!loading && !showOtpField} // 👈 disable when OTP field is shown
+      />
 
-            <TouchableOpacity
-              style={styles.signInBtnView}
-              onPress={onPressLogin}
-              activeOpacity={0.7}>
-              <Text style={styles.signInBtnText}>Sign in</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </KeyboardAvoidingView>
+      <View style={{alignItems: 'center', marginBottom: 10}}>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
-    </SafeAreaView>
+
+      {/* Show Send OTP button */}
+
+      {showSendOtp && !showOtpField && (
+        <TouchableOpacity
+          style={[
+            styles.button,
+            (loading || disabled) && {backgroundColor: 'gray'}, // gray when disabled
+            {marginTop: 20},
+          ]}
+          onPress={requestOtp}
+          disabled={loading || disabled} // 👈 final check
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Send OTP</Text>
+          )}
+        </TouchableOpacity>
+      )}
+
+      {/* Show OTP field with Verify button */}
+      {showOtpField && (
+        <>
+          <View style={styles.otpContainer}>
+            <Text style={styles.otpInstruction}>
+              Insert your verification code
+            </Text>
+
+            <View style={styles.codeContainer}>
+              {otp.map((digit, index) => (
+                <TextInput
+                  key={index}
+                  ref={el => (inputRefs.current[index] = el)}
+                  style={[
+                    styles.codeInput,
+                    otpError && styles.codeInputError,
+                    digit ? styles.filledInput : {},
+                  ]}
+                  value={digit}
+                  onChangeText={text => handleCodeChange(text, index)}
+                  onKeyPress={e => handleKeyPress(e, index)}
+                  keyboardType="number-pad"
+                  maxLength={1}
+                  editable={!loading}
+                />
+              ))}
+            </View>
+            {errorMessage ? (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            ) : null}
+          </View>
+
+          <TouchableOpacity
+            style={styles.resendButton}
+            onPress={requestOtp}
+            disabled={loading}>
+            <Text style={styles.resendText}>
+              Didn't receive verification code?
+            </Text>
+            <Text style={styles.resendCode}>Resend Code</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.button,
+              (!isOtpComplete || loading) && styles.disabledButton,
+            ]}
+            onPress={handleVerify}
+            disabled={!isOtpComplete || loading} // Disabled until 6 digits entered
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Verify OTP</Text>
+            )}
+          </TouchableOpacity>
+        </>
+      )}
+
+      {/* Or login with username */}
+      {!showOtpField && (
+        <>
+          <Text style={styles.orText}>Or</Text>
+          <TouchableOpacity
+            style={styles.linkButton}
+            onPress={handlenavigation}>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              {/* SVG Icon */}
+              <Svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={20}
+                height={20}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="black"
+                style={{marginRight: 6}}>
+                <Path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5.121 17.804A10.968 10.968 0 0112 15c2.485 0 4.735.896 6.879 2.804M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </Svg>
+
+              {/* Text */}
+              <Text style={styles.linkText}>Login with Username</Text>
+            </View>
+          </TouchableOpacity>
+        </>
+      )}
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
-  scrollView: {
-    flexGrow: 1,
-  },
-  logoContainer: {
-    width: SCREEN_WIDTH,
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderBottomRightRadius: 30,
-    borderBottomLeftRadius: 30,
-  },
-  logo: {
-    marginTop: 15,
-    width: 281,
-    height: 44.59,
-  },
-  mainlogo: {
-    width: 309.05,
-    height: 298.72,
-    marginTop: 30,
-    marginBottom: 15,
+    padding: 20,
+    backgroundColor: '#fff',
   },
   title: {
-    fontSize: 25,
-    width: SCREEN_WIDTH,
-    color: '#FFFFFF',
-    textAlign: 'left',
-    marginTop: 20,
+    fontSize: 22,
     fontWeight: 'bold',
-    paddingStart: 27,
+    marginBottom: 5,
   },
-  head: {
-    fontSize: 25,
-    width: SCREEN_WIDTH,
-    color: '#166054',
-    textAlign: 'center',
-    marginTop: 5,
-    fontWeight: 'bold',
-  },
-  inputContainer: {
-    width: SCREEN_WIDTH * 0.9,
-    marginHorizontal: SCREEN_WIDTH * 0.05,
-    height: 80,
-    marginTop: 5,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#FFFFFF',
-    width: SCREEN_WIDTH * 0.9,
-  },
-  inputWrapperFocused: {
-    borderBottomColor: '#FFFFFF',
+  subtitle: {
+    fontSize: 16,
+    color: '#666',
+    marginBottom: 20,
   },
   input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    padding: 12,
+    borderRadius: 8,
+    // marginBottom: 10,
+  },
+  button: {
+    padding: 15,
+    borderRadius: 8,
+    marginVertical: 10,
+    alignItems: 'center',
+    backgroundColor: '#08776E',
+  },
+  disabledButton: {
+    backgroundColor: '#ccc',
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  errorText: {
+    color: 'red',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  otpInstruction: {
+    textAlign: 'center',
+    color: '#666',
+    marginBottom: 10,
+  },
+  orText: {
+    textAlign: 'center',
+    marginVertical: 10,
+  },
+  linkButton: {
+    alignItems: 'center',
+    padding: 10,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: '#F5F5F5',
+    paddingVertical: 15,
+  },
+  linkText: {
+    color: '#007bff',
+    fontWeight: '600',
+    color: '#4B5563',
+  },
+  resendButton: {
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 50,
+  },
+  resendText: {
+    color: '#007bff',
+    textDecorationLine: 'underline',
+  },
+  resendText: {
+    fontSize: 14,
+    color: '#555', // lighter gray
+    textAlign: 'center',
+  },
+
+  resendCode: {
     fontSize: 16,
-    width: SCREEN_WIDTH * 0.9 - 48,
-    height: 45,
-    marginHorizontal: 5,
-    color: '#1c1c1e',
+    fontWeight: 'bold',
+    color: '#000', // darker
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  codeContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: 10,
+    backgroundColor: '#F5F5F5',
+    padding: 10,
+    paddingHorizontal: 25,
+  },
+  otpContainer: {
+    backgroundColor: '#F5F5F5',
+    marginVertical: 20,
+    paddingTop: 20,
+    paddingBottom: 20,
+    borderRadius: 10,
+  },
+  codeInput: {
+    width: 45,
+    height: 55,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    textAlign: 'center',
+    fontSize: 18,
+    backgroundColor: '#fff',
+  },
+  filledInput: {
+    borderColor: '#4caf50',
+  },
+  codeInputError: {
+    borderColor: 'red',
   },
   inputIcon: {
     width: 24,
     aspectRatio: 1,
-    //marginBottom:5
+    backgroundColor: 'red',
   },
-  inpText: {
-    fontSize: 12,
-    lineHeight: 14.52,
-    width: SCREEN_WIDTH * 0.9,
-    color: '#FFFFFF',
-    textAlign: 'left',
-    marginTop: 8,
-    fontWeight: '400',
-    paddingStart: 8,
-  },
-  errorTxt: {
-    fontSize: 10,
-    lineHeight: 12,
-    width: SCREEN_WIDTH * 0.9,
+  //   input: {
+  //   borderWidth: 1,
+  //   borderColor: '#ccc',
+  //   borderRadius: 6,
+  //   padding: 10,
+  //   marginBottom: 5,
+  // },
+  error: {
     color: 'red',
-    textAlign: 'left',
-    marginTop: 8,
-    marginBottom: 8,
-    fontWeight: '400',
-    paddingStart: 8,
-    marginHorizontal: SCREEN_WIDTH * 0.05,
-  },
-  rememberMeContainer: {
-    marginHorizontal: SCREEN_WIDTH * 0.05,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-  },
-  rememberMeText: {
-    marginStart: 8,
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#FFFFFF',
-  },
-  signInBtnView: {
-    width: SCREEN_WIDTH * 0.8,
-    height: 56,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 15,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginHorizontal: SCREEN_WIDTH * 0.1,
-    marginTop: 15,
-  },
-  signInBtnText: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#298573',
-    letterSpacing: 0.02,
-    lineHeight: 24,
+    fontSize: 12,
+    marginTop: 2,
   },
 });
+
 export default LoginScreen;

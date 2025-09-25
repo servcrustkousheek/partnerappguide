@@ -10,6 +10,8 @@ const Sales = () => {
   const { BranchesCount } = useSelector((state) => state.Auth);
   const [renderComponent, setRenderComponent] = useState(null);
 
+  console.log("Sales tab", BranchesCount);
+
   useEffect(() => {
     console.log("Dashboard :: ", BranchesCount);
     var categoriesString = ''

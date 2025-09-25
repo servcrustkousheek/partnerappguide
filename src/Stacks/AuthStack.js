@@ -2,8 +2,8 @@ import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {BRANDCOLOR} from '../Utils/Colors';
-import  {Login}  from '.';
-
+import {Login} from '.';
+import PasswordLogIn from '../Pages/LoginScreens/PasswordLogIn';
 
 const Stack = createNativeStackNavigator();
 const AuthStack = () => {
@@ -17,6 +17,13 @@ const AuthStack = () => {
         <Stack.Screen
           name="Login"
           component={Login}
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
+          name="PasswordLogIn"
+          component={PasswordLogIn}
           options={{
             headerShown: false,
           }}

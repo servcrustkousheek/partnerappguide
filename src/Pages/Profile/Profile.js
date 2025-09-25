@@ -9,11 +9,12 @@ import {
   Alert,
   SafeAreaView,
 } from 'react-native';
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, use} from 'react';
 import {BRANDCOLOR, COLORS} from '../../Utils/Colors';
 import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
 import {useNavigation} from '@react-navigation/native';
-import {cognitoPool} from '../../Utils/cognito-pool';
+// import {cognitoPool} from '../../Utils/cognito-pool';
+import {signOut} from 'aws-amplify/auth';
 import {useDispatch, useSelector} from 'react-redux';
 import {logoutSuccess} from '../../Redux/slices/AuthSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -35,7 +36,7 @@ const Profile = () => {
     state => state.Profile,
   );
 
-  console.log('rewardsData', rewardsData);
+  console.log('rewardsData', rewardsData, rewardsError, rewardsLoaded);
 
   useEffect(() => {
     if (rewardsError) {
@@ -54,9 +55,13 @@ const Profile = () => {
     }
   }, []);
 
+
+
   useEffect(() => {
-    const isAdmin = userRole?.toLowerCase() === 'admin';
-    console.log('isAdmin', isAdmin);
+    if (!userRole) return; 
+    const isAdmin = userRole.toLowerCase() === 'admin';
+    console.log('isAdmin', isAdmin, userRole.toLowerCase());
+
     if (isAdmin) {
       setShowRewards(false);
       setLoading(false);
@@ -260,11 +265,16 @@ const Profile = () => {
                   {
                     text: 'Logout',
                     onPress: async () => {
-                      cognitoPool.getCurrentUser().signOut();
+                      // cognitoPool.getCurrentUser().signOut();
+                      // dispatch(logoutSuccess());
+                      // dispatch(logoutDashboardall());
+                      // //await AsyncStorage.clear();
+                      // await AsyncStorage.removeItem('REFRESH_TOKEN');
+
+                      await signOut();
+                      await AsyncStorage.removeItem('REFRESH_TOKEN');
                       dispatch(logoutSuccess());
                       dispatch(logoutDashboardall());
-                      //await AsyncStorage.clear();
-                      await AsyncStorage.removeItem('REFRESH_TOKEN');
                     },
                   },
                 ],

@@ -105,6 +105,12 @@ const Vehicles = () => {
 
   console.log('User details in vehicles', userDetails);
   console.log('Branches', BranchesCount);
+  console.log('Vehicles', vehicles);
+  console.log('Total Vehicles', totalVehicles);
+  console.log('Selected Vehicle Type', selectedVehicleType);
+  console.log('Is Loading', isLoading);
+  console.log('Branches', branches);
+  console.log('Filtered Vehicles', filteredVehicles);
   
   // State Management
   const [openModal, setOpenModal] = useState(false);

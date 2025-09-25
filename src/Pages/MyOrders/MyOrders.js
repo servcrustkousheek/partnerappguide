@@ -9,7 +9,7 @@ const MyOrders = () => {
   const dispatch = useDispatch();
   const {BranchesCount} = useSelector(state => state.Auth);
   const [renderComponent, setRenderComponent] = useState(null);
-
+console.log('MyOrders', BranchesCount);
   useEffect(() => {
     console.log('Dashboard :: ', BranchesCount);
     //const categoriesString = BranchesCount?.[0]?.allCategoriesForUserCompany;

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {cognitoPool} from '../Utils/cognito-pool';
+// import {cognitoPool} from '../Utils/cognito-pool';
 import {store} from '../Redux/store';
+import {signOut} from 'aws-amplify/auth';
 import {logoutSuccess} from '../Redux/slices/AuthSlice';
 import Toast from 'react-native-toast-message';
 import {logoutDashboardall} from '../Redux/slices/DashboardSlice';
@@ -54,7 +55,8 @@ const logoutUser = async () => {
   store.dispatch(logoutDashboardall());
   //await AsyncStorage.clear();
   await AsyncStorage.removeItem('REFRESH_TOKEN');
-  cognitoPool.getCurrentUser().signOut();
+  // cognitoPool.getCurrentUser().signOut();
+  await signOut();
 };
 
 // const handleApiError = async (error, customErrorMessage) => {

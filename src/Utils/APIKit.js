@@ -7,7 +7,9 @@ import {
   ONBOARDING_AUTH_URL,
   OMS_NOAUTH_URL,
   REWARD_URL,
+  getLoginType,
 } from '../../env-var';
+import { ConsecutiveNumbers } from '@shopify/flash-list/dist/recyclerview/helpers/ConsecutiveNumbers';
 
 // Debug log available URLs
 console.log('Available URLs:', {
@@ -104,6 +106,12 @@ const getAuthHeaders = async () => {
     console.log(cred, 'accessToken');
     console.log('id', cred?.token);
 
+    const loginType = await getLoginType(); // <-- capture output
+    console.log('Login Type:', loginType);
+
+    const parameterPrefix =
+      loginType === 'PASSWORDLESS' ? 'PartnerMobile' : 'Partner';
+
     // if (!cred) {
     //   throw new Error('APIKIT GET CREDENTIALS ERROR OCCURRED');
     // }
@@ -115,7 +123,7 @@ const getAuthHeaders = async () => {
       Authorization: `Bearer ${cred?.token}`,
       // Authorization: `Bearer token=${cred?.token}`,npm
       logoutInfo: cred?.Accesstoken,
-      Parameter1: `Partner_${cred?.id}`,
+      Parameter1: `${parameterPrefix}_${cred?.id}`,
     };
 
     console.log('*********************************** :: ', headers);
@@ -178,6 +186,8 @@ export async function GetDataRequest(path, params, service = null) {
     });
 
     const response = await instance.get(path, {headers, params});
+
+    console.log('Response data:', response);
     return response;
   } catch (err) {
     console.error('GetDataRequest error:', err);
@@ -207,6 +217,7 @@ export async function PostDataRequest(path, body, service = null) {
       service,
       error: err.message,
       response: err.response?.data,
+      err,
     });
     return Promise.reject(err);
   }

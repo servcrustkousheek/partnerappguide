@@ -290,7 +290,7 @@ const Rewards = () => {
                   }.svg`}
                 />
               </View>
-              <View >
+              <View>
                 <Text style={styles.orderId}>#{orderKey}</Text>
                 {(isCancelled || delivarypending) && (
                   <Text
@@ -313,13 +313,18 @@ const Rewards = () => {
               style={{
                 alignItems: 'center',
                 flexDirection: 'row',
-               
               }}>
               <Text
                 style={[
                   styles.orderAmount,
                   // {color: isCancelled ? 'red' : 'green'},
-                  { color: isCancelled ? '#FF0000' : (delivarypending ? '#f3c776ff' : '#008000'),}
+                  {
+                    color: isCancelled
+                      ? '#FF0000'
+                      : delivarypending
+                      ? '#f3c776ff'
+                      : '#008000',
+                  },
                 ]}>
                 {isCancelled ? 'Null' : `${RS}${orderData.totalAmount}`}
               </Text>
@@ -474,8 +479,9 @@ const Rewards = () => {
   };
 
   const formatRewardsDate = dateStr => {
-    if (!dateStr) return '';
-
+    if (!dateStr || typeof dateStr !== 'string' || dateStr.length < 4) {
+      return 'No updates';
+    }
     try {
       // Split input "2025-08-29 06:18:15 PM"
       const [datePart, timePart, ampm] = dateStr.split(' ');
@@ -556,7 +562,7 @@ const Rewards = () => {
                   </Text>
 
                   <Text style={styles.lastUpdated}>
-                    Last updated:
+                    Last updated{' '}:{' '}
                     {formatRewardsDate(rewardsData.rewardJson.latestCreatedAt)}
                   </Text>
                 </View>
@@ -897,7 +903,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#ddd',
     borderRightColor: '#ddd',
     borderBottomColor: '#ddd',
-    overflow: 'hidden', 
+    overflow: 'hidden',
     // paddingVertical: 10,
   },
   orderRow: {
