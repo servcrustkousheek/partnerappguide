@@ -446,6 +446,31 @@ const OrdersAggregates = props => {
               <DisputedindiviualOrder />
             </>
           )}
+
+
+          {SingleOrderDetails?.orderStatus === 'TRANSFERDENIED' && (
+            <>
+              <UnpaidIndiviualOrder />
+            </>
+          )}
+          {SingleOrderDetails?.orderStatus === 'TIMEDAUTO' && (
+            <>
+            <UnpaidIndiviualOrder />
+            </>
+          )}
+          {SingleOrderDetails?.orderStatus === 'AWAITCUSCONFIRM' && (
+            <>
+            <UnpaidIndiviualOrder />
+            </>
+          )}
+         
+
+          {SingleOrderDetails?.orderStatus === 'TRANSFERRED' && (
+            <>
+             <UnpaidIndiviualOrder />
+            </>
+          )}
+          
            {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
             <>
               <DeliveryUnderReivewindiviualOrder />
