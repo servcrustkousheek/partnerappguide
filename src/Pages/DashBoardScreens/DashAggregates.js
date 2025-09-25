@@ -42,15 +42,15 @@ const calculatePercentage = (value, total) => {
 
 const DashAggregates = () => {
   const dispatch = useDispatch();
-  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
-  const { branchesList } = useSelector(state => state.Dash);
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
   // Add this state variable at the top with your other state declarations
   const [isInitialBranchSetup, setIsInitialBranchSetup] = useState(false);
-const [paymentDetails, setPaymentDetails] = useState({
-  paymentReceived: 0,
-  paymentDue: 0,
-  paymentDueOrders: [], // Add this line to store the orders array
-});
+  const [paymentDetails, setPaymentDetails] = useState({
+    paymentReceived: 0,
+    paymentDue: 0,
+    paymentDueOrders: [], // Add this line to store the orders array
+  });
   const [refreshing, setRefreshing] = useState(false);
   const [showBranchSelector, setShowBranchSelector] = useState(true);
   const [branches, setBranches] = useState([]);
@@ -233,36 +233,36 @@ const [paymentDetails, setPaymentDetails] = useState({
   };
 
   // Add this new function to fetch payment details
-const fetchPaymentDetails = async () => {
-  try {
-    const params = {
-      companyId: companyId,
-      startDate: dateRange.startDate,
-      endDate: dateRange.endDate,
-    };
-    console.log('fetchPaymentDetails data :: ', params);
+  const fetchPaymentDetails = async () => {
+    try {
+      const params = {
+        companyId: companyId,
+        startDate: dateRange.startDate,
+        endDate: dateRange.endDate,
+      };
+      console.log('fetchPaymentDetails data :: ', params);
 
-    const res = await PostDataRequest(
-      'dashBoard/partnerPaymentDetails',
-      params,
-      'default',
-    );
-    if (res && (res.status === 200 || res.status === 201)) {
-      console.log('Payment details data:', res.data);
-      console.log('paymentDueOrders :',res.data.paymentDueOrders);
-      if (res.data) {
-        setPaymentDetails({
-          paymentReceived: res.data.paymentReceived || 0,
-          paymentDue: res.data.paymentDue || 0,
-           paymentDueOrders: res.data.paymentDueOrders || [], // Store the orders array
-        });
+      const res = await PostDataRequest(
+        'dashBoard/partnerPaymentDetails',
+        params,
+        'default',
+      );
+      if (res && (res.status === 200 || res.status === 201)) {
+        console.log('Payment details data:', res.data);
+        console.log('paymentDueOrders :', res.data.paymentDueOrders);
+        if (res.data) {
+          setPaymentDetails({
+            paymentReceived: res.data.paymentReceived || 0,
+            paymentDue: res.data.paymentDue || 0,
+            paymentDueOrders: res.data.paymentDueOrders || [], // Store the orders array
+          });
+        }
       }
+    } catch (err) {
+      console.error('Payment details error:', err);
+      handleApiError(err, 'Error fetching payment details');
     }
-  } catch (err) {
-    console.error('Payment details error:', err);
-    handleApiError(err, 'Error fetching payment details');
-  }
-};
+  };
 
   const fetchAllDashboardData = async () => {
     if (!companyId) return;
@@ -279,7 +279,7 @@ const fetchPaymentDetails = async () => {
         fetchVehiclesSold(),
         fetchDashboardDetails(),
         fetchOrderCountsByPaymentMode(),
-          fetchPaymentDetails(), // Add this new API call
+        fetchPaymentDetails(), // Add this new API call
       ];
 
       // Only add fetchRewards to apiCalls if user is not an admin
@@ -870,10 +870,10 @@ const fetchPaymentDetails = async () => {
     navigation.navigate('NotificationsScreen');
   };
 
-const PaymentdueOrders = () =>{
-      navigation.navigate('Paymentdue');
-       paymentDueOrders: paymentDetails.paymentDueOrders || []
-}
+  const PaymentdueOrders = () => {
+    navigation.navigate('Paymentdue');
+    paymentDueOrders: paymentDetails.paymentDueOrders || [];
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1028,9 +1028,7 @@ const PaymentdueOrders = () =>{
                 onPress={() => navigation.navigate(path, {name: name})}>
                 <View style={styles.statCardContent}>
                   <View style={styles.statHeader}>
-                    <SvgUri uri={icon}
-                      height={42}
-                      width={42} />
+                    <SvgUri uri={icon} height={42} width={42} />
                     <SvgUri
                       uri={
                         'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrow%20white.svg'
@@ -1207,8 +1205,11 @@ const PaymentdueOrders = () =>{
 
               {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
               {/* Revenue Section */}
-              <View style={{ paddingHorizontal: 15 }}>
-                <Container height={250} style={styles.largeContainer} disabled={true}>
+              <View style={{paddingHorizontal: 15}}>
+                <Container
+                  height={250}
+                  style={styles.largeContainer}
+                  disabled={true}>
                   <View style={styles.revenueSection}>
                     <Text style={styles.sectionTitle}>Revenue</Text>
                     <View style={styles.revenueCards}>
@@ -1258,71 +1259,77 @@ const PaymentdueOrders = () =>{
                           Logistics / {calculatePercentage(revenue.logistics)}%
                         </Text>
                       </Card>
- {/* Second Row - Payment Received and Payment Due */}
-        <Card
-          bgColor="#28A745"
-          height={80}
-          width={SCREEN_WIDTH / 2.3}
-          disabled={true}>
-          <View style={styles.revenueCardContent}>
-            <View style={styles.revenueInfo}>
-              <Text style={styles.revenueAmount}>
-                ₹{paymentDetails.paymentReceived.toLocaleString()}
-              </Text>
-            </View>
-            <SvgUri
-              uri={
-                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/payment%20Received.svg'
-              }
-              height={34}
-              width={34}
-            />
-          </View>
-          <Text style={styles.revenueLabel}>
-            Payment Received
-          </Text>
-        </Card>
-        <TouchableOpacity onPress={() => navigation.navigate('Paymentdue', {
-       paymentDueOrders: paymentDetails.paymentDueOrders || []
-        
-        }
-        )}>
-        <Card
-          bgColor="#DC3545"
-          height={80}
-          width={SCREEN_WIDTH / 2.3}
-          disabled={true}>
-            <View style={{flexDirection:'row',}}>
-          <View style={styles.revenueCardContent1}>
-            <View style={{marginRight:6}}>
-              <SvgUri
-              uri={
-                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Payment%20Due.svg'
-              }
-              height={24}
-              width={24}
-            />
-            </View>
-              <Text style={styles.revenueAmount}>
-                ₹{paymentDetails.paymentDue.toLocaleString()}
-              </Text>
-          </View>
-          <SvgUri
-              uri={
-                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
-              }
-              height={20}
-              width={20}
-              style={{marginTop:30,marginLeft:10,transform: [{ rotate: '180deg' }]}}
-            />
-          </View>
-          <Text style={styles.revenueLabel}>
-            Payment Due
-          </Text>
-        </Card>
-        </TouchableOpacity>
-      </View>
+                      {/* Second Row - Payment Received and Payment Due */}
+                      <Card
+                        bgColor="#28A745"
+                        height={80}
+                        width={SCREEN_WIDTH / 2.3}
+                        disabled={true}>
+                        <View style={styles.revenueCardContent1}>
+                          <View style={{marginRight: 5}}>
+                            <SvgUri
+                              uri={
+                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/payment%20Received.svg'
+                              }
+                              height={24}
+                              width={24}
+                            />
+                          </View>
+                          <View style={styles.revenueInfo1}>
+                            <Text style={styles.revenueAmount}>
+                              ₹{paymentDetails.paymentReceived.toLocaleString()}
+                            </Text>
+                            <Text style={styles.revenueLabel1}>
+                              Payment Received
+                            </Text>
+                          </View>
+                        </View>
+                      </Card>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('Paymentdue', {
+                            paymentDueOrders:
+                              paymentDetails.paymentDueOrders || [],
+                          })
+                        }>
+                        <Card
+                          bgColor="#DC3545"
+                          height={80}
+                          width={SCREEN_WIDTH / 2.3}
+                          disabled={true}>
+                          <View style={styles.revenueCardContent1}>
+                            <View style={{marginRight: 5}}>
+                              <SvgUri
+                                uri={
+                                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Payment%20Due.svg'
+                                }
+                                height={24}
+                                width={24}
+                              />
+                            </View>
+                            <View style={styles.revenueInfo1}>
+                              <Text style={styles.revenueAmount}>
+                                ₹{paymentDetails.paymentDue.toLocaleString()}
+                              </Text>
+                              <Text style={styles.revenueLabel1}>
+                                Payment Due
+                              </Text>
+                            </View>
+                            <SvgUri
+                              uri={
+                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
+                              }
+                              height={20}
+                              width={20}
+                              style={{
 
+                                transform: [{rotate: '180deg'}],
+                              }}
+                            />
+                          </View>
+                        </Card>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </Container>
               </View>
@@ -1337,7 +1344,9 @@ const PaymentdueOrders = () =>{
                     onPress={() => setActiveTab('online')}
                     borderRadius={30}
                     borderWidth={activeTab === 'online' ? 0 : 1.2}
-                    borderColor={activeTab === 'online' ? 'transparent' : 'white'}>
+                    borderColor={
+                      activeTab === 'online' ? 'transparent' : 'white'
+                    }>
                     <Text
                       style={[
                         styles.tabText,
@@ -1352,7 +1361,9 @@ const PaymentdueOrders = () =>{
                     height={40}
                     borderRadius={30}
                     borderWidth={activeTab === 'direct' ? 0 : 1.2}
-                    borderColor={activeTab === 'direct' ? 'transparent' : 'white'}
+                    borderColor={
+                      activeTab === 'direct' ? 'transparent' : 'white'
+                    }
                     onPress={() => setActiveTab('direct')}>
                     <Text
                       style={[
@@ -1979,30 +1990,35 @@ const styles = StyleSheet.create({
   },
   revenueCards: {
     flexDirection: 'row',
-    flexWrap: 'wrap',  
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     // gap: 10,
     // backgroundColor: "red",
   },
   revenueCards: {
-  flexDirection: 'row',
-  flexWrap: 'wrap',   // 👈 allows wrapping into multiple rows
-  justifyContent: 'space-between',
-},
+    flexDirection: 'row',
+    flexWrap: 'wrap', // 👈 allows wrapping into multiple rows
+    justifyContent: 'space-between',
+  },
 
   revenueCardContent: {
     padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    // backgroundColor:"red"
+    // backgroundColor: 'red',
     paddingHorizontal: 20,
   },
-   revenueCardContent1: {
+  revenueCardContent1: {
     padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    // backgroundColor:"red"
-   
+    // backgroundColor: 'yellow',
+  },
+  revenueInfo1: {
+    flex: 1,
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
+    // backgroundColor: 'black',
   },
   revenueInfo: {
     flex: 1,
@@ -2025,6 +2041,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     // marginTop: 5,
     paddingHorizontal: 15,
+    paddingBottom: 5,
+  },
+  revenueLabel1: {
+    color: 'white',
+    fontSize: 14,
+    // marginTop: 5,
+    // paddingHorizontal: 15,
     paddingBottom: 5,
   },
 
