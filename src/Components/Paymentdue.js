@@ -190,11 +190,11 @@ const PaymentDueScreen = ({route }) => {
               <Text style={styles.orderDate}>
                 {moment(item.createdAt, 'DD-MM-YYYY HH:mm').format('DD-MM-YYYY')}
               </Text>
-              {item.payoutToCompany > 0 && (
+              {/* {item.payoutToCompany > 0 && (
                 <Text style={styles.payoutAmount}>
                   ₹{item.payoutToCompany.toFixed(2)}
                 </Text>
-              )}
+              )} */}
             </View>
           </View>
           <View style={styles.orderRight}>

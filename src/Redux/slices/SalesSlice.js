@@ -584,7 +584,7 @@ export const GetQuantitybasedOrders =
     console.log('path', path, 'params', params, 'service', service);
     return GetDataRequest(path, params, service)
       .then(response => {
-        console.log(response, 'response dispatched');
+        console.log(response, 'response dispatched quantity order :');
         if (response && (response.status === 200 || response.status === 201)) {
           dispatch(stopLoading());
           dispatch(GetQuantityBasedonOrders(response.data));

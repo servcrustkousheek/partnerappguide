@@ -9,26 +9,18 @@ import { SvgUri } from 'react-native-svg';
 const SplashScreen = () => {
   const appVersion = DeviceInfo.getVersion();
 
+
   useEffect(() => {
     const inAppUpdates = new SpInAppUpdates(false);
-    inAppUpdates
-      .checkNeedsUpdate({ curVersion: appVersion })
+    inAppUpdates.checkNeedsUpdate({ curVersion: appVersion })
       .then((result) => {
         if (result.shouldUpdate) {
-          let updateOptions = {};
-          if (Platform.OS === 'android') {
-            updateOptions = {
-              updateType: IAUUpdateKind.IMMEDIATE,
-            };
-          }
-          inAppUpdates.startUpdate(updateOptions);
-          // inAppUpdates.addStatusUpdateListener(listener);
+          inAppUpdates.startUpdate({ updateType: IAUUpdateKind.IMMEDIATE });
         }
       })
-      .catch((error) => {
-        console.log('Error', error);
-      });
+      .catch((error) => console.log('Error', error));
   }, [appVersion]);
+
   return (
     <>
       <StatusBar backgroundColor={BRANDCOLOR} barStyle="light-content" />

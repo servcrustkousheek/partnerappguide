@@ -21,6 +21,7 @@ import SuccessBottomSheet from '../../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../../Components/SuccessPage';
 
 function ManualDCNumber() {
+  console.log("onlinesales dc")
   const { SingleOrderDetails, Quantity } = useSelector(state => state.Sale);
   const [errormsg, setErrormsg] = useState('');
   const [load, setLoad] = useState(false);
@@ -33,10 +34,10 @@ function ManualDCNumber() {
     const numericMatch = qtyStr.match(/^[\d.]+/);
     return numericMatch ? parseFloat(numericMatch[0]) : 0;
   };
-
+ console.log("SingleOrderDetails ",SingleOrderDetails)
   const orderedQtyValue = extractNumericValue(SingleOrderDetails.qtyStr);
   const minDispatchQty = orderedQtyValue; // Ordered quantity from SingleOrderDetails.qtyStr
-  const maxDispatchQty = orderedQtyValue + 2; // SingleOrderDetails.qtyStr + 2
+  const maxDispatchQty = orderedQtyValue + Quantity; // SingleOrderDetails.qtyStr + quantity
 
   // Dynamic validation schema based on qtyUnit and available quantity
   const validationSchema = Yup.object().shape({
@@ -77,6 +78,7 @@ function ManualDCNumber() {
     ) {
       const dispatchedQty = parseFloat(values.qtyDiff);
       const differenceQty = dispatchedQty - orderedQtyValue;
+      
       body['qtyDiff'] = differenceQty; // Send the difference value (0 if no change, positive if more)
     } else {
       body['qtyDiff'] = 0; // Send 0 if no value provided

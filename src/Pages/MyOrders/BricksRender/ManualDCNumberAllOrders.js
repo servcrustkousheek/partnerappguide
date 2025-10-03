@@ -79,6 +79,7 @@ function ManualDCNumberAllOrders() {
     ) {
       const dispatchedQty = parseFloat(values.qtyDiff);
       const differenceQty = dispatchedQty - orderedQtyValue;
+      console.log("values?.qtyDiff",values?.qtyDiff,  "orderedQtyValue ",orderedQtyValue)
       body['qtyDiff'] = differenceQty; // Send the difference value (0 if no change, positive if more)
     } else {
       body['qtyDiff'] = 0; // Send 0 if no value provided

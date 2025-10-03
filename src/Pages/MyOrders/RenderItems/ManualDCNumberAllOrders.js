@@ -21,6 +21,7 @@ import SuccessBottomSheet from '../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../Components/SuccessPage';
 
 function ManualDCNumberAllOrders() {
+    console.log("stone all orders manual dc :")
   const {SingleOrderDetails, Quantity} = useSelector(state => state.Sale);
   console.log(Quantity, 'sales');
   const [errormsg, setErrormsg] = useState('');
@@ -38,8 +39,8 @@ function ManualDCNumberAllOrders() {
   
   const orderedQtyValue = extractNumericValue(SingleOrderDetails.qtyStr);
   const minDispatchQty = orderedQtyValue; // Ordered quantity from SingleOrderDetails.qtyStr
-  const maxDispatchQty = orderedQtyValue + 2; // SingleOrderDetails.qtyStr + 2
-
+  const value = orderedQtyValue + Quantity; // SingleOrderDetails.qtyStr + 2
+const maxDispatchQty = (Math.floor(value * 100) / 100).toFixed(2);
   // Dynamic validation schema based on qtyUnit and available quantity
   const validationSchema = Yup.object().shape({
     manualDcNo: Yup.string().notRequired(), // Make manual DC number not required
@@ -84,6 +85,7 @@ function ManualDCNumberAllOrders() {
     ) {
       const dispatchedQty = parseFloat(values.qtyDiff);
       const differenceQty = dispatchedQty - orderedQtyValue;
+      console.log("values?.qtyDiff",values?.qtyDiff,  "orderedQtyValue ",orderedQtyValue)
       body['qtyDiff'] = differenceQty; // Send the difference value (0 if no change, positive if more)
     } else {
       body['qtyDiff'] = 0; // Send 0 if no value provided

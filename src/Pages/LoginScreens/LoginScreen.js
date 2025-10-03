@@ -300,6 +300,8 @@ const LoginScreen = ({navigation}) => {
           const notifToken = await getFCMToken();
           const id = await DeviceInfo.getUniqueId();
 
+          console.log("notifToken :: ",notifToken)
+
           res = await PostDataRequest(
             'roleUserRelation/allRoleUserRelationsForLoginUser',
             {mobileNotifyToken: notifToken, imeiNo: id},

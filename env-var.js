@@ -66,7 +66,7 @@ const ENV = {
     },
     PASSWORDLESS: {
       USER_POOL_ID: 'ap-south-1_E1fZVU5df',
-      CLIENT_ID: 'hfn29mt6438vafrfu2e2s12lt',
+      CLIENT_ID: '1hfn29mt6438vafrfu2e2s12lt',
     },
 
 
@@ -76,7 +76,7 @@ const ENV = {
     ONBOARDING_AUTH_URL:
       'https://zt5799xb91.execute-api.ap-south-1.amazonaws.com/prod/onboarding',
     OMS_NOAUTH_URL:
-      'https://zt5799xb91.execute-api.ap-south-1.amazonaws.com/prod/onboardingNoAuth',
+      'https://rvvmnrgbpj.execute-api.ap-south-1.amazonaws.com/prod/omsNoAuth',
     REWARD_URL:
       'https://bac4bd08g5.execute-api.ap-south-1.amazonaws.com/prod/rewards',
   },
@@ -90,7 +90,7 @@ const ENV = {
 };
 
 // Set the current environment here
-const CURRENT_ENV = 'PRESTAGING';
+const CURRENT_ENV = 'PRODUCTION';
 
 // Set default login type (can override at runtime)
 let CURRENT_TYPE = 'PASSWORD'; // or 'PASSWORDLESS'
