@@ -1,6 +1,33 @@
 PODS:
-  - AmplifyRTNCore (1.1.10):
+  - AmplifyRTNCore (1.2.0):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
     - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-hermes
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
   - BEMCheckBox (1.4.1)
   - boost (1.84.0)
   - BVLinearGradient (2.8.3):
@@ -1718,7 +1745,7 @@ PODS:
     - SocketRocket
   - react-native-date-picker (5.0.13):
     - React-Core
-  - react-native-document-picker (10.1.5):
+  - react-native-document-picker (10.1.7):
     - boost
     - DoubleConversion
     - fast_float
@@ -2510,7 +2537,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RNSVG (15.12.1):
+  - RNSVG (15.13.0):
     - React-Core
   - SocketRocket (0.7.1)
   - Yoga (0.0.0)
@@ -2809,7 +2836,7 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
-  AmplifyRTNCore: cab9221e924de926d60db39dec6448bd654ae3d4
+  AmplifyRTNCore: 4da11c5191f7d870eb06f034144e009bdd2232bf
   BEMCheckBox: 5ba6e37ade3d3657b36caecc35c8b75c6c2b1a4e
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
@@ -2864,7 +2891,7 @@ SPEC CHECKSUMS:
   React-Mapbuffer: 76072e5b6c9a87feb966d10541ea93128a687426
   React-microtasksnativemodule: 5a5ade18671840f21b9f129d3d58d3dd374a4077
   react-native-date-picker: 2eca217a8fb09c517f5bb6b23978718c6cec59ec
-  react-native-document-picker: c08a4f1436595865e29924069bd5ecf5d99262a2
+  react-native-document-picker: 6d46d475170b2dae396ca367193246f203f69a79
   react-native-get-random-values: d16467cf726c618e9c7a8c3c39c31faa2244bbba
   react-native-netinfo: 26560022f28c06d8ef00a9ff1e03beefbbb60c2d
   react-native-pager-view: 59148c05d22f1622562e025aebfe16a39f875174
@@ -2909,7 +2936,7 @@ SPEC CHECKSUMS:
   RNGestureHandler: c57b0c852781a84f8776bff8895f639ed56b1660
   RNReanimated: eba3e6602719977b3dbaca1d6a608052b0bf401f
   RNScreens: 64fbe4e5e71df44aa8ede07d9777af00a8802f41
-  RNSVG: 58a96423776ad08359545bfbcd88660956644f28
+  RNSVG: 9b2a36fa9fa22f131af7e2adb26160bd9a5645ed
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: c6dc84349a2b99e1900fe5729f5c34df75c009f2
 

@@ -10,6 +10,7 @@ const SplashScreen = () => {
   const appVersion = DeviceInfo.getVersion();
 
 
+ if (Platform.OS === 'android') {
   useEffect(() => {
     const inAppUpdates = new SpInAppUpdates(false);
     inAppUpdates.checkNeedsUpdate({ curVersion: appVersion })
@@ -20,6 +21,8 @@ const SplashScreen = () => {
       })
       .catch((error) => console.log('Error', error));
   }, [appVersion]);
+}
+
 
   return (
     <>
