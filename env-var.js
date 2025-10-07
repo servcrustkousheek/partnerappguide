@@ -20,8 +20,7 @@ const ENV = {
       'https://709vsffbmd.execute-api.ap-south-1.amazonaws.com/prestaging/rewards',
   },
 
-
-// https://dot7zrbnpa.execute-api.ap-south-1.amazonaws.com/prestaging/onboarding/api/companybranches/getBranches
+  // https://dot7zrbnpa.execute-api.ap-south-1.amazonaws.com/prestaging/onboarding/api/companybranches/getBranches
 
   STAGING: {
     PASSWORD: {
@@ -69,7 +68,6 @@ const ENV = {
       CLIENT_ID: '1hfn29mt6438vafrfu2e2s12lt',
     },
 
-
     USER_POOL_ID: 'ap-south-1_eMTkNAqcy',
     CLIENT_ID: '7eih7h9rhujk3nqpqqigd33j7a',
     URI: 'https://rvvmnrgbpj.execute-api.ap-south-1.amazonaws.com/prod/oms',
@@ -90,7 +88,7 @@ const ENV = {
 };
 
 // Set the current environment here
-const CURRENT_ENV = 'PRODUCTION';
+const CURRENT_ENV = 'PRESTAGING';
 
 // Set default login type (can override at runtime)
 let CURRENT_TYPE = 'PASSWORD'; // or 'PASSWORDLESS'

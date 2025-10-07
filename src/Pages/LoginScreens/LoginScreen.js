@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Alert,
+  Keyboard,
 } from 'react-native';
 import {
   signIn,
@@ -79,6 +80,9 @@ const LoginScreen = ({navigation}) => {
       // Clear previous error when typing
       if (otpError) setOtpError(false);
       if (errorMessage) setErrorMessage('');
+      if (text && index === 5) {
+        Keyboard.dismiss();
+      }
     }
   };
 
@@ -300,7 +304,7 @@ const LoginScreen = ({navigation}) => {
           const notifToken = await getFCMToken();
           const id = await DeviceInfo.getUniqueId();
 
-          console.log("notifToken :: ",notifToken)
+          console.log('notifToken :: ', notifToken);
 
           res = await PostDataRequest(
             'roleUserRelation/allRoleUserRelationsForLoginUser',
@@ -410,11 +414,13 @@ const LoginScreen = ({navigation}) => {
       // ✅ Enable button only if valid & 10 digits
       if (errorMessage === '' && value.length === 10) {
         setDisabled(false);
+        Keyboard.dismiss();
       } else {
         setDisabled(true);
       }
     } else {
       setError('Only numbers are allowed');
+
       setDisabled(true);
     }
   };
