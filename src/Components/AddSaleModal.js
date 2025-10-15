@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {
   View,
   Text,
@@ -14,20 +14,18 @@ import {
   Platform,
   Keyboard,
 } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
-import { Dropdown } from 'react-native-element-dropdown';
-import { GetBranchesList } from '../Redux/slices/DashboardSlice';
-import { handleApiError } from '../ErrorScreens/HandleErrors';
+import {useDispatch, useSelector} from 'react-redux';
+import {Dropdown} from 'react-native-element-dropdown';
+import {GetBranchesList} from '../Redux/slices/DashboardSlice';
+import {handleApiError} from '../ErrorScreens/HandleErrors';
 import Toast from 'react-native-toast-message';
-import { GetDataRequest, PostDataRequest } from '../Utils/APIKit';
- 
- 
- 
-const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
+import {GetDataRequest, PostDataRequest} from '../Utils/APIKit';
+
+const AddSaleModal = ({visible, onClose, onSaleAdded}) => {
   const dispatch = useDispatch();
-  const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
-  const { branchesList } = useSelector((state) => state.Dash);
-  
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
+
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -37,60 +35,62 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
   const [vehicleNumber, setVehicleNumber] = useState('');
   const [payMode, setPayMode] = useState(null);
   const [isLoadingCustomer, setIsLoadingCustomer] = useState(false);
- 
+
   // Aggregate-related state
   const [aggregateTypes, setAggregateTypes] = useState([]);
   const [selectedAggregate, setSelectedAggregate] = useState(null);
   const [loading, setLoading] = useState(false);
- 
+
   // Quantity and Amount state
   const [quantityValue, setQuantityValue] = useState('');
   const [amount, setAmount] = useState('');
   const [calculatedAmount, setCalculatedAmount] = useState('');
   const [Qty, setQty] = useState(null);
   const [errors, setErrors] = useState({});
- 
+
   // Keyboard state for iOS
   const [keyboardHeight, setKeyboardHeight] = useState(0);
- 
+
   // Refs for input focus management
   const nameInputRef = useRef(null);
   const phoneInputRef = useRef(null);
   const quantityInputRef = useRef(null);
   const vehicleInputRef = useRef(null);
   const amountInputRef = useRef(null);
- 
+
   // Constants
   const QUANTITY_LIMITS = {
-    TON: { min: 4, max: 45 },
-    CFT: { min: 100, max: 1200 },
+    TON: {min: 4, max: 45},
+    CFT: {min: 100, max: 1200},
   };
-  
+
   const payModes = [
-    { label: 'UPI', value: 'UPI' },
-    { label: 'POD', value: 'PAYONDELIVERY' },
-    { label: 'Credit', value: 'CREDIT' },
+    {label: 'UPI', value: 'UPI'},
+    {label: 'POD', value: 'PAYONDELIVERY'},
+    {label: 'Credit', value: 'CREDIT'},
   ];
- 
+  // useEffect(() => {
+  //   console.log('onSaleAdded', onSaleAdded());
+  // }, []);
   // Keyboard event listeners for iOS
   useEffect(() => {
     if (Platform.OS === 'ios') {
       const keyboardDidShowListener = Keyboard.addListener(
         'keyboardDidShow',
-        (e) => setKeyboardHeight(e.endCoordinates.height)
+        e => setKeyboardHeight(e.endCoordinates.height),
       );
       const keyboardDidHideListener = Keyboard.addListener(
         'keyboardDidHide',
-        () => setKeyboardHeight(0)
+        () => setKeyboardHeight(0),
       );
- 
+
       return () => {
         keyboardDidShowListener?.remove();
         keyboardDidHideListener?.remove();
       };
     }
   }, []);
- 
+
   // Clear all form fields
   const clearFormFields = () => {
     setName('');
@@ -103,68 +103,68 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
     setCalculatedAmount('');
     setErrors({});
     setIsLoadingCustomer(false);
-    
+
     // Reset branch selection only if user is admin with multiple branches
     if (isAdmin && BranchesCount?.[0]?.branchesCount > 1) {
       setSelectedBranch(null);
     }
   };
- 
+
   // Modified onClose handler that clears fields
   const handleClose = () => {
     Keyboard.dismiss();
     clearFormFields();
     onClose();
   };
- 
+
   // Validation functions
-  const validatePhoneNumber = (number) => {
+  const validatePhoneNumber = number => {
     const phoneRegex = /^(\+91)?[6-9]\d{9}$/;
     return phoneRegex.test(number);
   };
- 
-  const validateVehicleNumber = (number) => {
+
+  const validateVehicleNumber = number => {
     const vehicleRegex = /^[A-Z]{2}\d{2}[A-Z]{1,2}\d{4}$/;
     return vehicleRegex.test(number);
   };
- 
+
   const validateQuantity = (value, type) => {
     const numValue = parseFloat(value);
-    if (isNaN(numValue)) return "Quantity must be a number";
- 
+    if (isNaN(numValue)) return 'Quantity must be a number';
+
     const limits = QUANTITY_LIMITS[type];
-    if (!limits) return "Invalid quantity type";
- 
+    if (!limits) return 'Invalid quantity type';
+
     if (numValue < limits.min || numValue > limits.max) {
       return `${type} must be between ${limits.min} and ${limits.max}`;
     }
- 
+
     return null;
   };
- 
- // Function to fetch customer name by phone number
-  const fetchCustomerByPhoneNumber = async (phoneNum) => {
+
+  // Function to fetch customer name by phone number
+  const fetchCustomerByPhoneNumber = async phoneNum => {
     if (!validatePhoneNumber(phoneNum)) return;
-    
+
     setIsLoadingCustomer(true);
     try {
       const cleanPhoneNumber = phoneNum.replace('+91', ''); // Remove +91 if present
-     const response = await GetDataRequest(
-  `orders/getCustomerNameByNumber?customerPhoneNumber=${cleanPhoneNumber}`,
-  null,
-  'default'
-);
-      console.log("getCustomerNameByNumber api :",response)
+      const response = await GetDataRequest(
+        `orders/getCustomerNameByNumber?customerPhoneNumber=${cleanPhoneNumber}`,
+        null,
+        'default',
+      );
+      console.log('getCustomerNameByNumber api :', response);
       if (response.status === 200 && response.data?.customerName) {
-        if(response.data.customerName === "NA"){
- setName('');
-        }else{
-   setName(response.data.customerName);
+        if (response.data.customerName === 'NA') {
+          setName('');
+        } else {
+          setName(response.data.customerName);
         }
-     
+
         // Clear name error if it exists
         if (errors.name) {
-          setErrors({ ...errors, name: null });
+          setErrors({...errors, name: null});
         }
       } else {
         // If no customer found, keep the name field empty for manual entry
@@ -180,20 +180,20 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
   };
 
   // Enhanced phone number change handler
-  const handlePhoneNumberChange = (text) => {
-    let formattedNumber = text.replace(/[^\+\d]/g, "");
-    if (formattedNumber.startsWith("+91")) {
-      formattedNumber = "+91" + formattedNumber.substring(3).slice(0, 10);
+  const handlePhoneNumberChange = text => {
+    let formattedNumber = text.replace(/[^\+\d]/g, '');
+    if (formattedNumber.startsWith('+91')) {
+      formattedNumber = '+91' + formattedNumber.substring(3).slice(0, 10);
     } else {
       formattedNumber = formattedNumber.slice(0, 10);
     }
     setPhoneNumber(formattedNumber);
-    
+
     // Clear phone number error immediately when user starts typing
     if (errors.phoneNumber) {
-      setErrors({ ...errors, phoneNumber: null });
+      setErrors({...errors, phoneNumber: null});
     }
-    
+
     // Check if phone number is valid and fetch customer info
     if (validatePhoneNumber(formattedNumber)) {
       fetchCustomerByPhoneNumber(formattedNumber);
@@ -202,60 +202,61 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
     }
   };
 
-  const handleQuantityChange = (text) => {
+  const handleQuantityChange = text => {
     const numericValue = text.replace(/[^0-9.]/g, '');
     setQuantityValue(numericValue);
- 
+
     // Reset amount when quantity changes
     setCalculatedAmount('');
     setAmount('');
- 
+
     if (errors.quantity) {
-      setErrors({ ...errors, quantity: null });
+      setErrors({...errors, quantity: null});
     }
- 
+
     if (numericValue) {
       const error = validateQuantity(numericValue, Qty);
       if (error) {
-        setErrors({ ...errors, quantity: error });
+        setErrors({...errors, quantity: error});
       } else {
         calculateBillAmount(numericValue);
       }
     }
   };
- 
+
   const validateForm = () => {
     let newErrors = {};
     let isValid = true;
- 
+
     if (!name.trim()) {
-      newErrors.name = "Name is required";
+      newErrors.name = 'Name is required';
       isValid = false;
     } else if (!/^[a-zA-Z\s]+$/.test(name)) {
-      newErrors.name = "Name should contain only letters and spaces";
+      newErrors.name = 'Name should contain only letters and spaces';
       isValid = false;
     }
- 
+
     if (!phoneNumber.trim()) {
-      newErrors.phoneNumber = "Phone number is required";
+      newErrors.phoneNumber = 'Phone number is required';
       isValid = false;
     } else if (!validatePhoneNumber(phoneNumber)) {
-      newErrors.phoneNumber = "Invalid phone number. Must be 10 digits, optionally prefixed with +91.";
+      newErrors.phoneNumber =
+        'Invalid phone number. Must be 10 digits, optionally prefixed with +91.';
       isValid = false;
     }
- 
+
     if (!payMode) {
-      newErrors.payMode = "Pay mode is required";
+      newErrors.payMode = 'Pay mode is required';
       isValid = false;
     }
- 
+
     if (!selectedAggregate) {
-      newErrors.aggregateType = "Aggregate type is required";
+      newErrors.aggregateType = 'Aggregate type is required';
       isValid = false;
     }
- 
+
     if (!quantityValue) {
-      newErrors.quantity = "Quantity is required";
+      newErrors.quantity = 'Quantity is required';
       isValid = false;
     } else {
       const quantityError = validateQuantity(quantityValue, Qty);
@@ -264,46 +265,46 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
         isValid = false;
       }
     }
- 
+
     if (!vehicleNumber.trim()) {
-      newErrors.vehicleNumber = "Vehicle number is required";
+      newErrors.vehicleNumber = 'Vehicle number is required';
       isValid = false;
     } else if (!validateVehicleNumber(vehicleNumber)) {
-      newErrors.vehicleNumber = "Invalid vehicle number format";
+      newErrors.vehicleNumber = 'Invalid vehicle number format';
       isValid = false;
     }
- 
+
     if (!amount.trim()) {
-      newErrors.amount = "Amount is required";
+      newErrors.amount = 'Amount is required';
       isValid = false;
     }
- 
+
     setErrors(newErrors);
     return isValid;
   };
- 
-  const fetchAggregateTypes = async (branchId) => {
+
+  const fetchAggregateTypes = async branchId => {
     if (!branchId) return;
-    
+
     setLoading(true);
     try {
       const response = await PostDataRequest(
-        "products/allForProductsScreenByBranch",
+        'products/allForProductsScreenByBranch',
         {
-          companyId: userDetails?.["custom:companyId"],
+          companyId: userDetails?.['custom:companyId'],
           branchId: branchId,
-          categoryType: "stoneaggregate"
+          categoryType: 'stoneaggregate',
         },
-        'default'
+        'default',
       );
-      
+
       if (response.status === 200) {
         const activeAggregates = response.data
-          .filter(item => item.productStatus === "ACTIVE")
+          .filter(item => item.productStatus === 'ACTIVE')
           .map(item => ({
             label: item.productName || 'Unknown Product',
             value: item.productMasterId,
-            quantityType: item.quantityType
+            quantityType: item.quantityType,
           }))
           .filter(item => item.label && item.value); // Filter out invalid items
         setAggregateTypes(activeAggregates);
@@ -315,24 +316,28 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
       setLoading(false);
     }
   };
- 
-  const calculateBillAmount = async (qty) => {
+
+  const calculateBillAmount = async qty => {
     const quantityError = validateQuantity(qty, Qty);
     if (quantityError) {
-      setErrors({ ...errors, quantity: quantityError });
+      setErrors({...errors, quantity: quantityError});
       setCalculatedAmount('');
       setAmount('');
       return;
     }
- 
+
     try {
-      const response = await PostDataRequest("orders/getBillAmount", {
-        productId: selectedAggregate,
-        quantityValueDs: parseFloat(qty),
-        companyId: userDetails?.["custom:companyId"],
-        branchId: isAdmin ? selectedBranch : defaultBranchId,
-      }, 'default');
- 
+      const response = await PostDataRequest(
+        'orders/getBillAmount',
+        {
+          productId: selectedAggregate,
+          quantityValueDs: parseFloat(qty),
+          companyId: userDetails?.['custom:companyId'],
+          branchId: isAdmin ? selectedBranch : defaultBranchId,
+        },
+        'default',
+      );
+
       if (response.status === 200 && response.data?.billAmount) {
         const billAmount = response.data.billAmount.toString();
         setCalculatedAmount(billAmount);
@@ -343,17 +348,17 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
       console.error('Error calculating bill amount:', err);
     }
   };
- 
+
   const handleSubmit = async () => {
     if (!validateForm()) {
-      Alert.alert("Error", "Please fix all errors before submitting");
+      Alert.alert('Error', 'Please fix all errors before submitting');
       return;
     }
- 
+
     setLoading(true);
- 
+
     const body = {
-      companyId: userDetails?.["custom:companyId"],
+      companyId: userDetails?.['custom:companyId'],
       branchId: isAdmin ? selectedBranch : defaultBranchId,
       customerName: name,
       productId: selectedAggregate,
@@ -363,16 +368,16 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
       vehicleNumber: vehicleNumber,
       billAmount: parseFloat(amount),
     };
- 
+
     try {
-      const response = await PostDataRequest("orders/create", body, 'default');
+      const response = await PostDataRequest('orders/create', body, 'default');
       if (response.status === 200) {
         Toast.show({
           type: 'success',
-          text1: "Success",
-          text2: "Sale added successfully",
+          text1: 'Success',
+          text2: 'Sale added successfully',
         });
-        
+
         onSaleAdded();
         handleClose();
       }
@@ -382,20 +387,22 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
       setLoading(false);
     }
   };
- 
+
   useEffect(() => {
     if (visible) {
-      const userRole = userDetails?.["custom:role"]?.toLowerCase();
-      const companyId = userDetails?.["custom:companyId"];
- 
-      if (userRole === "admin") {
+      const userRole = userDetails?.['custom:role']?.toLowerCase();
+      const companyId = userDetails?.['custom:companyId'];
+
+      if (userRole === 'admin') {
         setIsAdmin(true);
         if (BranchesCount?.[0]?.branchesCount > 1) {
-          dispatch(GetBranchesList(
-            `companybranches/getBranches/${companyId}`,
-            null,
-            'onboard'
-          ));
+          dispatch(
+            GetBranchesList(
+              `companybranches/getBranches/${companyId}`,
+              null,
+              'onboard',
+            ),
+          );
           setShowDropdown(true);
         } else {
           // Admin with single branch
@@ -406,10 +413,10 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
           setQty(operationalQty);
           fetchAggregateTypes(singleBranchId);
         }
-      } else if (userRole === "manager") {
+      } else if (userRole === 'manager') {
         // Manager role
         setIsAdmin(false);
-        const managerBranchId = userDetails?.["custom:branchId"];
+        const managerBranchId = userDetails?.['custom:branchId'];
         const operationalQty = BranchesCount?.[0]?.operationalQty;
         setDefaultBranchId(managerBranchId);
         setQty(operationalQty);
@@ -417,131 +424,422 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
       }
     }
   }, [userDetails, BranchesCount, visible]);
- 
+
   // Transform branches data for dropdown with safety checks
-  const branchesData = branchesList?.map(branch => ({
-    label: branch.branchName || 'Unknown Branch',
-    value: branch.id,
-    operationalQty: branch.branchOperationalQty
-  })).filter(branch => branch.label && branch.value) || [];
- 
+  const branchesData =
+    branchesList
+      ?.map(branch => ({
+        label: branch.branchName || 'Unknown Branch',
+        value: branch.id,
+        operationalQty: branch.branchOperationalQty,
+      }))
+      .filter(branch => branch.label && branch.value) || [];
+
   // Safe error rendering function
-  const renderError = (errorKey) => {
+  const renderError = errorKey => {
     const error = errors[errorKey];
     if (error && typeof error === 'string') {
       return <Text style={styles.errorText}>{error}</Text>;
     }
     return null;
   };
- 
+
   return (
- 
     <Modal
       visible={visible}
       transparent={true}
       animationType="slide"
-      onRequestClose={handleClose}
-    >
+      onRequestClose={handleClose}>
       <View style={styles.modalOverlay}>
-      {Platform.OS === 'ios' ? (
-        <KeyboardAvoidingView
-          style={styles.keyboardAvoidingView}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={0}
-        >
-          <View style={[
-            styles.modalContent,
-            Platform.OS === 'ios' && keyboardHeight > 0 && styles.modalContentWithKeyboard
-          ]}>
+        {Platform.OS === 'ios' ? (
+          <KeyboardAvoidingView
+            style={styles.keyboardAvoidingView}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            keyboardVerticalOffset={0}>
+            <View
+              style={[
+                styles.modalContent,
+                Platform.OS === 'ios' &&
+                  keyboardHeight > 0 &&
+                  styles.modalContentWithKeyboard,
+              ]}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add Sale</Text>
+                <TouchableOpacity onPress={handleClose}>
+                  <Text style={styles.closeButtonText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                style={styles.modalBody}
+                contentContainerStyle={[
+                  styles.scrollContentContainer,
+                  Platform.OS === 'ios' &&
+                    keyboardHeight > 0 &&
+                    styles.scrollContentWithKeyboard,
+                ]}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag">
+                {loading && (
+                  <ActivityIndicator
+                    size="large"
+                    color="#08776E"
+                    style={styles.loader}
+                  />
+                )}
+
+                {/* Name Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Name</Text>
+                  <TextInput
+                    ref={nameInputRef}
+                    style={[styles.input, errors.name && styles.inputError]}
+                    placeholder="Enter customer name"
+                    placeholderTextColor="#C0C0C0"
+                    value={name}
+                    onChangeText={text => {
+                      const formattedName = text.replace(/[^a-zA-Z\s]/g, '');
+                      setName(formattedName);
+
+                      if (formattedName === '') {
+                        setErrors({...errors, name: null});
+                      } else if (!/^[a-zA-Z\s]+$/.test(formattedName)) {
+                        setErrors({
+                          ...errors,
+                          name: 'Name should contain only letters and spaces',
+                        });
+                      } else {
+                        setErrors({...errors, name: null});
+                      }
+                    }}
+                    autoCorrect={false}
+                    autoCapitalize="words"
+                    returnKeyType="next"
+                    blurOnSubmit={false}
+                    onSubmitEditing={() => phoneInputRef.current?.focus()}
+                  />
+                  {renderError('name')}
+                </View>
+
+                {/* Phone Number Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Phone Number</Text>
+                  <View style={styles.inputWithLoader}>
+                    <TextInput
+                      ref={phoneInputRef}
+                      style={[
+                        styles.input,
+                        errors.phoneNumber && styles.inputError,
+                      ]}
+                      placeholder="Enter phone number"
+                      placeholderTextColor="#C0C0C0"
+                      value={phoneNumber}
+                      onChangeText={handlePhoneNumberChange}
+                      keyboardType="phone-pad"
+                      returnKeyType="next"
+                      autoCorrect={false}
+                      textContentType="telephoneNumber"
+                      blurOnSubmit={false}
+                      onSubmitEditing={() => {
+                        if (quantityInputRef.current && selectedAggregate) {
+                          quantityInputRef.current.focus();
+                        } else if (vehicleInputRef.current) {
+                          vehicleInputRef.current.focus();
+                        }
+                      }}
+                    />
+                    {isLoadingCustomer && (
+                      <ActivityIndicator
+                        size="small"
+                        color="#08776E"
+                        style={styles.inputLoader}
+                      />
+                    )}
+                  </View>
+                  {renderError('phoneNumber')}
+                </View>
+
+                {/* Payment Mode Dropdown */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Payment Mode</Text>
+                  <Dropdown
+                    style={[
+                      styles.dropdown,
+                      errors.payMode && styles.inputError,
+                    ]}
+                    data={payModes}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Select Payment Mode"
+                    value={payMode}
+                    onChange={item => setPayMode(item.value)}
+                  />
+                  {renderError('payMode')}
+                </View>
+
+                {/* Branch Dropdown */}
+                {showDropdown && branchesData.length > 0 && (
+                  <View style={styles.dropdownContainer}>
+                    <Text style={styles.dropdownLabel}>Select Branch</Text>
+                    <Dropdown
+                      style={styles.dropdown}
+                      data={branchesData}
+                      labelField="label"
+                      valueField="value"
+                      placeholder="Select Branch"
+                      value={selectedBranch}
+                      onChange={item => {
+                        setSelectedBranch(item.value);
+                        setSelectedAggregate(null);
+                        setQuantityValue('');
+                        setAmount('');
+                        setCalculatedAmount('');
+                        const selectedBranchData = branchesData.find(
+                          branch => branch.value === item.value,
+                        );
+                        if (selectedBranchData) {
+                          setQty(selectedBranchData.operationalQty);
+                        }
+                        fetchAggregateTypes(item.value);
+                      }}
+                    />
+                  </View>
+                )}
+
+                {/* Aggregates Dropdown */}
+                {(selectedBranch || defaultBranchId) && (
+                  <View style={styles.dropdownContainer}>
+                    <Text style={styles.dropdownLabel}>
+                      Select Aggregate Type
+                    </Text>
+                    <Dropdown
+                      style={[
+                        styles.dropdown,
+                        errors.aggregateType && styles.inputError,
+                      ]}
+                      data={aggregateTypes}
+                      labelField="label"
+                      valueField="value"
+                      placeholder="Select Aggregate Type"
+                      value={selectedAggregate}
+                      onChange={item => {
+                        setSelectedAggregate(item.value);
+                        setQuantityValue('');
+                        setAmount('');
+                        const selectedType = aggregateTypes.find(
+                          type => type.value === item.value,
+                        );
+                        if (selectedType?.quantityType) {
+                          setQty(selectedType.quantityType);
+                        }
+                      }}
+                      disabled={loading}
+                    />
+                    {renderError('aggregateType')}
+                  </View>
+                )}
+
+                {/* Quantity Input */}
+                {selectedAggregate && Qty && (
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.inputLabel}>Quantity ({Qty})</Text>
+                    <TextInput
+                      ref={quantityInputRef}
+                      style={[
+                        styles.input,
+                        errors.quantity && styles.inputError,
+                      ]}
+                      placeholder={`Enter quantity in ${Qty} (${
+                        QUANTITY_LIMITS[Qty]?.min || 0
+                      }-${QUANTITY_LIMITS[Qty]?.max || 0})`}
+                      value={quantityValue}
+                      onChangeText={handleQuantityChange}
+                      keyboardType="numeric"
+                      placeholderTextColor="#C0C0C0"
+                      returnKeyType="next"
+                      autoCorrect={false}
+                      blurOnSubmit={false}
+                      onSubmitEditing={() => vehicleInputRef.current?.focus()}
+                    />
+                    {renderError('quantity')}
+                  </View>
+                )}
+
+                {/* Vehicle Number Input */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>Vehicle Number</Text>
+                  <TextInput
+                    ref={vehicleInputRef}
+                    style={[
+                      styles.input,
+                      errors.vehicleNumber && styles.inputError,
+                    ]}
+                    placeholder="Vehicle Number (Format: AB12CD3456 or AB12C3456)"
+                    placeholderTextColor="#C0C0C0"
+                    value={vehicleNumber}
+                    onChangeText={text => {
+                      const upperText = text.toUpperCase();
+                      setVehicleNumber(upperText);
+
+                      if (upperText === '') {
+                        setErrors({...errors, vehicleNumber: null});
+                      } else if (!validateVehicleNumber(upperText)) {
+                        setErrors({
+                          ...errors,
+                          vehicleNumber:
+                            'Invalid format! Use AB12CD3456 or AB12C3456.',
+                        });
+                      } else {
+                        setErrors({...errors, vehicleNumber: null});
+                      }
+                    }}
+                    maxLength={10}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    returnKeyType="next"
+                    blurOnSubmit={false}
+                    onSubmitEditing={() => {
+                      if (amountInputRef.current && calculatedAmount) {
+                        amountInputRef.current.focus();
+                      } else {
+                        Keyboard.dismiss();
+                      }
+                    }}
+                  />
+                  {renderError('vehicleNumber')}
+                </View>
+
+                {/* Amount Field */}
+                {calculatedAmount && (
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.inputLabel}>Bill Amount</Text>
+                    <TextInput
+                      ref={amountInputRef}
+                      style={styles.input}
+                      value={amount}
+                      onChangeText={text => {
+                        const numericValue = text.replace(/[^0-9.]/g, '');
+                        setAmount(numericValue);
+                      }}
+                      keyboardType="numeric"
+                      placeholderTextColor="#C0C0C0"
+                      editable={true}
+                      returnKeyType="done"
+                      autoCorrect={false}
+                      blurOnSubmit={true}
+                      onSubmitEditing={() => Keyboard.dismiss()}
+                    />
+                    {calculatedAmount !== amount && (
+                      <Text style={styles.calculatedAmountText}>
+                        Calculated amount: {calculatedAmount}
+                      </Text>
+                    )}
+                  </View>
+                )}
+
+                {/* Submit Button */}
+                <TouchableOpacity
+                  style={[
+                    styles.submitButton,
+                    loading && styles.disabledButton,
+                  ]}
+                  onPress={handleSubmit}
+                  disabled={loading}>
+                  {loading ? (
+                    <ActivityIndicator color="white" />
+                  ) : (
+                    <Text style={styles.submitButtonText}>Submit</Text>
+                  )}
+                </TouchableOpacity>
+
+                <View style={styles.bottomPadding} />
+              </ScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        ) : (
+          <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Sale</Text>
               <TouchableOpacity onPress={handleClose}>
-                <Text style={styles.closeButtonText}>✕</Text>
+                <Image
+                  source={{uri: 'close'}}
+                  style={styles.closeIcon}
+                  resizeMode="contain"
+                />
               </TouchableOpacity>
             </View>
-            
+
             <ScrollView
               style={styles.modalBody}
-              contentContainerStyle={[
-                styles.scrollContentContainer,
-                Platform.OS === 'ios' && keyboardHeight > 0 && styles.scrollContentWithKeyboard
-              ]}
-              showsVerticalScrollIndicator={true}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="on-drag"
-            >
+              contentContainerStyle={styles.scrollContentContainer}
+              showsVerticalScrollIndicator={true}>
               {loading && (
-                <ActivityIndicator size="large" color="#08776E" style={styles.loader} />
+                <ActivityIndicator
+                  size="large"
+                  color="#08776E"
+                  style={styles.loader}
+                />
               )}
- 
+
               {/* Name Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Name</Text>
                 <TextInput
-                  ref={nameInputRef}
                   style={[styles.input, errors.name && styles.inputError]}
                   placeholder="Enter customer name"
                   placeholderTextColor="#C0C0C0"
                   value={name}
-                  onChangeText={(text) => {
+                  onChangeText={text => {
+                    // Only allow letters and spaces
                     const formattedName = text.replace(/[^a-zA-Z\s]/g, '');
                     setName(formattedName);
-                    
+
                     if (formattedName === '') {
-                      setErrors({ ...errors, name: null });
+                      setErrors({...errors, name: null});
                     } else if (!/^[a-zA-Z\s]+$/.test(formattedName)) {
                       setErrors({
                         ...errors,
-                        name: 'Name should contain only letters and spaces'
+                        name: 'Name should contain only letters and spaces',
                       });
                     } else {
-                      setErrors({ ...errors, name: null });
+                      setErrors({...errors, name: null});
                     }
                   }}
-                  autoCorrect={false}
-                  autoCapitalize="words"
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => phoneInputRef.current?.focus()}
                 />
-                {renderError('name')}
+                {errors.name && (
+                  <Text style={styles.errorText}>{errors.name}</Text>
+                )}
               </View>
- 
+
               {/* Phone Number Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Phone Number</Text>
                 <View style={styles.inputWithLoader}>
                   <TextInput
-                    ref={phoneInputRef}
-                    style={[styles.input, errors.phoneNumber && styles.inputError]}
+                    style={[
+                      styles.input,
+                      errors.phoneNumber && styles.inputError,
+                    ]}
                     placeholder="Enter phone number"
                     placeholderTextColor="#C0C0C0"
                     value={phoneNumber}
                     onChangeText={handlePhoneNumberChange}
                     keyboardType="phone-pad"
-                    returnKeyType="next"
-                    autoCorrect={false}
-                    textContentType="telephoneNumber"
-                    blurOnSubmit={false}
-                    onSubmitEditing={() => {
-                      if (quantityInputRef.current && selectedAggregate) {
-                        quantityInputRef.current.focus();
-                      } else if (vehicleInputRef.current) {
-                        vehicleInputRef.current.focus();
-                      }
-                    }}
                   />
                   {isLoadingCustomer && (
-                    <ActivityIndicator 
-                      size="small" 
-                      color="#08776E" 
-                      style={styles.inputLoader} 
+                    <ActivityIndicator
+                      size="small"
+                      color="#08776E"
+                      style={styles.inputLoader}
                     />
                   )}
                 </View>
-                {renderError('phoneNumber')}
+                {errors.phoneNumber && (
+                  <Text style={styles.errorText}>{errors.phoneNumber}</Text>
+                )}
               </View>
- 
+
               {/* Payment Mode Dropdown */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Payment Mode</Text>
@@ -554,10 +852,11 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
                   value={payMode}
                   onChange={item => setPayMode(item.value)}
                 />
-                {renderError('payMode')}
+                {errors.payMode && (
+                  <Text style={styles.errorText}>{errors.payMode}</Text>
+                )}
               </View>
- 
-              {/* Branch Dropdown */}
+
               {showDropdown && branchesData.length > 0 && (
                 <View style={styles.dropdownContainer}>
                   <Text style={styles.dropdownLabel}>Select Branch</Text>
@@ -575,7 +874,7 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
                       setAmount('');
                       setCalculatedAmount('');
                       const selectedBranchData = branchesData.find(
-                        branch => branch.value === item.value
+                        branch => branch.value === item.value,
                       );
                       if (selectedBranchData) {
                         setQty(selectedBranchData.operationalQty);
@@ -585,13 +884,15 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
                   />
                 </View>
               )}
-              
+
               {/* Aggregates Dropdown */}
               {(selectedBranch || defaultBranchId) && (
                 <View style={styles.dropdownContainer}>
-                  <Text style={styles.dropdownLabel}>Select Aggregate Type</Text>
+                  <Text style={styles.dropdownLabel}>
+                    Select Aggregate Type
+                  </Text>
                   <Dropdown
-                    style={[styles.dropdown, errors.aggregateType && styles.inputError]}
+                    style={styles.dropdown}
                     data={aggregateTypes}
                     labelField="label"
                     valueField="value"
@@ -601,97 +902,87 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
                       setSelectedAggregate(item.value);
                       setQuantityValue('');
                       setAmount('');
-                      const selectedType = aggregateTypes.find(type => type.value === item.value);
+                      const selectedType = aggregateTypes.find(
+                        type => type.value === item.value,
+                      );
                       if (selectedType?.quantityType) {
                         setQty(selectedType.quantityType);
                       }
                     }}
                     disabled={loading}
                   />
-                  {renderError('aggregateType')}
                 </View>
               )}
- 
+
               {/* Quantity Input */}
               {selectedAggregate && Qty && (
                 <View style={styles.inputContainer}>
                   <Text style={styles.inputLabel}>Quantity ({Qty})</Text>
                   <TextInput
-                    ref={quantityInputRef}
                     style={[styles.input, errors.quantity && styles.inputError]}
-                    placeholder={`Enter quantity in ${Qty} (${QUANTITY_LIMITS[Qty]?.min || 0}-${QUANTITY_LIMITS[Qty]?.max || 0})`}
+                    placeholder={`Enter quantity in ${Qty} (${
+                      QUANTITY_LIMITS[Qty]?.min || 0
+                    }-${QUANTITY_LIMITS[Qty]?.max || 0})`}
                     value={quantityValue}
                     onChangeText={handleQuantityChange}
                     keyboardType="numeric"
                     placeholderTextColor="#C0C0C0"
-                    returnKeyType="next"
-                    autoCorrect={false}
-                    blurOnSubmit={false}
-                    onSubmitEditing={() => vehicleInputRef.current?.focus()}
                   />
-                  {renderError('quantity')}
+                  {errors.quantity && (
+                    <Text style={styles.errorText}>{errors.quantity}</Text>
+                  )}
                 </View>
               )}
- 
+
               {/* Vehicle Number Input */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Vehicle Number</Text>
                 <TextInput
-                  ref={vehicleInputRef}
-                  style={[styles.input, errors.vehicleNumber && styles.inputError]}
+                  style={[
+                    styles.input,
+                    errors.vehicleNumber && styles.inputError,
+                  ]}
                   placeholder="Vehicle Number (Format: AB12CD3456 or AB12C3456)"
                   placeholderTextColor="#C0C0C0"
                   value={vehicleNumber}
-                  onChangeText={(text) => {
+                  onChangeText={text => {
                     const upperText = text.toUpperCase();
                     setVehicleNumber(upperText);
-                    
+
                     if (upperText === '') {
-                      setErrors({ ...errors, vehicleNumber: null });
+                      setErrors({...errors, vehicleNumber: null});
                     } else if (!validateVehicleNumber(upperText)) {
                       setErrors({
                         ...errors,
-                        vehicleNumber: 'Invalid format! Use AB12CD3456 or AB12C3456.'
+                        vehicleNumber:
+                          'Invalid format! Use AB12CD3456 or AB12C3456.',
                       });
                     } else {
-                      setErrors({ ...errors, vehicleNumber: null });
+                      setErrors({...errors, vehicleNumber: null});
                     }
                   }}
                   maxLength={10}
                   autoCapitalize="characters"
-                  autoCorrect={false}
-                  returnKeyType="next"
-                  blurOnSubmit={false}
-                  onSubmitEditing={() => {
-                    if (amountInputRef.current && calculatedAmount) {
-                      amountInputRef.current.focus();
-                    } else {
-                      Keyboard.dismiss();
-                    }
-                  }}
                 />
-                {renderError('vehicleNumber')}
+                {errors.vehicleNumber && (
+                  <Text style={styles.errorText}>{errors.vehicleNumber}</Text>
+                )}
               </View>
- 
+
               {/* Amount Field */}
               {calculatedAmount && (
                 <View style={styles.inputContainer}>
                   <Text style={styles.inputLabel}>Bill Amount</Text>
                   <TextInput
-                    ref={amountInputRef}
                     style={styles.input}
                     value={amount}
-                    onChangeText={(text) => {
+                    onChangeText={text => {
                       const numericValue = text.replace(/[^0-9.]/g, '');
                       setAmount(numericValue);
                     }}
                     keyboardType="numeric"
                     placeholderTextColor="#C0C0C0"
                     editable={true}
-                    returnKeyType="done"
-                    autoCorrect={false}
-                    blurOnSubmit={true}
-                    onSubmitEditing={() => Keyboard.dismiss()}
                   />
                   {calculatedAmount !== amount && (
                     <Text style={styles.calculatedAmountText}>
@@ -700,266 +991,28 @@ const AddSaleModal = ({ visible, onClose, onSaleAdded }) => {
                   )}
                 </View>
               )}
-              
+
               {/* Submit Button */}
               <TouchableOpacity
                 style={[styles.submitButton, loading && styles.disabledButton]}
                 onPress={handleSubmit}
-                disabled={loading}
-              >
+                disabled={loading}>
                 {loading ? (
                   <ActivityIndicator color="white" />
                 ) : (
                   <Text style={styles.submitButtonText}>Submit</Text>
                 )}
               </TouchableOpacity>
-              
+              {/* Add padding at the bottom to ensure submit button is visible */}
               <View style={styles.bottomPadding} />
             </ScrollView>
           </View>
-        </KeyboardAvoidingView>
-      )
-      :
-      (
-        <View style={styles.modalContent}>
-        <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>Add Sale</Text>
-          <TouchableOpacity onPress={handleClose}>
-            <Image
-              source={{ uri: 'close' }}
-              style={styles.closeIcon}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-        </View>
-        
-        <ScrollView style={styles.modalBody}
-          contentContainerStyle={styles.scrollContentContainer}
-          showsVerticalScrollIndicator={true}
-          >
-          {loading && (
-            <ActivityIndicator size="large" color="#08776E" style={styles.loader} />
-          )}
- 
-          {/* Name Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Name</Text>
-            <TextInput
-              style={[styles.input, errors.name && styles.inputError]}
-              placeholder="Enter customer name"
-              placeholderTextColor="#C0C0C0"
-              value={name}
-              onChangeText={(text) => {
-                // Only allow letters and spaces
-                const formattedName = text.replace(/[^a-zA-Z\s]/g, '');
-                setName(formattedName);
-                
-                if (formattedName === '') {
-                  setErrors({ ...errors, name: null });
-                } else if (!/^[a-zA-Z\s]+$/.test(formattedName)) {
-                  setErrors({
-                    ...errors,
-                    name: 'Name should contain only letters and spaces'
-                  });
-                } else {
-                  setErrors({ ...errors, name: null });
-                }
-              }}
-            />
-            {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
-          </View>
- 
-          {/* Phone Number Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Phone Number</Text>
-            <View style={styles.inputWithLoader}>
-              <TextInput
-                style={[styles.input, errors.phoneNumber && styles.inputError]}
-                placeholder="Enter phone number"
-                placeholderTextColor="#C0C0C0"
-                value={phoneNumber}
-                onChangeText={handlePhoneNumberChange}
-                keyboardType="phone-pad"
-              />
-              {isLoadingCustomer && (
-                <ActivityIndicator 
-                  size="small" 
-                  color="#08776E" 
-                  style={styles.inputLoader} 
-                />
-              )}
-            </View>
-            {errors.phoneNumber && (
-              <Text style={styles.errorText}>{errors.phoneNumber}</Text>
-            )}
-          </View>
- 
-          {/* Payment Mode Dropdown */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Payment Mode</Text>
-            <Dropdown
-              style={[styles.dropdown, errors.payMode && styles.inputError]}
-              data={payModes}
-              labelField="label"
-              valueField="value"
-              placeholder="Select Payment Mode"
-              value={payMode}
-              onChange={item => setPayMode(item.value)}
-            />
-            {errors.payMode && (
-              <Text style={styles.errorText}>{errors.payMode}</Text>
-            )}
-          </View>
- 
-          {showDropdown && branchesData.length > 0 && (
-            <View style={styles.dropdownContainer}>
-              <Text style={styles.dropdownLabel}>Select Branch</Text>
-              <Dropdown
-                style={styles.dropdown}
-                data={branchesData}
-                labelField="label"
-                valueField="value"
-                placeholder="Select Branch"
-                value={selectedBranch}
-                onChange={item => {
-                  setSelectedBranch(item.value);
-                  setSelectedAggregate(null);
-                  setQuantityValue('');
-                  setAmount('');
-                  setCalculatedAmount('');
-                  const selectedBranchData = branchesData.find(
-                    branch => branch.value === item.value
-                  );
-                  if (selectedBranchData) {
-                    setQty(selectedBranchData.operationalQty);
-                  }
-                  fetchAggregateTypes(item.value);
-                }}
-              />
-            </View>
-          )}
-          
-          {/* Aggregates Dropdown */}
-          {(selectedBranch || defaultBranchId) && (
-            <View style={styles.dropdownContainer}>
-              <Text style={styles.dropdownLabel}>Select Aggregate Type</Text>
-              <Dropdown
-                style={styles.dropdown}
-                data={aggregateTypes}
-                labelField="label"
-                valueField="value"
-                placeholder="Select Aggregate Type"
-                value={selectedAggregate}
-                onChange={item => {
-                  setSelectedAggregate(item.value);
-                  setQuantityValue('');
-                  setAmount('');
-                  const selectedType = aggregateTypes.find(type => type.value === item.value);
-                  if (selectedType?.quantityType) {
-                    setQty(selectedType.quantityType);
-                  }
-                }}
-                disabled={loading}
-              />
-            </View>
-          )}
- 
-          {/* Quantity Input */}
-          {selectedAggregate && Qty && (
-            <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Quantity ({Qty})</Text>
-              <TextInput
-                style={[styles.input, errors.quantity && styles.inputError]}
-                placeholder={`Enter quantity in ${Qty} (${QUANTITY_LIMITS[Qty]?.min || 0}-${QUANTITY_LIMITS[Qty]?.max || 0})`}
-                value={quantityValue}
-                onChangeText={handleQuantityChange}
-                keyboardType="numeric"
-                placeholderTextColor="#C0C0C0"
-              />
-              {errors.quantity && (
-                <Text style={styles.errorText}>{errors.quantity}</Text>
-              )}
-            </View>
-          )}
- 
-          {/* Vehicle Number Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Vehicle Number</Text>
-            <TextInput
-              style={[styles.input, errors.vehicleNumber && styles.inputError]}
-              placeholder="Vehicle Number (Format: AB12CD3456 or AB12C3456)"
-              placeholderTextColor="#C0C0C0"
-              value={vehicleNumber}
-              onChangeText={(text) => {
-                const upperText = text.toUpperCase();
-                setVehicleNumber(upperText);
-                
-                if (upperText === '') {
-                  setErrors({ ...errors, vehicleNumber: null });
-                } else if (!validateVehicleNumber(upperText)) {
-                  setErrors({
-                    ...errors,
-                    vehicleNumber: 'Invalid format! Use AB12CD3456 or AB12C3456.'
-                  });
-                } else {
-                  setErrors({ ...errors, vehicleNumber: null });
-                }
-              }}
-              maxLength={10}
-              autoCapitalize="characters"
-            />
-            {errors.vehicleNumber && (
-              <Text style={styles.errorText}>{errors.vehicleNumber}</Text>
-            )}
-          </View>
- 
-          {/* Amount Field */}
-          {calculatedAmount && (
-            <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Bill Amount</Text>
-              <TextInput
-                style={styles.input}
-                value={amount}
-                onChangeText={(text) => {
-                  const numericValue = text.replace(/[^0-9.]/g, '');
-                  setAmount(numericValue);
-                }}
-                keyboardType="numeric"
-                placeholderTextColor="#C0C0C0"
-                editable={true}
-              />
-              {calculatedAmount !== amount && (
-                <Text style={styles.calculatedAmountText}>
-                  Calculated amount: {calculatedAmount}
-                </Text>
-              )}
-            </View>
-          )}
-          
-          {/* Submit Button */}
-          <TouchableOpacity
-            style={[styles.submitButton, loading && styles.disabledButton]}
-            onPress={handleSubmit}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="white" />
-            ) : (
-              <Text style={styles.submitButtonText}>Submit</Text>
-            )}
-          </TouchableOpacity>
-            {/* Add padding at the bottom to ensure submit button is visible */}
-            <View style={styles.bottomPadding} />
-        </ScrollView>
-      </View>
-      )
-    }
- 
+        )}
       </View>
     </Modal>
   );
 };
- 
+
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
@@ -1068,7 +1121,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '50%',
     left: '50%',
-    transform: [{ translateX: -25 }, { translateY: -25 }],
+    transform: [{translateX: -25}, {translateY: -25}],
   },
   submitButton: {
     backgroundColor: '#298573',
@@ -1087,7 +1140,7 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 40,
-  }
+  },
 });
- 
+
 export default AddSaleModal;

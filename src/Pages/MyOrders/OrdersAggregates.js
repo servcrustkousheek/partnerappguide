@@ -206,8 +206,23 @@ const OrdersAggregates = props => {
   };
 
   const handleAddSingleItem = useCallback(el => {
-    dispatch(GetSingleOrderDetails(el));
+    console.log('el in handleAddSingleItem', el);
 
+    console.log(
+      'dispatching GetSingleOrderDetails 1212',
+      GetSingleOrderDetails,
+    );
+    dispatch(GetSingleOrderDetails(el));
+    console.log(
+      'dispatching GetSingleOrderDetails 1212',
+      GetSingleOrderDetails(el),
+    );
+
+    console.log('dispatching GetSingleOrderDetails 1212', SingleOrderDetails);
+    console.log(
+      'dispatching GetSingleOrderDetails 1212',
+      GetSingleOrderDetails(),
+    );
     bottomSheetModalRef.current?.present(); // Open the bottom sheet
     // Adding a slight delay can help
   }, []);
@@ -395,7 +410,7 @@ const OrdersAggregates = props => {
           />
         </TouchableOpacity>
       </View>
-      <View>
+      <View style={{backgroundColor: 'red'}}>
         <FlatList
           data={GetAllOrders}
           style={{marginTop: 16}}
@@ -440,13 +455,12 @@ const OrdersAggregates = props => {
               <DeliverdIndiviualOrder />
             </>
           )}
-          
+
           {SingleOrderDetails?.orderStatus === 'DISPUTED' && (
             <>
               <DisputedindiviualOrder />
             </>
           )}
-
 
           {SingleOrderDetails?.orderStatus === 'TRANSFERDENIED' && (
             <>
@@ -455,23 +469,22 @@ const OrdersAggregates = props => {
           )}
           {SingleOrderDetails?.orderStatus === 'TIMEDAUTO' && (
             <>
-            <UnpaidIndiviualOrder />
+              <UnpaidIndiviualOrder />
             </>
           )}
           {SingleOrderDetails?.orderStatus === 'AWAITCUSCONFIRM' && (
             <>
-            <UnpaidIndiviualOrder />
+              <UnpaidIndiviualOrder />
             </>
           )}
-         
 
           {SingleOrderDetails?.orderStatus === 'TRANSFERRED' && (
             <>
-             <UnpaidIndiviualOrder />
+              <UnpaidIndiviualOrder />
             </>
           )}
-          
-           {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
+
+          {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
             <>
               <DeliveryUnderReivewindiviualOrder />
             </>

@@ -26,6 +26,7 @@ import {
   Vehicles,
   ViewDocuments,
   Rewards,
+  AddSales,
 } from './index';
 import {BRANDCOLOR} from '../Utils/Colors';
 import {SvgUri} from 'react-native-svg';
@@ -156,6 +157,14 @@ const MainStack = () => {
             headerShown: false,
           }}
         />
+        <Stack.Screen
+          name="AddSales"
+          component={AddSales}
+          options={{
+            headerShown: false,
+            // contentStyle: {backgroundColor: BRANDCOLOR},
+          }}
+        />
 
         <Stack.Screen
           name="NotificationScreen"
@@ -178,11 +187,7 @@ const MainStack = () => {
             name="confirmedorders"
             component={ConfirmedOnlineSales}
           />
- <Stack.Screen
-            name="Paymentdue"
-            component={Paymentdue}
-            
-          />
+          <Stack.Screen name="Paymentdue" component={Paymentdue} />
 
           <Stack.Screen
             name="dispatchorders"

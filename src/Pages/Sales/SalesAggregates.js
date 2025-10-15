@@ -22,6 +22,7 @@ import {GetBranchesList} from '../../Redux/slices/DashboardSlice';
 import Toast from 'react-native-toast-message';
 import {Dropdown} from 'react-native-element-dropdown';
 import AddSaleModal from '../../Components/AddSaleModal';
+import {AddSales} from '../../Stacks';
 import CustomModal from '../../Components/CustomModal';
 import DatePicker from 'react-native-date-picker';
 import {handleApiError} from '../../ErrorScreens/HandleErrors';
@@ -30,6 +31,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Loading from '../../Components/Loading';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import PaymentSuccessModal from '../../Components/PaymentSuccessModal';
+import {get} from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 const {width} = Dimensions.get('window');
 
@@ -39,20 +41,24 @@ const FilterModal = ({
   branchesData,
   onApplyFilters,
   showDropdown,
+  selectCustomerType, // ✅ new prop
+  onCustomerTypeChange, // ✅ new callback
 }) => {
-  const today = new Date(); // Get today's date
-  const [startDate, setStartDate] = useState(new Date());
-  const [endDate, setEndDate] = useState(new Date());
+  const today = new Date();
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showEndDatePicker, setShowEndDatePicker] = useState(false);
-  // Define symbols using Unicode escape sequences
 
-  // Reset form when modal opens
+  const categoryData = [
+    {label: 'All', value: null},
+    {label: 'B2B', value: 'b2b'},
+    {label: 'B2C', value: 'b2c'},
+  ];
+
   useEffect(() => {
-    if (visible) {
-      resetToDefaults();
-    }
+    if (visible) resetToDefaults();
   }, [visible]);
 
   const resetToDefaults = () => {
@@ -73,7 +79,6 @@ const FilterModal = ({
   };
 
   const handleSubmit = () => {
-    // Format dates to YYYY-MM-DD
     const formatToDateString = date => {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -85,6 +90,7 @@ const FilterModal = ({
       startDate: formatToDateString(startDate),
       endDate: formatToDateString(endDate),
       branch: selectedBranch,
+      customerType: selectCustomerType, // ✅ use prop (not local state)
     });
     onClose();
   };
@@ -95,21 +101,15 @@ const FilterModal = ({
       startDate: formatToDateString(today),
       endDate: formatToDateString(today),
       branch: null,
+      customerType: null,
     });
+    onCustomerTypeChange(null); // ✅ reset parent value
     onClose();
-  };
-
-  // Helper function to format date to YYYY-MM-DD
-  const formatToDateString = date => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
   };
 
   return (
     <CustomModal visible={visible} onClose={onClose}>
-      <View style={styles.filterContainer}>
+      <ScrollView style={styles.filterContainer}>
         <Text style={styles.filterTitle}>Filters</Text>
 
         <View style={styles.filterSection}>
@@ -130,22 +130,52 @@ const FilterModal = ({
           </TouchableOpacity>
         </View>
 
-        {showDropdown && branchesData && branchesData.length > 0 && (
+        {showDropdown && branchesData?.length > 0 && (
           <View style={styles.filterSection}>
             <Text style={styles.filterLabel}>Branch</Text>
             <Dropdown
-              style={styles.dropdown}
+              style={[
+                styles.dropdown,
+                {
+                  borderColor: '#E5E7EB',
+                  backgroundColor: '#F8FAFC',
+                  borderWidth: 1,
+                  marginBottom: 12,
+                },
+              ]}
               data={branchesData}
               labelField="label"
               valueField="value"
               placeholder="Select Branch"
               value={selectedBranch}
-              onChange={item => {
-                setSelectedBranch(item.value);
-              }}
+              onChange={item => setSelectedBranch(item.value)}
             />
           </View>
         )}
+
+        {/* ✅ Customer Category */}
+        <View style={styles.filterSection}>
+          <Text style={styles.filterLabel}>Select Category Type</Text>
+          <Dropdown
+            style={[
+              styles.dropdown,
+              {
+                borderColor: '#E5E7EB',
+                backgroundColor: '#F8FAFC',
+                borderWidth: 1,
+                marginBottom: 12,
+              },
+            ]}
+            data={categoryData}
+            labelField="label"
+            valueField="value"
+            placeholder="Select Category Type"
+            value={selectCustomerType} // ✅ bound to parent
+            onChange={item => {
+              onCustomerTypeChange(item.value); // ✅ updates parent + API
+            }}
+          />
+        </View>
 
         <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
           <Text style={styles.submitButtonText}>Submit</Text>
@@ -155,6 +185,7 @@ const FilterModal = ({
           <Text style={styles.clearButtonText}>Clear Filter</Text>
         </TouchableOpacity>
 
+        {/* Date Pickers */}
         <DatePicker
           modal
           open={showStartDatePicker}
@@ -164,9 +195,7 @@ const FilterModal = ({
             setShowStartDatePicker(false);
             setStartDate(date);
           }}
-          onCancel={() => {
-            setShowStartDatePicker(false);
-          }}
+          onCancel={() => setShowStartDatePicker(false)}
         />
 
         <DatePicker
@@ -178,11 +207,9 @@ const FilterModal = ({
             setShowEndDatePicker(false);
             setEndDate(date);
           }}
-          onCancel={() => {
-            setShowEndDatePicker(false);
-          }}
+          onCancel={() => setShowEndDatePicker(false)}
         />
-      </View>
+      </ScrollView>
     </CustomModal>
   );
 };
@@ -253,7 +280,7 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
         'default',
       )
         .then(dcRes => {
-          console.log('Delivery Challan URL response:', dcRes);
+          console.log('Delivery Challan URL response:dcRes', dcRes);
           if (dcRes?.status === 200 || dcRes?.status === 201) {
             const dcUrl = dcRes.data.deliveryChallanUrl;
             return GetDataRequest(
@@ -297,12 +324,12 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
   };
 
   // Render a detail row with label and value
- const renderDetailRow = (label, value) => (
-  <View style={styles.detailRow}>
-    <Text style={styles.detailLabel}>{label}</Text>
-    <Text style={styles.detailColon}>:</Text>
+  const renderDetailRow = (label, value) => (
+    <View style={styles.detailRow}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={styles.detailColon}>:</Text>
       <Text style={styles.detailValue}>{value ?? 'N/A'}</Text>
-  </View>
+    </View>
   );
 
   return (
@@ -313,6 +340,7 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
       onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
+          {/* Fixed Header */}
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{orderDetails?.id}</Text>
             <TouchableOpacity onPress={onClose}>
@@ -326,32 +354,48 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={styles.modalBody}>
-{renderDetailRow('Customer Name', orderDetails?.customerName)}
-{renderDetailRow('Phone Number', orderDetails?.phoneNum)}
-{renderDetailRow('Aggregates', orderDetails?.productName)}
-{renderDetailRow('Quantity', orderDetails?.quantityValueDs)} 
-{renderDetailRow('Payment Mode', orderDetails?.paymentMode)}
-{renderDetailRow('Payment Status', orderDetails?.paymentStatus)}
-{renderDetailRow('Bill Amount', orderDetails?.billAmount)}
-{renderDetailRow('Vehicle No', orderDetails?.vehicleNo)}
-{renderDetailRow('Settled', orderDetails?.settledAmount)}
-{renderDetailRow('Balance', orderDetails?.balance)}
-{renderDetailRow('Created On', orderDetails?.createdAt)}
-          </ScrollView>
-          {orderDetails?.paymentMode === 'PAYONDELIVERY' &&
-          orderDetails?.paymentStatus === 'PENDING' ? (
+          {/* Scrollable Body */}
+          <ScrollView
+            style={styles.modalBody}
+            contentContainerStyle={{paddingBottom: 20}}
+            keyboardShouldPersistTaps="handled">
+            {/* Always show these fields */}
+            {renderDetailRow('Customer Name', orderDetails?.customerName)}
+            {renderDetailRow('Phone Number', orderDetails?.phoneNum)}
+            {renderDetailRow('Aggregates', orderDetails?.productName)}
+            {renderDetailRow('Quantity', orderDetails?.quantityValueDs)}
+            {renderDetailRow('Payment Mode', orderDetails?.paymentMode)}
+            {renderDetailRow('Payment Status', orderDetails?.paymentStatus)}
+            {renderDetailRow('Bill Amount', orderDetails?.billAmount)}
+            {renderDetailRow('Vehicle No', orderDetails?.vehicleNo)}
+            {renderDetailRow('Settled', orderDetails?.settledAmount)}
+            {renderDetailRow('Balance', orderDetails?.balance)}
+            {orderDetails?.customerType.toLowerCase() === 'b2b' &&
+            orderDetails?.gstIn
+              ? renderDetailRow('GST Number', orderDetails.gstIn)
+              : null}
+            {orderDetails?.customerType.toLowerCase() === 'b2b' &&
+            orderDetails?.companyName
+              ? renderDetailRow('Company Name', orderDetails.companyName)
+              : null}
+            {renderDetailRow('Created On', orderDetails?.createdAt)}
+
+            {/* Conditional Buttons */}
+            {orderDetails?.paymentMode === 'PAYONDELIVERY' &&
+            orderDetails?.paymentStatus === 'PENDING' ? (
+              <TouchableOpacity
+                style={styles.CPButton}
+                onPress={() => setShowAlert(true)}>
+                <Text style={styles.CPButtonText}>Confirm Payment</Text>
+              </TouchableOpacity>
+            ) : null}
+
             <TouchableOpacity
-              style={styles.CPButton}
-              onPress={() => setShowAlert(true)}>
-              <Text style={styles.CPButtonText}>Confirm Payment</Text>
-            </TouchableOpacity>  
-          ) : null}
-          <TouchableOpacity
-            style={styles.dcButton}
-            onPress={getDeliveryChallan}>
-            <Text style={styles.dcButtonText}>DC</Text>
-          </TouchableOpacity>
+              style={styles.dcButton}
+              onPress={getDeliveryChallan}>
+              <Text style={styles.dcButtonText}>DC</Text>
+            </TouchableOpacity>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -367,6 +411,7 @@ const SalesAggregates = ({navigation}) => {
   const [showAddSale, setShowAddSale] = useState(false);
   const [showFilter, setShowFilter] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState(null);
+  const [selectCustomerType, setSelectCustomerType] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [defaultBranchId, setDefaultBranchId] = useState(null);
@@ -381,6 +426,13 @@ const SalesAggregates = ({navigation}) => {
   const navigation1 = useNavigation();
   const plus = '\uFF0B'; // ＋
   const checkmark = '\u2714'; // ✔
+
+  const categoryData = [
+    {label: 'All', value: null},
+    {label: 'B2B', value: 'b2b'},
+    {label: 'B2C', value: 'b2c'},
+  ];
+
   // Initial setup based on user role
   // Initial setup when component mounts
   useEffect(() => {
@@ -391,7 +443,7 @@ const SalesAggregates = ({navigation}) => {
     const unsubscribe = navigation?.addListener('focus', () => {
       if (!isFirstLoad) {
         console.log('Navigation listener: screen focused');
-        refreshDataWithoutFilters();
+        refreshDataWithoutFilters(selectCustomerType);
       }
     });
 
@@ -456,11 +508,11 @@ const SalesAggregates = ({navigation}) => {
       );
 
       if (response?.status === 200 || response?.status === 201) {
-         console.log('Success! About to show success modal'); // Add this debug log
-      
-      // Show success modal
-      setShowSuccessModal(true);
-      console.log('showSuccessModal set to true');
+        console.log('Success! About to show success modal'); // Add this debug log
+
+        // Show success modal
+        setShowSuccessModal(true);
+        console.log('showSuccessModal set to true');
 
         // Refresh the data to show updated status
         fetchSalesData(selectedBranch, currentFilters);
@@ -489,7 +541,7 @@ const SalesAggregates = ({navigation}) => {
         }
 
         console.log('Screen focused - refreshing data without filters');
-        await refreshDataWithoutFilters();
+        await refreshDataWithoutFilters(selectCustomerType);
       };
 
       refreshOnFocus();
@@ -509,14 +561,8 @@ const SalesAggregates = ({navigation}) => {
     }
   }, [selectedBranch]);
 
-  const handleSaleAdded = () => {
-    setLoading(true);
-    fetchSalesData(selectedBranch, currentFilters);
-  };
-
   // Function to refresh data without any date filters
-  const refreshDataWithoutFilters = async () => {
-    console.log('Refreshing data without filters');
+  const refreshDataWithoutFilters = async selectCustomerType => {
     setRefreshing(true);
     setCurrentFilters(null); // Clear any active filters
 
@@ -524,6 +570,7 @@ const SalesAggregates = ({navigation}) => {
       const body = {
         companyId: userDetails?.['custom:companyId'],
         branchId: isAdmin ? selectedBranch : defaultBranchId,
+        customerType: selectCustomerType,
       };
 
       console.log('Fetching fresh data with body:', JSON.stringify(body));
@@ -533,8 +580,11 @@ const SalesAggregates = ({navigation}) => {
         'default',
       );
 
+      console.log('response in the refreshDataWithoutFilters', response);
+
       if (response?.status === 200 || response?.status === 201) {
         console.log('Data refresh successful, items:', response.data.length);
+        console.log('Data refresh successful, items:', response.data);
         setSalesData(response.data);
       } else {
         console.log(
@@ -557,22 +607,33 @@ const SalesAggregates = ({navigation}) => {
       const body = {
         companyId: userDetails?.['custom:companyId'],
         branchId: isAdmin ? branchId : defaultBranchId,
+        customerType: selectCustomerType,
         ...(filters && {
           startDate: filters.startDate,
           endDate: filters.endDate,
           branch: filters.branch,
+          customerType: filters.customerType,
         }),
       };
-
+      console.log('body in the fetch sales', body);
+      console.log('filters in the fetch sales', filters);
       setLoading(true);
+
+      console.log('Fetching sales data with body:', JSON.stringify(body));
       const response = await PostDataRequest(
         'orders/directSalesAlongWithFilters',
         body,
         'default',
       );
 
+      console.log('response in the fetch sales', response);
+
       if (response?.status === 200 || response?.status === 201) {
         setSalesData(response.data);
+
+        console.log('res', response.data);
+        // console.log('Data fetched successfully, items:', response.data.length);
+        // console.log('Data fetched successfully, items:', response.data);
       }
     } catch (error) {
       handleApiError(error, 'Error fetching sales data');
@@ -585,7 +646,7 @@ const SalesAggregates = ({navigation}) => {
   // Handle pull-to-refresh
   const onRefresh = useCallback(() => {
     console.log('Pull-to-refresh triggered');
-    refreshDataWithoutFilters();
+    refreshDataWithoutFilters(selectCustomerType);
   }, []);
 
   // Transform branches data for dropdown
@@ -596,6 +657,9 @@ const SalesAggregates = ({navigation}) => {
       value: branch.id,
     })) || []),
   ];
+
+  console.log('branch data as per the dropdown', branchesData);
+  console.log('branch data as per the dropdown to list', branchesList);
 
   const handleOrderPress = order => {
     setSelectedOrder(order);
@@ -641,16 +705,16 @@ const SalesAggregates = ({navigation}) => {
         <View style={styles.header1}>
           <TouchableOpacity
             style={styles.addButton}
-            onPress={() => setShowAddSale(true)}>
-          <View style={styles.addButton1}>
-  <SvgUri
-    uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
-    //"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
-    width={18}
-    height={18}
-  />
-  <Text style={styles.addButtonText}>Add Sales</Text>
-</View>
+            onPress={() => navigation1.navigate('AddSales')}>
+            <View style={styles.addButton1}>
+              <SvgUri
+                uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
+                //"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
+                width={18}
+                height={18}
+              />
+              <Text style={styles.addButtonText}>Add Sales</Text>
+            </View>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.addButton}
@@ -660,14 +724,16 @@ const SalesAggregates = ({navigation}) => {
                 branchId: isAdmin ? selectedBranch : defaultBranchId,
               })
             }>
-                 <View style={styles.addButton1}>
-  <SvgUri
-    uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/check.svg"
-    //"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
-    width={22}
-    height={22}
-  />
-              <Text Text style={styles.addButtonText}>Settle </Text>
+            <View style={styles.addButton1}>
+              <SvgUri
+                uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/check.svg"
+                //"https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/plus.svg"
+                width={22}
+                height={22}
+              />
+              <Text Text style={styles.addButtonText}>
+                Settle{' '}
+              </Text>
             </View>
             {/* <Text style={[styles.addButtonText, {color: 'white'}]}>
               ＋ Add Sales
@@ -677,6 +743,31 @@ const SalesAggregates = ({navigation}) => {
             </Text> */}
           </TouchableOpacity>
         </View>
+
+        <View style={styles.dropdownContainer}>
+          <Dropdown
+            // style={styles.dropdown ,borderColor:"#E5E7EB",backgroundColor:#F8FAFC,borderWidth:1}
+            style={[
+              styles.dropdown,
+              {
+                borderColor: '#E5E7EB',
+                backgroundColor: '#F8FAFC',
+                borderWidth: 1,
+              },
+            ]}
+            data={categoryData}
+            labelField="label"
+            valueField="value"
+            placeholder="Select Category Type"
+            value={selectCustomerType}
+            dropdownPosition="bottom"
+            onChange={item => {
+              setSelectCustomerType(item.value);
+              refreshDataWithoutFilters(item.value);
+            }}
+          />
+        </View>
+
         <View style={styles.header}>
           <View style={styles.searchContainer}>
             <Image
@@ -686,7 +777,7 @@ const SalesAggregates = ({navigation}) => {
             />
             <TextInput
               style={styles.searchInput}
-              placeholder="Search"
+              placeholder="Search order ID"
               placeholderTextColor="#666"
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -701,12 +792,6 @@ const SalesAggregates = ({navigation}) => {
               resizeMode="contain"
             />
           </TouchableOpacity>
-          {/* <TouchableOpacity
-            style={styles.addButton}
-            onPress={() => setShowAddSale(true)}
-          >
-            <Text style={styles.addButtonText}>Add Sales</Text>
-          </TouchableOpacity> */}
         </View>
 
         {loading && <Loading />}
@@ -764,7 +849,7 @@ const SalesAggregates = ({navigation}) => {
           setShowAlert={setShowAlert} // Add this prop
         />
 
-        <FilterModal
+        {/* <FilterModal
           visible={showFilter}
           onClose={() => setShowFilter(false)}
           branchesData={branchesData}
@@ -786,14 +871,43 @@ const SalesAggregates = ({navigation}) => {
               fetchSalesData(selectedBranch);
             }
           }}
+        /> */}
+        <FilterModal
+          visible={showFilter}
+          onClose={() => setShowFilter(false)}
+          branchesData={branchesData}
+          showDropdown={isAdmin && BranchesCount?.[0]?.branchesCount > 1}
+          // ✅ Pass category and handler
+          selectCustomerType={selectCustomerType}
+          onCustomerTypeChange={newType => {
+            setSelectCustomerType(newType);
+            // refreshDataWithoutFilters(newType); // ✅ API call when updated
+          }}
+          onApplyFilters={filters => {
+            if (filters) {
+              setCurrentFilters({
+                startDate: filters.startDate,
+                endDate: filters.endDate,
+              });
+              fetchSalesData(filters.branch, {
+                startDate: filters.startDate,
+                endDate: filters.endDate,
+                customerType: filters.customerType, // ✅ include category
+              });
+              setSelectedBranch(filters.branch);
+              setSelectCustomerType(filters.customerType); // ✅ sync outer state
+            } else {
+              setCurrentFilters(null);
+              fetchSalesData(selectedBranch);
+            }
+          }}
         />
 
-        <AddSaleModal
+        {/* <AddSaleModal
           visible={showAddSale}
           onClose={() => setShowAddSale(false)}
           onSaleAdded={handleSaleAdded}
-        />
-     
+        /> */}
 
         <PaymentConfirmationAlert
           visible={showAlert}
@@ -806,11 +920,11 @@ const SalesAggregates = ({navigation}) => {
           cancelText="Cancel"
         />
         <PaymentSuccessModal
-  visible={showSuccessModal}
-  onClose={() => setShowSuccessModal(false)}
-  title="Payment Settled"
-  message="Your Payment request has been submitted Successfully"
-/>
+          visible={showSuccessModal}
+          onClose={() => setShowSuccessModal(false)}
+          title="Payment Settled"
+          message="Your Payment request has been submitted Successfully"
+        />
       </LinearGradient>
     </SafeAreaView>
   );
@@ -872,6 +986,11 @@ const styles = StyleSheet.create({
     height: 24,
     tintColor: '#FFFFFF',
   },
+  label: {
+    fontSize: 16,
+    marginBottom: 8,
+    color: '#333',
+  },
   addButton: {
     backgroundColor: '#298573',
 
@@ -882,15 +1001,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addButton1: {
-  flexDirection: 'row',   // icon + text in a row
-  alignItems: 'center',
-},
-addButtonText: {
-  color: '#FFFFFF',
-  fontSize: 18,
-  fontWeight: '600',
-  marginLeft: 5,          // spacing between icon & text
-},
+    flexDirection: 'row', // icon + text in a row
+    alignItems: 'center',
+  },
+  addButtonText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '600',
+    marginLeft: 5, // spacing between icon & text
+  },
   listContainer: {
     padding: 16,
   },
@@ -974,7 +1093,10 @@ addButtonText: {
     tintColor: 'black',
   },
   modalBody: {
-    padding: 16,
+    padding: 2,
+    // marginBottom: 96,
+    // backgroundColor: 'skyblue',
+    paddingHorizontal: 26,
   },
   detailRow: {
     flexDirection: 'row',
@@ -1000,10 +1122,11 @@ addButtonText: {
   },
   CPButton: {
     backgroundColor: '#298573',
-    marginHorizontal: 16,
+    // marginHorizontal: 16,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
+    marginBottom: 8,
   },
   CPButtonText: {
     color: '#FFFFFF',
@@ -1012,19 +1135,20 @@ addButtonText: {
   },
   dcButton: {
     backgroundColor: '#D1D5DB',
-    margin: 16,
+    marginBottom: 8,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
   },
   dcButtonText: {
-    color: '#6B7280',
+    // color: '#6B7280',
     fontSize: 16,
     fontWeight: '600',
+    color: 'black',
   },
 
   dropdownContainer: {
-    padding: 16,
+    paddingHorizontal: 16,
   },
   dropdown: {
     height: 50,
@@ -1033,6 +1157,7 @@ addButtonText: {
     padding: 12,
     borderWidth: 1.5,
     borderColor: 'gray',
+    // bottomMargin: 10,
   },
   messageText: {
     textAlign: 'center',

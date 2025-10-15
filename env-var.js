@@ -20,8 +20,6 @@ const ENV = {
       'https://709vsffbmd.execute-api.ap-south-1.amazonaws.com/prestaging/rewards',
   },
 
-  // https://dot7zrbnpa.execute-api.ap-south-1.amazonaws.com/prestaging/onboarding/api/companybranches/getBranches
-
   STAGING: {
     PASSWORD: {
       USER_POOL_ID: 'ap-south-1_xdzx1UnxD',

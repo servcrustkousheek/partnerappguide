@@ -165,7 +165,7 @@ const DeliveryDetails = props => {
             )}
           </View>
         ))}
-        {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' &&
+        {/* {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' &&
           SingleOrderDetails?.paymentStatus === 'PENDING' && (
             <View style={{alignSelf: 'center', marginVertical: 16}}>
               <Button
@@ -176,7 +176,7 @@ const DeliveryDetails = props => {
                 <Text style={styles.text}>Payment Status</Text>
               </Button>
             </View>
-          )}
+          )} */}
         <View style={{alignSelf: 'center', marginVertical: 10}}>
           <Button
             bgColor={'#0A858F'}

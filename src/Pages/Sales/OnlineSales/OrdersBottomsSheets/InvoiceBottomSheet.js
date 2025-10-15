@@ -12,12 +12,14 @@ import SuccessBottomSheet from '../../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../../Components/SuccessPage';
 
 const InvoiceBottomSheet = () => {
-  const { SingleOrderDetails } = useSelector(state => state.Sale);
+  const { SingleOrderDetails,regDC } = useSelector(state => state.Sale);
+
   const { dismiss, dismissAll } = useBottomSheetModal();
   const [AggregateLoad, setAggregateLoad] = useState(false);
   const [LogisticLoad, setLogisticLoad] = useState(false);
   const [PODLoad, setPODLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
+  const [dcurl, setDcurl] = useState('');
   const dispatch = useDispatch();
   console.log(SingleOrderDetails)
 
@@ -27,6 +29,7 @@ const InvoiceBottomSheet = () => {
     setAggregateLoad(true);
     try {
       const response = await dispatch(
+
         GetAllPDF(
           `orders/getPreSignedUrl/${SingleOrderDetails?.invoiceUrl}`,
           null,
@@ -52,6 +55,7 @@ const InvoiceBottomSheet = () => {
   };
   const handleGetLogisticsPDF = async () => {
     setLogisticLoad(true);
+    
     try {
       const response = await dispatch(
         GetAllPDF(
