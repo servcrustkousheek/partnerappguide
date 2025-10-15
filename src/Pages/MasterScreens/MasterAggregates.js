@@ -1,5 +1,5 @@
 // MasterAggregates.js
-import { View, Text, SafeAreaView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, SafeAreaView, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
@@ -7,6 +7,7 @@ import { Dropdown } from 'react-native-element-dropdown';
 import ProductsTab from '../../Components/MasterTabs/ProductsTab';
 import QuantityTab from '../../Components/MasterTabs/QuantityTab';
 import LogisticsTab from '../../Components/MasterTabs/LogisticsTab';
+import PrebuyTab from '../../Components/MasterTabs/PrebuyTab';
 import LinearGradient from 'react-native-linear-gradient';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 
@@ -56,6 +57,18 @@ const MasterAggregates = () => {
     value: branch.id
   })) || [];
 
+  // Get current branch details to check prebuy eligibility
+  const getCurrentBranch = () => {
+    const currentBranchId = selectedBranch || defaultBranchId;
+    return branchesList?.find(branch => branch.id === currentBranchId);
+  };
+
+  // Check if current branch is prebuy eligible
+  const isPrebuyEligible = () => {
+    const currentBranch = getCurrentBranch();
+    return currentBranch?.isPrebuyEligible === "YES";
+  };
+
   const renderTabContent = () => {
     const currentBranchId = selectedBranch || defaultBranchId;
     const companyId = userDetails?.["custom:companyId"];
@@ -64,7 +77,7 @@ const MasterAggregates = () => {
       case 'Products':
         return <ProductsTab
           branchId={currentBranchId}
-          companyId={companyId}  // Fixed prop name from comapany to companyId
+          companyId={companyId}
         />;
       case 'Quantity':
         return <QuantityTab
@@ -76,24 +89,39 @@ const MasterAggregates = () => {
           branchId={currentBranchId}
           companyId={companyId}
         />;
+      case 'Prebuy':
+        return <PrebuyTab
+          branchId={currentBranchId}
+          companyId={companyId}
+        />;
       default:
         return null;
     }
   };
 
   const renderTabs = () => {
-   
-    const tabs = ['Products', 'Quantity', 'Logistics'];
+    // Base tabs
+    const baseTabs = ['Products', 'Quantity', 'Logistics'];
+    
+    // Add Prebuy tab conditionally
+    const tabs = isPrebuyEligible() 
+      ? [...baseTabs, 'Prebuy'] 
+      : baseTabs;
 
+    // Fixed tab width for consistent sizing
+    const tabWidth = (SCREEN_WIDTH - 64) / 3.2;
+    const isScrollable = tabs.length === 4;
 
-    return (
-      <View style={styles.tabsContainer}>
-        {tabs.map((tab) => (
+    const tabsContent = (
+      <>
+        {tabs.map((tab, index) => (
           <TouchableOpacity
             key={tab}
             style={[
               styles.tab,
-              activeTab === tab && styles.activeTab
+              { width: tabWidth },
+              activeTab === tab && styles.activeTab,
+              index < tabs.length - 1 && styles.tabSpacing
             ]}
             onPress={() => setActiveTab(tab)}
           >
@@ -107,9 +135,34 @@ const MasterAggregates = () => {
             </Text>
           </TouchableOpacity>
         ))}
+      </>
+    );
+
+    return (
+      <View style={styles.tabsWrapper}>
+        {isScrollable ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scrollableTabsContainer}
+          >
+            {tabsContent}
+          </ScrollView>
+        ) : (
+          <View style={styles.tabsContainer}>
+            {tabsContent}
+          </View>
+        )}
       </View>
     );
   };
+
+  // Reset active tab if it's Prebuy and branch changes to non-prebuy eligible
+  useEffect(() => {
+    if (activeTab === 'Prebuy' && !isPrebuyEligible()) {
+      setActiveTab('Products');
+    }
+  }, [selectedBranch, defaultBranchId, branchesList]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -146,7 +199,6 @@ const MasterAggregates = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    // backgroundColor: '#fff',
   },
   linear: {
     flex: 1,
@@ -171,27 +223,32 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
   },
+  tabsWrapper: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
   tabsContainer: {
     flexDirection: 'row',
     backgroundColor: 'transparent',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    // backgroundColor: "red",
-    width: SCREEN_WIDTH,
-    justifyContent: 'space-between', // Ensures equal spacing
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  scrollableTabsContainer: {
+    flexDirection: 'row',
+    backgroundColor: 'transparent',
     alignItems: 'center',
   },
   tab: {
     paddingVertical: 8,
     paddingHorizontal: 15,
-    // marginRight: 16,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#008080',
-    // backgroundColor: "blue",
-    width: (SCREEN_WIDTH - 64) / 3, // Adjusting for padding and spacing
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tabSpacing: {
+    marginRight: 12,
   },
   activeTab: {
     backgroundColor: '#008080',

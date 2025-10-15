@@ -1,13 +1,15 @@
-import { View, Text, SafeAreaView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, SafeAreaView, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { GetBranchesList } from '../../Redux/slices/DashboardSlice';
 import { Dropdown } from 'react-native-element-dropdown';
 import ProductsTab from '../../Components/MasterBrickTab/ProductsTab';
+
 import TyreTypeTab from '../../Components/MasterBrickTab/TyreTypeTab'; // Updated import
 import LogisticsTab from '../../Components/MasterBrickTab/LogisticsTab';
 import LinearGradient from 'react-native-linear-gradient';
 import { SCREEN_WIDTH } from '../../Utils/Dimensions';
+import PrebuyTab from '../../Components/MasterBrickTab/PrebuyTab';
 
 const MasterBricks = () => {
   const { userDetails, BranchesCount } = useSelector((state) => state.Auth);
@@ -54,6 +56,18 @@ const MasterBricks = () => {
     value: branch.id
   })) || [];
 
+  // Get current branch details to check prebuy eligibility
+  const getCurrentBranch = () => {
+    const currentBranchId = selectedBranch || defaultBranchId;
+    return branchesList?.find(branch => branch.id === currentBranchId);
+  };
+
+  // Check if current branch is prebuy eligible
+  const isPrebuyEligible = () => {
+    const currentBranch = getCurrentBranch();
+    return currentBranch?.isPrebuyEligible === "YES";
+  };
+
   const renderTabContent = () => {
     const currentBranchId = selectedBranch || defaultBranchId;
     const companyId = userDetails?.["custom:companyId"];
@@ -64,13 +78,18 @@ const MasterBricks = () => {
           branchId={currentBranchId}
           companyId={companyId}
         />;
-      case 'Tyre Type': // Updated case
-        return <TyreTypeTab
+      case 'Quantity':
+        return <QuantityTab
           branchId={currentBranchId}
           companyId={companyId}
         />;
       case 'Logistics':
         return <LogisticsTab
+          branchId={currentBranchId}
+          companyId={companyId}
+        />;
+      case 'Prebuy':
+        return <PrebuyTab
           branchId={currentBranchId}
           companyId={companyId}
         />;
@@ -80,16 +99,28 @@ const MasterBricks = () => {
   };
 
   const renderTabs = () => {
-    const tabs = ['Products', 'Tyre Type', 'Logistics']; // Updated tab name
+    // Base tabs
+    const baseTabs = ['Products', 'Quantity', 'Logistics'];
+    
+    // Add Prebuy tab conditionally
+    const tabs = isPrebuyEligible() 
+      ? [...baseTabs, 'Prebuy'] 
+      : baseTabs;
 
-    return (
-      <View style={styles.tabsContainer}>
-        {tabs.map((tab) => (
+    // Fixed tab width for consistent sizing
+    const tabWidth = (SCREEN_WIDTH - 64) / 3.2;
+    const isScrollable = tabs.length === 4;
+
+    const tabsContent = (
+      <>
+        {tabs.map((tab, index) => (
           <TouchableOpacity
             key={tab}
             style={[
               styles.tab,
-              activeTab === tab && styles.activeTab
+              { width: tabWidth },
+              activeTab === tab && styles.activeTab,
+              index < tabs.length - 1 && styles.tabSpacing
             ]}
             onPress={() => setActiveTab(tab)}
           >
@@ -103,13 +134,38 @@ const MasterBricks = () => {
             </Text>
           </TouchableOpacity>
         ))}
+      </>
+    );
+
+    return (
+      <View style={styles.tabsWrapper}>
+        {isScrollable ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.scrollableTabsContainer}
+          >
+            {tabsContent}
+          </ScrollView>
+        ) : (
+          <View style={styles.tabsContainer}>
+            {tabsContent}
+          </View>
+        )}
       </View>
     );
   };
 
+  // Reset active tab if it's Prebuy and branch changes to non-prebuy eligible
+  useEffect(() => {
+    if (activeTab === 'Prebuy' && !isPrebuyEligible()) {
+      setActiveTab('Products');
+    }
+  }, [selectedBranch, defaultBranchId, branchesList]);
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <LinearGradient colors={['#FFFFFF', '#FFBBAD']} style={styles.linear} >
+      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{ flex: 1 }} >
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
             <Dropdown
@@ -166,13 +222,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
   },
+  tabsWrapper: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
   tabsContainer: {
     flexDirection: 'row',
     backgroundColor: 'transparent',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    width: SCREEN_WIDTH,
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  scrollableTabsContainer: {
+    flexDirection: 'row',
+    backgroundColor: 'transparent',
     alignItems: 'center',
   },
   tab: {
@@ -181,9 +243,11 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#008080',
-    width: (SCREEN_WIDTH - 64) / 3,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tabSpacing: {
+    marginRight: 12,
   },
   activeTab: {
     backgroundColor: '#008080',
