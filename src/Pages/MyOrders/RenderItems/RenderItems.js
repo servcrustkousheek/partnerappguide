@@ -20,6 +20,9 @@ const statusColors = {
 const RenderItems = props => {
   const {item, handleAddSingleItem} = props;
 
+  console.log('item in render items', item);
+  console.log('handleAddSingleItem in render items', handleAddSingleItem);
+
   const getStatusColor = status => statusColors[status] || '#35AFFB'; // Default color
 
   return (

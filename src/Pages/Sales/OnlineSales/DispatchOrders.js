@@ -41,13 +41,14 @@ import SuccessBottomSheet from '../../../Components/SuccessBottomSheet';
 import SuccessPage from '../../../Components/SuccessPage';
 import CallButtons from '../../../Components/CallButtons';
 import {storeDateRange} from '../../../Redux/slices/DashboardSlice';
+import {GetDataRequest, PostDataRequest} from '../../../Utils/APIKit';
 
 const DispatchOrders = ({route}) => {
   const {userDetails} = useSelector(state => state.Auth);
   const {DispatchOrders, isLoading, moreData, SingleOrderDetails} = useSelector(
     state => state.Sale,
   );
-  console.log("SingleOrderDetails :: ",SingleOrderDetails);
+  console.log('SingleOrderDetails :: ', SingleOrderDetails);
   const {branchId, selectedBranch, dateRange} = useSelector(
     state => state.Dash,
   );
@@ -286,6 +287,70 @@ const DispatchOrders = ({route}) => {
       setLoad(false);
     }
   };
+
+  const getReganaratedDeliveryChallan = () => {
+    console.log('getReganaratedDeliveryChallan ::');
+    if (!SingleOrderDetails?.id) {
+      Alert.alert('Info', 'No order selected');
+      return;
+    }
+    // console.log('order data :', orderDetails);
+    const requestBody = {
+      id: SingleOrderDetails?.id,
+      infoRegenerate: 'DC',
+    };
+
+    PostDataRequest(`orders/reGenerateInvoiceAndDc`, requestBody, 'default')
+      .then(regDC => {
+        console.log('Delivery Challan URL response:', regDC);
+
+        if (regDC?.status === 200 || regDC?.status === 201) {
+          const dcUrl = regDC.data?.dcURL;
+          if (!dcUrl) throw new Error('Delivery Challan URL missing');
+
+          // ✅ Step 2: Fetch pre-signed URL
+          return GetDataRequest(
+            `orders/getPreSignedUrl/${dcUrl}`,
+            null,
+            'default',
+          );
+        } else {
+          throw new Error('Failed to get Delivery Challan URL');
+        }
+      })
+      .then(res => {
+        console.log('Pre-signed URL response:', res);
+
+        if ((res?.status === 200 || res?.status === 201) && res.data?.url) {
+          // ✅ Step 3: Open URL in browser
+          return Linking.openURL(res.data.url);
+        } else {
+          throw new Error('Invalid pre-signed URL response');
+        }
+      })
+      .then(() => {
+        console.log('✅ Successfully opened Delivery Challan URL');
+      })
+      .catch(error => {
+        console.error('❌ Error in getReganaratedDeliveryChallan:', error);
+
+        let errorMessage = 'Failed to download Delivery Challan';
+        if (error.message === 'Failed to get Delivery Challan URL') {
+          errorMessage =
+            'Unable to retrieve Delivery Challan. Please try again later.';
+        } else if (error.message === 'Invalid pre-signed URL response') {
+          errorMessage =
+            'Error in generating download link. Please contact support.';
+        } else if (error.message.includes('EUNSPECIFIED')) {
+          errorMessage =
+            'Unable to open Delivery Challan. It may have been downloaded to your device.';
+        } else if (error.message === 'Delivery Challan URL missing') {
+          errorMessage = 'No Delivery Challan URL returned from server.';
+        }
+
+        Alert.alert('Error', errorMessage);
+      });
+  };
   const handleUpdateOrder = async () => {
     setDeliveryLoad(true);
     try {
@@ -409,8 +474,9 @@ const DispatchOrders = ({route}) => {
             <Text style={styles.totalText}>
               Net Receivable:{' '}
               <Text style={styles.priceText}>
-                 ₹ {SingleOrderDetails?.reasonForModify === null 
-                  ? SingleOrderDetails?.netPaymentAdj 
+                ₹{' '}
+                {SingleOrderDetails?.reasonForModify === null
+                  ? SingleOrderDetails?.netPaymentAdj
                   : SingleOrderDetails?.revNetPaymentAdj}
               </Text>
             </Text>
@@ -553,7 +619,11 @@ const DispatchOrders = ({route}) => {
 
         <View style={styles.buttons}>
           <CallButtons />
-          <Card bgColor={'#FF9F24'} height={72} onPress={handleUpdateOrder} disabled={deliveryLoad}>
+          <Card
+            bgColor={'#FF9F24'}
+            height={72}
+            onPress={handleUpdateOrder}
+            disabled={deliveryLoad}>
             {deliveryLoad ? (
               <ActivityIndicator size={24} color={'#fff'} />
             ) : (
@@ -581,11 +651,27 @@ const DispatchOrders = ({route}) => {
             bgColor={'#0A858F'}
             height={46}
             width={SCREEN_WIDTH / 1.2}
-            onPress={handleGetChallan} disabled={load}>
+            onPress={handleGetChallan}
+            disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'#fff'} />
             ) : (
               <Text style={styles.cancelText}>Delivery challan</Text>
+            )}
+          </Button>
+        </View>
+
+        <View style={{alignSelf: 'center', marginTop: 10}}>
+          <Button
+            bgColor={'#0A858F'}
+            height={46}
+            width={SCREEN_WIDTH / 1.2}
+            onPress={getReganaratedDeliveryChallan}
+            disabled={load}>
+            {load ? (
+              <ActivityIndicator size={24} color={'#fff'} />
+            ) : (
+              <Text style={styles.cancelText}>RegeneratedDC</Text>
             )}
           </Button>
         </View>

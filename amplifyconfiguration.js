@@ -5,9 +5,9 @@ export const amplifyConfig = () => {
   const USER_POOL_ID = getUserPoolId();
   const CLIENT_ID = getClientId();
 
-  console.log('Login type:', loginType);
-  console.log('USER_POOL_ID:', USER_POOL_ID);
-  console.log('CLIENT_ID:', CLIENT_ID);
+  // console.log('Login type:', loginType);
+  // console.log('USER_POOL_ID:', USER_POOL_ID);
+  // console.log('CLIENT_ID:', CLIENT_ID);
 
   return {
     aws_project_region: 'ap-south-1',

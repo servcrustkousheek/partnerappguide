@@ -18,8 +18,9 @@ export {default as Profile} from '../Pages/Profile/Profile';
 export {default as NotificationScreen} from '../Pages/NotificationScreen/NotificationScreen';
 export {default as SettlePage} from '../Pages/Sales/SettlePage';
 export {default as CustomerOrders} from '../Pages/Sales/CustomerOrders';
-export {default as PaymentSettle} from '../Pages/Sales/PaymentSettle'
+export {default as PaymentSettle} from '../Pages/Sales/PaymentSettle';
 export {default as Rewards} from '../Pages/Profile/Rewards';
+export {default as AddSales} from '../Components/AddSales';
 
 // Tabs
 export {default as AllOrdersTab} from '../Tabs/AllOrdersTab';
@@ -28,8 +29,8 @@ export {default as SalesTab} from '../Tabs/SalesTab';
 export {default as StockTab} from '../Tabs/StockTab';
 export {default as Paymentdue} from '../Components/Paymentdue';
 
-//master setting 
-export {default as Master} from '../Pages/MasterScreens/Master'
+//master setting
+export {default as Master} from '../Pages/MasterScreens/Master';
 
 // Online Sales Screen
 export {default as PlacedOnlineSales} from '../Pages/Sales/OnlineSales/PlacedOrders';
@@ -44,4 +45,3 @@ export {default as ConfirmedBricksSales} from '../Pages/Sales/BricksOnlineSales/
 export {default as DispatchBricksSales} from '../Pages/Sales/BricksOnlineSales/DispatchBricks';
 export {default as DeliveredBricksSales} from '../Pages/Sales/BricksOnlineSales/DeliveredBricks';
 export {default as CancelledBricksSales} from '../Pages/Sales/BricksOnlineSales/CancelledBricks';
- 
