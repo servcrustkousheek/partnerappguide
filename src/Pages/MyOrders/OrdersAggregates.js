@@ -410,7 +410,7 @@ const OrdersAggregates = props => {
           />
         </TouchableOpacity>
       </View>
-      <View style={{backgroundColor: 'red'}}>
+      <View>
         <FlatList
           data={GetAllOrders}
           style={{marginTop: 16}}
