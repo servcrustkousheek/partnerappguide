@@ -73,6 +73,8 @@ const AddSaleModal = ({visible, onClose, onSaleAdded}) => {
   //   console.log('onSaleAdded', onSaleAdded());
   // }, []);
   // Keyboard event listeners for iOS
+
+  
   useEffect(() => {
     if (Platform.OS === 'ios') {
       const keyboardDidShowListener = Keyboard.addListener(

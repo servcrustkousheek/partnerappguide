@@ -8,6 +8,8 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  KeyboardAvoidingView,
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
@@ -48,6 +50,9 @@ const AddSales = () => {
   const [gstNumber, setGstNumber] = useState('');
   const [gstError, setGstError] = useState(null);
 
+  // Add this state at the top with your other states
+  const [isBranchSelected, setIsBranchSelected] = useState(false);
+
   // Aggregate-related state
   const [aggregateTypes, setAggregateTypes] = useState([]);
   const [selectedAggregate, setSelectedAggregate] = useState(null);
@@ -66,6 +71,9 @@ const AddSales = () => {
   const [modalMessage, setModalMessage] = useState('');
   const [modalType, setModalType] = useState('');
 
+  // Keyboard state for iOS
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
   useEffect(() => {
     const userRole = userDetails?.['custom:role']?.toLowerCase();
     const companyId = userDetails?.['custom:companyId'];
@@ -77,6 +85,8 @@ const AddSales = () => {
     console.log('branch length count', BranchesCount?.[0]?.branchesCount);
 
     if (userRole === 'admin') {
+      console.log('Admin role', isAdmin);
+      console.log('userRole:', userRole);
       setIsAdmin(true);
       if (BranchesCount?.[0]?.branchesCount > 1) {
         dispatch(
@@ -100,6 +110,8 @@ const AddSales = () => {
     } else if (userRole === 'manager') {
       // Manager role
       setIsAdmin(false);
+      console.log('Admin role', isAdmin);
+      console.log('userRole:', userRole);
       const managerBranchId = userDetails?.['custom:branchId'];
       const operationalQty = BranchesCount?.[0]?.operationalQty;
       console.log('managerBranchId:', managerBranchId);
@@ -107,6 +119,8 @@ const AddSales = () => {
       setDefaultBranchId(managerBranchId);
       setQuantityType(operationalQty);
       fetchAggregateTypes(managerBranchId);
+
+      console.log('quantity type:', quantityType);
     }
   }, [userDetails, BranchesCount]);
 
@@ -138,6 +152,7 @@ const AddSales = () => {
       }));
     } else {
       setErrors(prev => ({...prev, vehicleNumber: null}));
+      Keyboard.dismiss();
     }
   };
 
@@ -248,6 +263,7 @@ const AddSales = () => {
     if (!errorMessage && sanitized.length === 10 && !hasFetched) {
       console.log('✅ Triggering fetch for phone number:', sanitized);
       setLoading(true);
+      Keyboard.dismiss();
       fetchCustomerByPhoneNumber(sanitized);
       setHasFetched(true);
     }
@@ -318,14 +334,29 @@ const AddSales = () => {
       }))
       .filter(branch => branch.label && branch.value) || [];
 
-  useEffect(() => {
-    const singleBranchId = BranchesCount?.[0]?.branchId;
-    //
-    if (BranchesCount?.[0]?.branchesCount > 1) {
-      setSelectedBranch(branchesData[0]?.value);
-    }
-    fetchAggregateTypes(singleBranchId);
-  }, []);
+  // useEffect(() => {
+  //   const singleBranchId = BranchesCount?.[0]?.branchId;
+
+  //   console.log('BranchesCount in useEffect:', BranchesCount);
+  //   console.log(
+  //     'singleBranchId:',
+  //     singleBranchId,
+  //     branchesData[0]?.operationalQty,
+  //     BranchesCount?.[0]?.roleName,
+  //   );
+  //   setQuantityType(branchesData[0]?.operationalQty);
+
+  //   if (
+  //     BranchesCount?.[0]?.branchesCount > 1 &&
+  //     BranchesCount?.[0]?.roleName === 'admin'
+  //   ) {
+  //     setSelectedBranch(branchesData[0]?.value);
+  //     setQuantityType(branchesData[0]?.operationalQty);
+  //     console.log('Multiple branches, fetching aggregate types...');
+  //     fetchAggregateTypes(singleBranchId);
+  //   }
+  //   // fetchAggregateTypes(singleBranchId);
+  // }, []);
 
   const fetchAggregateTypes = async branchId => {
     if (!branchId) return;
@@ -353,7 +384,10 @@ const AddSales = () => {
             quantityType: item.quantityType,
           }))
           .filter(item => item.label && item.value); // Filter out invalid items
+        const act = [];
         setAggregateTypes(activeAggregates);
+        // setAggregateTypes(act);
+        setIsBranchSelected(true);
 
         // console.log('to get branch name', response.data[0].branchName);
 
@@ -364,6 +398,7 @@ const AddSales = () => {
     } catch (err) {
       handleApiError(err, 'Error fetching aggregate types');
       console.error('Error fetching aggregate types:', err);
+      setIsBranchSelected(true);
     } finally {
       setLoading(false);
     }
@@ -634,122 +669,100 @@ const AddSales = () => {
   return (
     <>
       <StatusBar backgroundColor={BRANDCOLOR} barStyle={'light-content'} />
-      <SafeAreaView style={{flex: 1}}>
-        {/* Headers */}
-        <View
-          style={{
-            backgroundColor: BRANDCOLOR,
-            paddingVertical: 5,
 
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          {/* Back Button */}
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
+      {/* ✅ KeyboardAvoidingView added */}
+      <KeyboardAvoidingView
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
+      >
+        <SafeAreaView style={{flex: 1}}>
+          {/* Headers */}
+          <View
             style={{
-              position: 'absolute',
-              left: 10,
+              backgroundColor: BRANDCOLOR,
+              paddingVertical: 5,
+
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}>
-            <SvgUri
-              uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrowbackwhite.svg"
-              height={20}
-              width={20}
-            />
-          </TouchableOpacity>
+            {/* Back Button */}
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              style={{
+                position: 'absolute',
+                left: 10,
+              }}>
+              <SvgUri
+                uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrowbackwhite.svg"
+                height={20}
+                width={20}
+              />
+            </TouchableOpacity>
 
-          {/* Center Title */}
-          <Text style={{color: 'white', fontSize: 20, fontWeight: '600'}}>
-            Add Sales
-          </Text>
-        </View>
-        <ScrollView style={styles.container}>
-          {/* customer type */}
-          <View style={styles.dropdownContainer}>
-            <Text style={styles.label}>Select Customer Type</Text>
-            <View style={styles.buttonContainer}>
-              {/* Existing Customer */}
-              <TouchableOpacity
-                style={[
-                  styles.button,
-                  customerType === 'Existing' && styles.selectedButton,
-                ]}
-                onPress={() => setCustomerType('Existing')}>
-                <View style={styles.radioCircle}>
-                  {customerType === 'Existing' && (
-                    <View style={styles.selectedRb} />
-                  )}
-                </View>
-                <Text
-                  style={[
-                    styles.buttonText,
-                    customerType === 'Existing' && styles.selectedButtonText,
-                  ]}>
-                  Existing Customer
-                </Text>
-              </TouchableOpacity>
-
-              {/* New Customer */}
-              <TouchableOpacity
-                style={[
-                  styles.button,
-                  customerType === 'New' && styles.selectedButton,
-                ]}
-                onPress={() => setCustomerType('New')}>
-                <View style={styles.radioCircle}>
-                  {customerType === 'New' && <View style={styles.selectedRb} />}
-                </View>
-                <Text
-                  style={[
-                    styles.buttonText,
-                    customerType === 'New' && styles.selectedButtonText,
-                  ]}>
-                  New Customer
-                </Text>
-              </TouchableOpacity>
-            </View>
+            {/* Center Title */}
+            <Text style={{color: 'white', fontSize: 20, fontWeight: '600'}}>
+              Add Sales
+            </Text>
           </View>
-
-          {/* category type */}
-          <View style={styles.dropdownContainer}>
-            <Text style={styles.label}>Select Category Type</Text>
-            <Dropdown
-              style={[
-                styles.dropdown,
-                {
-                  borderColor: '#E5E7EB',
-                  backgroundColor: '#F8FAFC',
-                  borderWidth: 1,
-                },
-                errors.selectedCategory && styles.inputError,
-              ]}
-              data={categoryData}
-              labelField="label"
-              valueField="value"
-              placeholder="Select Category Type"
-              placeholderStyle={{color: '#9CA3AF'}}
-              value={selectedCategory}
-              dropdownPosition="bottom"
-              onChange={item => {
-                setSelectedCategory(item.value);
-
-                // ✅ clear error immediately when user selects something
-                if (errors.selectedCategory) {
-                  setErrors(prev => ({...prev, selectedCategory: ''}));
-                }
-              }}
-            />
-            {errors.selectedCategory && (
-              <Text style={styles.errorText}>{errors.selectedCategory}</Text>
-            )}
-          </View>
-
-          {/* branch type */}
-
-          {showDropdown && branchesData.length > 0 && (
+          <ScrollView
+            style={styles.container}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{
+              paddingBottom: Platform.OS === 'ios' ? 50 : 50, // ✅ different padding per platform
+            }}>
+            {/* customer type */}
             <View style={styles.dropdownContainer}>
-              <Text style={styles.dropdownLabel}>Select Branch</Text>
+              <Text style={styles.label}>Select Customer Type</Text>
+              <View style={styles.buttonContainer}>
+                {/* Existing Customer */}
+                <TouchableOpacity
+                  style={[
+                    styles.button,
+                    customerType === 'Existing' && styles.selectedButton,
+                  ]}
+                  onPress={() => setCustomerType('Existing')}>
+                  <View style={styles.radioCircle}>
+                    {customerType === 'Existing' && (
+                      <View style={styles.selectedRb} />
+                    )}
+                  </View>
+                  <Text
+                    style={[
+                      styles.buttonText,
+                      customerType === 'Existing' && styles.selectedButtonText,
+                    ]}>
+                    Existing Customer
+                  </Text>
+                </TouchableOpacity>
+
+                {/* New Customer */}
+                <TouchableOpacity
+                  style={[
+                    styles.button,
+                    customerType === 'New' && styles.selectedButton,
+                  ]}
+                  onPress={() => setCustomerType('New')}>
+                  <View style={styles.radioCircle}>
+                    {customerType === 'New' && (
+                      <View style={styles.selectedRb} />
+                    )}
+                  </View>
+                  <Text
+                    style={[
+                      styles.buttonText,
+                      customerType === 'New' && styles.selectedButtonText,
+                    ]}>
+                    New Customer
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* category type */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.label}>Select Category Type</Text>
               <Dropdown
                 style={[
                   styles.dropdown,
@@ -758,327 +771,337 @@ const AddSales = () => {
                     backgroundColor: '#F8FAFC',
                     borderWidth: 1,
                   },
-                  errors.branch && styles.inputError,
+                  errors.selectedCategory && styles.inputError,
                 ]}
-                data={branchesData}
+                data={categoryData}
                 labelField="label"
                 valueField="value"
-                placeholder="Select Branch"
-                value={selectedBranch}
+                placeholder="Select Category Type"
+                placeholderStyle={{color: '#9CA3AF'}}
+                value={selectedCategory}
+                dropdownPosition="bottom"
                 onChange={item => {
-                  setSelectedBranch(item.value);
-                  setSelectedAggregate(null);
-                  setQuantity();
-                  setAmount('');
-                  setCalculatedAmount('');
-                  if (errors.branch) {
-                    setErrors(prev => ({...prev, branch: null}));
+                  setSelectedCategory(item.value);
+
+                  // ✅ clear error immediately when user selects something
+                  if (errors.selectedCategory) {
+                    setErrors(prev => ({...prev, selectedCategory: ''}));
                   }
-                  const selectedBranchData = branchesData?.find(
-                    branch => branch.value === item.value,
-                  );
-                  if (selectedBranchData) {
-                    setQuantityType(selectedBranchData.operationalQty);
-                  }
-                  fetchAggregateTypes(item.value);
                 }}
               />
-              {errors.branch && (
-                <Text style={styles.errorText}>{errors.branch}</Text>
+              {errors.selectedCategory && (
+                <Text style={styles.errorText}>{errors.selectedCategory}</Text>
               )}
             </View>
-          )}
 
-          {/* Phone Number */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Phone Number</Text>
-            <View>
-              <TextInput
-                style={[styles.input, errors.phoneNumber && styles.inputError]}
-                placeholder="Enter phone number"
-                placeholderTextColor="#C0C0C0"
-                keyboardType="phone-pad"
-                value={phoneNumber}
-                maxLength={10}
-                onChangeText={handlePhoneNumberTyping} // validate while typing
-                onBlur={() => handlePhoneNumberBlur(phoneNumber)} // validate full on blur
-              />
-              {errors.phoneNumber && (
-                <Text style={styles.errorText}>{errors.phoneNumber}</Text>
-              )}
+            {/* branch type */}
 
-              {isLoadingCustomer && (
-                <View style={styles.loaderOverlay}>
-                  <ActivityIndicator size="small" color="#08776E" />
-                </View>
-              )}
-            </View>
-          </View>
+            {showDropdown && branchesData.length > 0 && (
+              <View style={styles.dropdownContainer}>
+                <Text style={styles.dropdownLabel}>Select Branch</Text>
+                <Dropdown
+                  style={[
+                    styles.dropdown,
+                    {
+                      borderColor: '#E5E7EB',
+                      backgroundColor: '#F8FAFC',
+                      borderWidth: 1,
+                    },
+                    errors.branch && styles.inputError,
+                  ]}
+                  data={branchesData}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select Branch"
+                  value={selectedBranch}
+                  onChange={item => {
+                    setSelectedBranch(item.value);
+                    setSelectedAggregate(null);
+                    setQuantity();
+                    setAmount('');
+                    setCalculatedAmount('');
+                    if (errors.branch) {
+                      setErrors(prev => ({...prev, branch: null}));
+                    }
+                    // Clear aggregate error when branch changes
+                    setErrors(prev => ({...prev, selectedAggregate: null}));
+                    const selectedBranchData = branchesData?.find(
+                      branch => branch.value === item.value,
+                    );
+                    if (selectedBranchData) {
+                      setQuantityType(selectedBranchData.operationalQty);
+                    }
+                    fetchAggregateTypes(item.value);
+                  }}
+                />
+                {errors.branch && (
+                  <Text style={styles.errorText}>{errors.branch}</Text>
+                )}
+              </View>
+            )}
 
-          {/* Name Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Name</Text>
-            <TextInput
-              style={[styles.input, errors.name && styles.inputError]}
-              placeholder="Enter customer name"
-              placeholderTextColor="#C0C0C0"
-              value={name}
-              onChangeText={handleNameChange}
-            />
-            {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
-          </View>
-
-          {selectedCategory.toUpperCase() === 'B2B' && (
-            <>
-              {/* Company Name */}
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>CompanyName</Text>
+            {/* Phone Number */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Phone Number</Text>
+              <View>
                 <TextInput
                   style={[
                     styles.input,
-                    errors.companyName && styles.inputError,
+                    errors.phoneNumber && styles.inputError,
                   ]}
-                  placeholder="Enter customer name"
+                  placeholder="Enter phone number"
                   placeholderTextColor="#C0C0C0"
-                  value={companyName}
-                  onChangeText={handleCompanyNameChange}
+                  keyboardType="phone-pad"
+                  value={phoneNumber}
+                  maxLength={10}
+                  onChangeText={handlePhoneNumberTyping} // validate while typing
+                  onBlur={() => handlePhoneNumberBlur(phoneNumber)} // validate full on blur
                 />
-                {errors.companyName && (
-                  <Text style={styles.errorText}>{errors.companyName}</Text>
+                {errors.phoneNumber && (
+                  <Text style={styles.errorText}>{errors.phoneNumber}</Text>
                 )}
-              </View>
-              {/* GST Number */}
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>GST Number</Text>
-                <TextInput
-                  style={[styles.input, errors.gstNumber && styles.inputError]}
-                  placeholder="Enter GST number"
-                  placeholderTextColor="#C0C0C0"
-                  value={gstNumber}
-                  onChangeText={handleGstNumberChange} // 👈 cleaner now
-                />
-                {errors.gstNumber && (
-                  <Text style={styles.errorText}>{errors.gstNumber}</Text>
-                )}
-              </View>
-            </>
-          )}
 
-          {/* Payment Mode Dropdown */}
-          <View style={styles.dropdownContainer}>
-            <Text style={styles.inputLabel}>Payment Mode</Text>
-            <Dropdown
-              style={[styles.dropdown, errors.payMode && styles.inputError]}
-              data={payModes}
-              labelField="label"
-              valueField="value"
-              placeholder="Select Payment Mode"
-              placeholderStyle={{color: '#C0C0C0'}}
-              value={payMode}
-              onChange={item => {
-                setPayMode(item.value);
-                if (errors.payMode) {
-                  setErrors(prev => ({...prev, payMode: null}));
+                {isLoadingCustomer && (
+                  <View style={styles.loaderOverlay}>
+                    <ActivityIndicator size="small" color="#08776E" />
+                  </View>
+                )}
+              </View>
+            </View>
+
+            {/* Name Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Name</Text>
+              <TextInput
+                style={[styles.input, errors.name && styles.inputError]}
+                placeholder="Enter customer name"
+                placeholderTextColor="#C0C0C0"
+                value={name}
+                onChangeText={handleNameChange}
+              />
+              {errors.name && (
+                <Text style={styles.errorText}>{errors.name}</Text>
+              )}
+            </View>
+
+            {selectedCategory.toUpperCase() === 'B2B' && (
+              <>
+                {/* Company Name */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>CompanyName</Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      errors.companyName && styles.inputError,
+                    ]}
+                    placeholder="Enter customer name"
+                    placeholderTextColor="#C0C0C0"
+                    value={companyName}
+                    onChangeText={handleCompanyNameChange}
+                  />
+                  {errors.companyName && (
+                    <Text style={styles.errorText}>{errors.companyName}</Text>
+                  )}
+                </View>
+                {/* GST Number */}
+                <View style={styles.inputContainer}>
+                  <Text style={styles.inputLabel}>GST Number</Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      errors.gstNumber && styles.inputError,
+                    ]}
+                    placeholder="Enter GST number"
+                    placeholderTextColor="#C0C0C0"
+                    value={gstNumber}
+                    onChangeText={handleGstNumberChange} // 👈 cleaner now
+                  />
+                  {errors.gstNumber && (
+                    <Text style={styles.errorText}>{errors.gstNumber}</Text>
+                  )}
+                </View>
+              </>
+            )}
+
+            {/* Payment Mode Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.inputLabel}>Payment Mode</Text>
+              <Dropdown
+                style={[styles.dropdown, errors.payMode && styles.inputError]}
+                data={payModes}
+                labelField="label"
+                valueField="value"
+                placeholder="Select Payment Mode"
+                placeholderStyle={{color: '#C0C0C0'}}
+                value={payMode}
+                onChange={item => {
+                  setPayMode(item.value);
+                  if (errors.payMode) {
+                    setErrors(prev => ({...prev, payMode: null}));
+                  }
+                }}
+              />
+              {errors.payMode && (
+                <Text style={styles.errorText}>{errors.payMode}</Text>
+              )}
+            </View>
+
+            {/* Aggregate Type Dropdown */}
+            <View style={styles.dropdownContainer}>
+              <Text style={styles.inputLabel}>Select Aggregate Type</Text>
+
+              <Dropdown
+                style={[
+                  styles.dropdown,
+                  errors.selectedAggregate && styles.inputError,
+                ]}
+                data={aggregateTypes}
+                labelField="label"
+                valueField="value"
+                placeholder={
+                  !isBranchSelected
+                    ? 'Select branch first'
+                    : aggregateTypes.length === 0
+                    ? 'No products were found'
+                    : 'Select Aggregate Type'
                 }
-              }}
-            />
-            {errors.payMode && (
-              <Text style={styles.errorText}>{errors.payMode}</Text>
-            )}
-          </View>
+                placeholderStyle={{
+                  color:
+                    !isBranchSelected || aggregateTypes.length === 0
+                      ? '#A0A0A0'
+                      : '#C0C0C0',
+                }}
+                value={selectedAggregate}
+                onChange={item => {
+                  setSelectedAggregate(item.value);
+                  setErrors(prev => ({...prev, selectedAggregate: null}));
+                }}
+                disable={!isBranchSelected || aggregateTypes.length === 0}
+              />
 
-          {/* Aggregate Type Dropdown */}
-          <View style={styles.dropdownContainer}>
-            <Text style={styles.inputLabel}>Select Aggregate Type</Text>
-            <Dropdown
-              style={[
-                styles.dropdown,
-                errors.selectedAggregate && styles.inputError,
-              ]}
-              // data={activeAggregates}
-              data={aggregateTypes}
-              labelField="label"
-              valueField="value"
-              placeholder="Select Aggregate Type"
-              placeholderStyle={{color: '#C0C0C0'}}
-              value={selectedAggregate}
-              onChange={item => setSelectedAggregate(item.value)}
-            />
-            {errors.selectedAggregate && (
-              <Text style={styles.errorText}>{errors.selectedAggregate}</Text>
-            )}
-          </View>
+              {/* Only show error if branch was selected */}
+              {errors.selectedAggregate && isBranchSelected && (
+                <Text style={styles.errorText}>{errors.selectedAggregate}</Text>
+              )}
+            </View>
 
-          {/* Quantity Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>
-              Quantity({quantityType?.toUpperCase()})
-            </Text>
-            <TextInput
-              style={[styles.input, errors.quantity && styles.inputError]}
-              // placeholder="Enter quantity"
+            {/* Quantity Input */}
 
-              placeholder={`Enter quantity in ${quantityType?.toUpperCase()} (${
-                QUANTITY_LIMITS[quantityType?.toUpperCase()]?.min || 0
-              }-${QUANTITY_LIMITS[quantityType?.toUpperCase()]?.max || 0})`}
-              placeholderTextColor="#C0C0C0"
-              keyboardType="numeric"
-              value={quantity}
-              onChangeText={handleQuantityChange}
-            />
-            {errors.quantity && (
-              <Text style={styles.errorText}>{errors.quantity}</Text>
-            )}
-          </View>
-
-          {/* Vehicle Number Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Vehicle Number</Text>
-            <TextInput
-              style={[styles.input, errors.vehicleNumber && styles.inputError]}
-              placeholder="Format: AB12CD3456 or AB12C3456"
-              placeholderTextColor="#C0C0C0"
-              value={vehicleNumber}
-              onChangeText={handleVehicleNumberChange}
-              maxLength={10}
-              autoCapitalize="characters"
-            />
-            {errors.vehicleNumber && (
-              <Text style={styles.errorText}>{errors.vehicleNumber}</Text>
-            )}
-          </View>
-
-          {/* Bill Amount Input */}
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.inputLabel}>Bill Amount</Text>
-            <TextInput
-              style={styles.input}
-              value={amount}
-              onChangeText={text => {
-                const numericValue = text.replace(/[^0-9.]/g, '');
-                setAmount(numericValue);
-              }}
-              keyboardType="numeric"
-              placeholderTextColor="#C0C0C0"
-              editable={false}
-            />
-            {calculatedAmount !== amount && (
-              <Text style={styles.calculatedAmountText}>
-                Calculated amount: {calculatedAmount}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>
+                Quantity({quantityType ? quantityType.toUpperCase() : '-'})
               </Text>
-            )}
-          </View>
 
-          {/* Submit Button */}
-          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-            <Text style={styles.submitButtonText}>Submit</Text>
-          </TouchableOpacity>
+              <TextInput
+                style={[
+                  styles.input,
+                  (errors.quantity || errors.selectedAggregate) &&
+                    styles.inputError, // Show error border for both
+                ]}
+                placeholder={
+                  quantityType
+                    ? `Enter quantity in ${quantityType.toUpperCase()} (${
+                        QUANTITY_LIMITS[quantityType?.toUpperCase()]?.min || 0
+                      }-${
+                        QUANTITY_LIMITS[quantityType?.toUpperCase()]?.max || 0
+                      })`
+                    : 'Enter quantity'
+                }
+                placeholderTextColor="#C0C0C0"
+                keyboardType="numeric"
+                value={quantity}
+                onChangeText={text => {
+                  // Check if aggregate is selected
+                  if (!selectedAggregate) {
+                    setErrors(prev => ({
+                      ...prev,
+                      selectedAggregate: 'Please select aggregate type first',
+                    }));
+                  }
 
-          {/* Cancel Button */}
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => navigation.goBack()}>
-            {/* onPress={() => {
-              // Show error modal
-              setModalTitle('Error');
-              setModalMessage('Order successfully submitted!');
-              setModalType('success');
-              setModalOpen(true);
+                  // Always validate quantity regardless of aggregate selection
+                  handleQuantityChange(text);
+                }}
+                onFocus={() => {
+                  if (!selectedAggregate) {
+                    setErrors(prev => ({
+                      ...prev,
+                      selectedAggregate: 'Please select aggregate type first',
+                    }));
+                  }
+                }}
+              />
 
-              // Auto close after 3 seconds
-              setTimeout(() => {
-                setModalOpen(false);
-                // Go back after modal closes
-                // navigation.goBack();
-              }, 3000000);
-            }}> */}
-            <Text style={styles.cancelButtonText}>Cancel</Text>
-          </TouchableOpacity>
+              {/* Show aggregate error first */}
+              {errors.selectedAggregate && (
+                <Text style={styles.errorText}>{errors.selectedAggregate}</Text>
+              )}
 
-          {/* 
+              {/* Show quantity error second */}
+              {errors.quantity && (
+                <Text style={styles.errorText}>{errors.quantity}</Text>
+              )}
+            </View>
+            {/* Vehicle Number Input */}
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Vehicle Number</Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  errors.vehicleNumber && styles.inputError,
+                ]}
+                placeholder="Format: AB12CD3456 or AB12C3456"
+                placeholderTextColor="#C0C0C0"
+                value={vehicleNumber}
+                onChangeText={handleVehicleNumberChange}
+                maxLength={10}
+                autoCapitalize="characters"
+              />
+              {errors.vehicleNumber && (
+                <Text style={styles.errorText}>{errors.vehicleNumber}</Text>
+              )}
+            </View>
 
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => {
-              // Show error modal
-              setModalTitle('Error');
-              setModalMessage('Order successfully submitted!');
-              setModalType('success');
-              setModalOpen(true);
+            {/* Bill Amount Input */}
 
-              // Auto close after 3 seconds
-              setTimeout(() => {
-                setModalOpen(false);
-                // Go back after modal closes
-                // navigation.goBack();
-              }, 3000000);
-            }}>
-            <Text style={styles.cancelButtonText}>Ok to check</Text>
-          </TouchableOpacity>
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Bill Amount</Text>
+              <TextInput
+                style={styles.input}
+                value={amount}
+                onChangeText={text => {
+                  const numericValue = text.replace(/[^0-9.]/g, '');
+                  setAmount(numericValue);
+                }}
+                keyboardType="numeric"
+                placeholderTextColor="#C0C0C0"
+                editable={false}
+              />
+              {calculatedAmount !== amount && (
+                <Text style={styles.calculatedAmountText}>
+                  Calculated amount: {calculatedAmount}
+                </Text>
+              )}
+            </View>
 
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => {
-              // Show error modal
-              setModalTitle('Error');
-              setModalMessage('Something went wrong!');
-              setModalType('error');
-              setModalOpen(true);
+            {/* Submit Button */}
+            <TouchableOpacity
+              style={styles.submitButton}
+              onPress={handleSubmit}>
+              <Text style={styles.submitButtonText}>Submit</Text>
+            </TouchableOpacity>
 
-              // Auto close after 3 seconds
-              setTimeout(() => {
-                setModalOpen(false);
-                // Go back after modal closes
-                // navigation.goBack();
-              }, 3000000);
-            }}>
-            <Text style={styles.cancelButtonText}>Cancel to check</Text>
-          </TouchableOpacity>
+            {/* Cancel Button */}
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => navigation.goBack()}>
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => {
-              // Show error modal
-              setModalTitle('info');
-              setModalMessage('what you need to know!');
-              setModalType('info');
-              setModalOpen(true);
-
-              // Auto close after 3 seconds
-              setTimeout(() => {
-                setModalOpen(false);
-                // Go back after modal closes
-                // navigation.goBack();
-              }, 3000000);
-            }}>
-            <Text style={styles.cancelButtonText}>Info to check</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => {
-              // Show error modal
-              setModalTitle('warning');
-              setModalMessage('warning! alert');
-              setModalType('warning');
-              setModalOpen(true);
-
-              // Auto close after 3 seconds
-              setTimeout(() => {
-                setModalOpen(false);
-                // Go back after modal closes
-                // navigation.goBack();
-              }, 3000000);
-            }}>
-            <Text style={styles.cancelButtonText}>Warning to check</Text>
-          </TouchableOpacity>
-
- */}
-
-          <View style={styles.bottomPadding} />
-        </ScrollView>
-      </SafeAreaView>
-
+            {/* <View style={styles.bottomPadding} /> */}
+          </ScrollView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
       <AnimatedModal
         isOpen={modalOpen}
         title={modalTitle}
