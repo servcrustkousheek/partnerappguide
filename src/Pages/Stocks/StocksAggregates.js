@@ -291,7 +291,9 @@ const onRefresh = useCallback(() => {
 
 
   // Transform branches data for dropdown
-  const branchesData = branchesList?.map(branch => ({
+  const branchesData = branchesList
+   ?.filter(branch => branch.categoryType === "stoneaggregate")
+  ?.map(branch => ({
     label: branch.branchName,
     value: branch.id
   })) || [];

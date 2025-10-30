@@ -10,12 +10,13 @@ import {
   Alert,
   KeyboardAvoidingView,
   Keyboard,
+  SafeAreaView,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {BRANDCOLOR} from '../Utils/Colors';
 import {SvgUri} from 'react-native-svg';
-import {SafeAreaView} from 'react-native-safe-area-context';
+//import {SafeAreaView} from 'react-native-safe-area-context';
 import {Dropdown} from 'react-native-element-dropdown';
 import {useSelector, useDispatch} from 'react-redux';
 import {PostDataRequest, GetDataRequest} from '../Utils/APIKit';
@@ -677,6 +678,7 @@ const AddSales = () => {
         // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
       >
         <SafeAreaView style={{flex: 1}}>
+          
           {/* Headers */}
           <View
             style={{
@@ -1118,6 +1120,7 @@ export default AddSales;
 const styles = StyleSheet.create({
   container: {
     padding: 20,
+    backgroundColor:'white'
   },
   label: {
     fontSize: 16,

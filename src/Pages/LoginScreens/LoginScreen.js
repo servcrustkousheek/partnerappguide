@@ -452,11 +452,15 @@ const LoginScreen = ({navigation}) => {
         onChangeText={handleChange}
         maxLength={10}
         onFocus={() => {
-          setDisabled(true);
+          //setDisabled(true);
           setShowSendOtp(true);
           if (!otpSent) {
             setShowOtpField(false);
           }
+            // Re-validate current value instead of blindly disabling
+  if (mobile.length !== 10 || error) {
+    setDisabled(true);
+  }
         }}
         // editable={!loading}
         editable={!loading && !showOtpField} // 👈 disable when OTP field is shown

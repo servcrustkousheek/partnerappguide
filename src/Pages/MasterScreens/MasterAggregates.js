@@ -52,7 +52,15 @@ const MasterAggregates = () => {
   }, [userDetails, BranchesCount]);
 
   // Transform branches data for dropdown
-  const branchesData = branchesList?.map(branch => ({
+  // const branchesData = branchesList?.map(branch => ({
+  //   label: branch.branchName,
+  //   value: branch.id
+  // })) || [];
+
+  // Transform branches data for dropdown - filter by categoryType
+const branchesData = branchesList
+  ?.filter(branch => branch.categoryType === "stoneaggregate")
+  ?.map(branch => ({
     label: branch.branchName,
     value: branch.id
   })) || [];

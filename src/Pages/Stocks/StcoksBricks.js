@@ -438,7 +438,9 @@ const fetchBrands = (productId, subcategoryId, dimensionId) => {
 
   // Transform branches data for dropdown
   const branchesData =
-    branchesList?.map(branch => ({
+    branchesList
+     ?.filter(branch => branch.categoryType === "bricks")
+    ?.map(branch => ({
       label: branch.branchName,
       value: branch.id,
     })) || [];

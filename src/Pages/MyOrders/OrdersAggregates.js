@@ -354,7 +354,9 @@ const OrdersAggregates = props => {
 
   const dropdownData = [
     {label: 'All', value: null}, // Default option
-    ...(branchesList?.map(branch => ({
+    ...(branchesList
+        ?.filter(branch => branch.categoryType === "stoneaggregate")
+      ?.map(branch => ({
       label: branch.branchName,
       value: branch.id,
     })) || []),

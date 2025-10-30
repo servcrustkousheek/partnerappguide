@@ -335,7 +335,9 @@ const OrdersBricks = props => {
 
   const dropdownData = [
     {label: 'All', value: null}, // Default option
-    ...(branchesList?.map(branch => ({
+    ...(branchesList
+       ?.filter(branch => branch.categoryType === "bricks")
+      ?.map(branch => ({
       label: branch.branchName,
       value: branch.id,
     })) || []),

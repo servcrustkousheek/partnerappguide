@@ -194,7 +194,9 @@ const DashAggregates = () => {
       console.log('branchesList9090', branchesList);
       const formattedBranches = [
         { label: 'All', value: null },
-        ...branchesList.map(branch => ({
+        ...branchesList
+           .filter(branch => branch.categoryType === "stoneaggregate")
+        .map(branch => ({
           label: branch.branchName,
           value: branch.id,
         })),
@@ -395,83 +397,6 @@ const DashAggregates = () => {
     }
   }, [getBranches]);
 
-  // const fetchLoginResponse = useCallback(async () => {
-  //   try {
-  //     console.log("M", BranchesCount)
-  //     console.log("my branch count :: ",BranchesCount)
-
-  //     if (BranchesCount) {
-  //       setCompanyId(userDetails?.["custom:companyId"]);
-  //       setUserRole(userDetails?.["custom:role"]);
-  //       setBranchesCount(BranchesCount);
-  //       setDefaultBranchId(userDetails?.["custom:branchId"]);
-
-  //       if (BranchesCount !== null) {
-  //         await getBranches(userDetails?.["custom:companyId"]);
-  //         setShowBranchSelector(true);
-  //         setShowRewards(false); // Admin with multiple branches
-  //       } else if ((userDetails?.["custom:role"]).toLowerCase() !== "admin") {
-  //         setShowBranchSelector(false);
-  //         setShowRewards(false); // Admin with single branch
-  //         console.log("default branch :: ", userDetails?.["custom:branchId"]);
-  //         setSelectedBranch(userDetails?.["custom:branchId"]);
-  //       } else {
-  //         setShowBranchSelector(false);
-  //         setShowRewards(true); // Non-admin users
-  //         console.log("default branch :: ", userDetails?.["custom:branchId"]);
-  //         setSelectedBranch(userDetails?.["custom:branchId"]);
-  //       }
-  //     }
-  //     else {
-  //       console.log("No user data or branch data found in the responses.");
-  //     }
-
-  //   } catch (error) {
-  //     console.error("Error fetching login response:", error);
-  //   }
-  // }, [getBranches]);
-
-  // const fetchLoginResponse = useCallback(async () => {
-  //   try {
-  //     console.log("my branch count :: ", BranchesCount)
-  //     if (userDetails) {
-  //       setCompanyId(userDetails?.["custom:companyId"]);
-  //       setUserRole(userDetails?.["custom:role"]);
-  //       setBranchesCount(BranchesCount);
-  //       setDefaultBranchId(userDetails?.["custom:branchId"]);
-
-  //       const role = (userDetails?.["custom:role"]).toLowerCase() == "admin"
-
-  //       if (role === "admin") {
-  //         if (BranchesCount !== null && BranchesCount[0].branchesCount > 1) {
-  //           await getBranches(userDetails?.["custom:companyId"]);
-  //           setShowBranchSelector(true);
-  //           setShowRewards(false); // Admin with multiple branches
-  //         } else {
-  //           setShowBranchSelector(false);
-  //           setShowRewards(false); // Admin with single branch
-  //           console.log("default branch :: ", userDetails?.["custom:branchId"]);
-  //           setSelectedBranch(userDetails?.["custom:branchId"]);
-  //         }
-
-  //       }
-
-  //       else {
-  //         setShowBranchSelector(false);
-  //         setShowRewards(true); // Non-admin users
-  //         console.log("My default branch :: ", userDetails?.["custom:branchId"]);
-  //         setSelectedBranch(userDetails?.["custom:branchId"])
-
-  //       }
-  //     }
-  //     else {
-  //       console.log("No user data or branch data found in the responses.");
-  //     }
-
-  //   } catch (error) {
-  //     console.error("Error fetching login response:", error);
-  //   }
-  // }, [getBranches]);
 
   const getBranches = async companyId => {
     if (!companyId) {

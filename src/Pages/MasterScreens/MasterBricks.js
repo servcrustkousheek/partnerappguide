@@ -51,7 +51,9 @@ const MasterBricks = () => {
   }, [userDetails, BranchesCount]);
 
   // Transform branches data for dropdown
-  const branchesData = branchesList?.map(branch => ({
+  const branchesData = branchesList
+  ?.filter(branch => branch.categoryType === "bricks")
+  ?.map(branch => ({
     label: branch.branchName,
     value: branch.id
   })) || [];
@@ -78,8 +80,8 @@ const MasterBricks = () => {
           branchId={currentBranchId}
           companyId={companyId}
         />;
-      case 'Quantity':
-        return <QuantityTab
+      case 'TyreType':
+        return <TyreTypeTab
           branchId={currentBranchId}
           companyId={companyId}
         />;
@@ -100,7 +102,7 @@ const MasterBricks = () => {
 
   const renderTabs = () => {
     // Base tabs
-    const baseTabs = ['Products', 'Quantity', 'Logistics'];
+    const baseTabs = ['Products', 'TyreType', 'Logistics'];
     
     // Add Prebuy tab conditionally
     const tabs = isPrebuyEligible() 
