@@ -316,69 +316,139 @@ const DispatchBricks = ({route}) => {
     }
   };
 
-    const getReganaratedDeliveryChallan = () => {
-    console.log('getReganaratedDeliveryChallan ::');
-    if (!SingleOrderDetails?.id) {
-      Alert.alert('Info', 'No order selected');
-      return;
-    }
-    // console.log('order data :', orderDetails);
-    const requestBody = {
-      id: SingleOrderDetails?.id,
-      infoRegenerate: 'DC',
-    };
+  //   const getReganaratedDeliveryChallan = () => {
+  //   console.log('getReganaratedDeliveryChallan ::');
+  //   if (!SingleOrderDetails?.id) {
+  //     Alert.alert('Info', 'No order selected');
+  //     return;
+  //   }
+  //   // console.log('order data :', orderDetails);
+  //   const requestBody = {
+  //     id: SingleOrderDetails?.id,
+  //     infoRegenerate: 'DC',
+  //   };
 
-    PostDataRequest(`orders/reGenerateInvoiceAndDc`, requestBody, 'default')
-      .then(regDC => {
-        console.log('Delivery Challan URL response:', regDC);
+  //   PostDataRequest(`orders/reGenerateInvoiceAndDc`, requestBody, 'default')
+  //     .then(regDC => {
+  //       console.log('Delivery Challan URL response:', regDC);
 
-        if (regDC?.status === 200 || regDC?.status === 201) {
-          const dcUrl = regDC.data?.dcURL;
-          if (!dcUrl) throw new Error('Delivery Challan URL missing');
+  //       if (regDC?.status === 200 || regDC?.status === 201) {
+  //         const dcUrl = regDC.data?.dcURL;
+  //         if (!dcUrl) throw new Error('Delivery Challan URL missing');
 
-          // ✅ Step 2: Fetch pre-signed URL
-          return GetDataRequest(
-            `orders/getPreSignedUrl/${dcUrl}`,
-            null,
-            'default',
-          );
-        } else {
-          throw new Error('Failed to get Delivery Challan URL');
-        }
-      })
-      .then(res => {
-        console.log('Pre-signed URL response:', res);
+  //         // ✅ Step 2: Fetch pre-signed URL
+  //         return GetDataRequest(
+  //           `orders/getPreSignedUrl/${dcUrl}`,
+  //           null,
+  //           'default',
+  //         );
+  //       } else {
+  //         throw new Error('Failed to get Delivery Challan URL');
+  //       }
+  //     })
+  //     .then(res => {
+  //       console.log('Pre-signed URL response:', res);
 
-        if ((res?.status === 200 || res?.status === 201) && res.data?.url) {
-          // ✅ Step 3: Open URL in browser
-          return Linking.openURL(res.data.url);
-        } else {
-          throw new Error('Invalid pre-signed URL response');
-        }
-      })
-      .then(() => {
-        console.log('✅ Successfully opened Delivery Challan URL');
-      })
-      .catch(error => {
-        console.error('❌ Error in getReganaratedDeliveryChallan:', error);
+  //       if ((res?.status === 200 || res?.status === 201) && res.data?.url) {
+  //         // ✅ Step 3: Open URL in browser
+  //         return Linking.openURL(res.data.url);
+  //       } else {
+  //         throw new Error('Invalid pre-signed URL response');
+  //       }
+  //     })
+  //     .then(() => {
+  //       console.log('✅ Successfully opened Delivery Challan URL');
+  //     })
+  //     .catch(error => {
+  //       console.error('❌ Error in getReganaratedDeliveryChallan:', error);
 
-        let errorMessage = 'Failed to download Delivery Challan';
-        if (error.message === 'Failed to get Delivery Challan URL') {
-          errorMessage =
-            'Unable to retrieve Delivery Challan. Please try again later.';
-        } else if (error.message === 'Invalid pre-signed URL response') {
-          errorMessage =
-            'Error in generating download link. Please contact support.';
-        } else if (error.message.includes('EUNSPECIFIED')) {
-          errorMessage =
-            'Unable to open Delivery Challan. It may have been downloaded to your device.';
-        } else if (error.message === 'Delivery Challan URL missing') {
-          errorMessage = 'No Delivery Challan URL returned from server.';
-        }
+  //       let errorMessage = 'Failed to download Delivery Challan';
+  //       if (error.message === 'Failed to get Delivery Challan URL') {
+  //         errorMessage =
+  //           'Unable to retrieve Delivery Challan. Please try again later.';
+  //       } else if (error.message === 'Invalid pre-signed URL response') {
+  //         errorMessage =
+  //           'Error in generating download link. Please contact support.';
+  //       } else if (error.message.includes('EUNSPECIFIED')) {
+  //         errorMessage =
+  //           'Unable to open Delivery Challan. It may have been downloaded to your device.';
+  //       } else if (error.message === 'Delivery Challan URL missing') {
+  //         errorMessage = 'No Delivery Challan URL returned from server.';
+  //       }
 
-        Alert.alert('Error', errorMessage);
-      });
+  //       Alert.alert('Error', errorMessage);
+  //     });
+  // };
+
+
+  const getReganaratedDeliveryChallan = async () => {
+  console.log('getReganaratedDeliveryChallan ::');
+
+  if (!SingleOrderDetails?.id) {
+    Alert.alert('Info', 'No order selected');
+    return;
+  }
+
+  const requestBody = {
+    id: SingleOrderDetails?.id,
+    infoRegenerate: 'DC',
   };
+
+  try {
+    setLoad(true); // ✅ Start loader
+
+    // Step 1: Generate DC
+    const regDC = await PostDataRequest(
+      `orders/reGenerateInvoiceAndDc`,
+      requestBody,
+      'default'
+    );
+
+    console.log('Delivery Challan URL response:', regDC);
+
+    if (regDC?.status !== 200 && regDC?.status !== 201)
+      throw new Error('Failed to get Delivery Challan URL');
+
+    const dcUrl = regDC.data?.dcURL;
+    if (!dcUrl) throw new Error('Delivery Challan URL missing');
+
+    // Step 2: Get pre-signed URL
+    const res = await GetDataRequest(
+      `orders/getPreSignedUrl/${dcUrl}`,
+      null,
+      'default'
+    );
+
+    console.log('Pre-signed URL response:', res);
+
+    if ((res?.status === 200 || res?.status === 201) && res.data?.url) {
+      await Linking.openURL(res.data.url);
+      console.log('✅ Successfully opened Delivery Challan URL');
+    } else {
+      throw new Error('Invalid pre-signed URL response');
+    }
+  } catch (error) {
+    console.error('❌ Error in getReganaratedDeliveryChallan:', error);
+
+    let errorMessage = 'Failed to download Delivery Challan';
+    if (error.message === 'Failed to get Delivery Challan URL') {
+      errorMessage =
+        'Unable to retrieve Delivery Challan. Please try again later.';
+    } else if (error.message === 'Invalid pre-signed URL response') {
+      errorMessage =
+        'Error in generating download link. Please contact support.';
+    } else if (error.message.includes('EUNSPECIFIED')) {
+      errorMessage =
+        'Unable to open Delivery Challan. It may have been downloaded to your device.';
+    } else if (error.message === 'Delivery Challan URL missing') {
+      errorMessage = 'No Delivery Challan URL returned from server.';
+    }
+
+    Alert.alert('Error', errorMessage);
+  } finally {
+    setLoad(false); // ✅ Stop loader always (success or failure)
+  }
+};
 
   const openMapsApp = (
     sourceLatitude,
