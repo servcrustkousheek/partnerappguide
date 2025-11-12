@@ -7,9 +7,10 @@ import {
   ONBOARDING_AUTH_URL,
   OMS_NOAUTH_URL,
   REWARD_URL,
+  LOGISTIC_URL,
   getLoginType,
 } from '../../env-var';
-import { ConsecutiveNumbers } from '@shopify/flash-list/dist/recyclerview/helpers/ConsecutiveNumbers';
+import {ConsecutiveNumbers} from '@shopify/flash-list/dist/recyclerview/helpers/ConsecutiveNumbers';
 
 // Debug log available URLs
 console.log('Available URLs:', {
@@ -17,10 +18,11 @@ console.log('Available URLs:', {
   ONBOARDING_AUTH_URL,
   OMS_NOAUTH_URL,
   REWARD_URL,
+  LOGISTIC_URL,
 });
 
 // Create separate axios instances for different endpoints
-const createAxiosInstance = baseUrl => {
+const createAxiosInstanceold = baseUrl => {
   if (!baseUrl) {
     console.error('Attempting to create axios instance with undefined baseURL');
     throw new Error('Base URL is required to create axios instance');
@@ -31,12 +33,32 @@ const createAxiosInstance = baseUrl => {
   });
 };
 
+const createAxiosInstance = (baseUrl) => {
+  if (!baseUrl) {
+    console.error('Attempting to create axios instance with undefined baseURL');
+    throw new Error('Base URL is required to create axios instance');
+  }
+
+  // ✅ If baseUrl includes "wabusinesslogic", do NOT add /api/
+  const finalBaseURL = baseUrl.includes('wabusinesslogic')
+    ? baseUrl
+    : `${baseUrl}/api/`;
+
+  console.log('Creating Axios instance with baseURL:', finalBaseURL);
+
+  return axios.create({
+    baseURL: finalBaseURL,
+  });
+};
+
+
 // Initialize APIKit instances with error handling
 const APIKit = {
   default: null,
   onboard: null,
   noAuth: null,
   reward: null,
+  logistic: null,
 };
 
 try {
@@ -44,12 +66,14 @@ try {
   APIKit.onboard = createAxiosInstance(ONBOARDING_AUTH_URL);
   APIKit.noAuth = createAxiosInstance(OMS_NOAUTH_URL);
   APIKit.reward = createAxiosInstance(REWARD_URL);
+  APIKit.logistic = createAxiosInstance(LOGISTIC_URL);
 
   console.log('APIKit instances created:', {
     default: !!APIKit.default,
     onboard: !!APIKit.onboard,
     noAuth: !!APIKit.noAuth,
     reward: !!APIKit.reward,
+    logistic: !!APIKit.logistic,
   });
 } catch (error) {
   console.error('Error creating APIKit instances:', error);
@@ -156,6 +180,10 @@ const getAPIInstance = endpoint => {
   if (endpoint.toLowerCase().includes('reward')) {
     console.log('Using reward instance');
     return 'reward';
+  }
+  if (endpoint.toLowerCase().includes('wabusinesslogic')) {
+    console.log('Using logistic instance');
+    return 'logistic';
   }
   console.log('Using default instance');
   return 'default';

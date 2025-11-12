@@ -367,18 +367,19 @@ const AddSales = () => {
     setLoading(true);
     try {
       const response = await PostDataRequest(
-        'products/allForProductsScreenByBranch',
+        'products/allActiveProductsScreenForDirectSales',
         {
           companyId: userDetails?.['custom:companyId'],
           branchId: branchId,
           categoryType: 'stoneaggregate',
+          customerType: selectedCategory,
         },
         'default',
       );
       console.log(' response in the fetchAggregateTypes', response);
       if (response.status === 200) {
         const activeAggregates = response.data
-          .filter(item => item.productStatus === 'ACTIVE')
+          .filter(item => item)
           .map(item => ({
             label: item.productName || 'Unknown Product',
             value: item.productMasterId,
@@ -650,6 +651,8 @@ const AddSales = () => {
           quantityValueDs: parseFloat(qty),
           companyId: userDetails?.['custom:companyId'],
           branchId: isAdmin ? selectedBranch : defaultBranchId,
+          customerType:
+            selectedCategory?.toUpperCase() === 'B2B' ? 'b2b' : 'b2c',
         },
         'default',
       );
@@ -678,7 +681,6 @@ const AddSales = () => {
         // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
       >
         <SafeAreaView style={{flex: 1}}>
-          
           {/* Headers */}
           <View
             style={{
@@ -704,7 +706,9 @@ const AddSales = () => {
             </TouchableOpacity>
 
             {/* Center Title */}
-            <Text style={{color: 'white', fontSize: 20, fontWeight: '600'}}>
+            <Text
+              style={{color: 'white', fontSize: 20, fontWeight: '600'}}
+              allowFontScaling={false}>
               Add Sales
             </Text>
           </View>
@@ -716,7 +720,9 @@ const AddSales = () => {
             }}>
             {/* customer type */}
             <View style={styles.dropdownContainer}>
-              <Text style={styles.label}>Select Customer Type</Text>
+              <Text style={styles.label} allowFontScaling={false}>
+                Select Customer Type
+              </Text>
               <View style={styles.buttonContainer}>
                 {/* Existing Customer */}
                 <TouchableOpacity
@@ -731,6 +737,7 @@ const AddSales = () => {
                     )}
                   </View>
                   <Text
+                    allowFontScaling={false}
                     style={[
                       styles.buttonText,
                       customerType === 'Existing' && styles.selectedButtonText,
@@ -752,6 +759,7 @@ const AddSales = () => {
                     )}
                   </View>
                   <Text
+                    allowFontScaling={false}
                     style={[
                       styles.buttonText,
                       customerType === 'New' && styles.selectedButtonText,
@@ -764,7 +772,9 @@ const AddSales = () => {
 
             {/* category type */}
             <View style={styles.dropdownContainer}>
-              <Text style={styles.label}>Select Category Type</Text>
+              <Text allowFontScaling={false} style={styles.label}>
+                Select Category Type
+              </Text>
               <Dropdown
                 style={[
                   styles.dropdown,
@@ -792,7 +802,9 @@ const AddSales = () => {
                 }}
               />
               {errors.selectedCategory && (
-                <Text style={styles.errorText}>{errors.selectedCategory}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.selectedCategory}
+                </Text>
               )}
             </View>
 
@@ -800,7 +812,9 @@ const AddSales = () => {
 
             {showDropdown && branchesData.length > 0 && (
               <View style={styles.dropdownContainer}>
-                <Text style={styles.dropdownLabel}>Select Branch</Text>
+                <Text allowFontScaling={false} style={styles.dropdownLabel}>
+                  Select Branch
+                </Text>
                 <Dropdown
                   style={[
                     styles.dropdown,
@@ -837,14 +851,18 @@ const AddSales = () => {
                   }}
                 />
                 {errors.branch && (
-                  <Text style={styles.errorText}>{errors.branch}</Text>
+                  <Text allowFontScaling={false} style={styles.errorText}>
+                    {errors.branch}
+                  </Text>
                 )}
               </View>
             )}
 
             {/* Phone Number */}
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Phone Number</Text>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
+                Phone Number
+              </Text>
               <View>
                 <TextInput
                   style={[
@@ -860,7 +878,9 @@ const AddSales = () => {
                   onBlur={() => handlePhoneNumberBlur(phoneNumber)} // validate full on blur
                 />
                 {errors.phoneNumber && (
-                  <Text style={styles.errorText}>{errors.phoneNumber}</Text>
+                  <Text allowFontScaling={false} style={styles.errorText}>
+                    {errors.phoneNumber}
+                  </Text>
                 )}
 
                 {isLoadingCustomer && (
@@ -873,7 +893,9 @@ const AddSales = () => {
 
             {/* Name Input */}
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Name</Text>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
+                Name
+              </Text>
               <TextInput
                 style={[styles.input, errors.name && styles.inputError]}
                 placeholder="Enter customer name"
@@ -882,7 +904,9 @@ const AddSales = () => {
                 onChangeText={handleNameChange}
               />
               {errors.name && (
-                <Text style={styles.errorText}>{errors.name}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.name}
+                </Text>
               )}
             </View>
 
@@ -890,7 +914,9 @@ const AddSales = () => {
               <>
                 {/* Company Name */}
                 <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>CompanyName</Text>
+                  <Text allowFontScaling={false} style={styles.inputLabel}>
+                    CompanyName
+                  </Text>
                   <TextInput
                     style={[
                       styles.input,
@@ -902,12 +928,16 @@ const AddSales = () => {
                     onChangeText={handleCompanyNameChange}
                   />
                   {errors.companyName && (
-                    <Text style={styles.errorText}>{errors.companyName}</Text>
+                    <Text allowFontScaling={false} style={styles.errorText}>
+                      {errors.companyName}
+                    </Text>
                   )}
                 </View>
                 {/* GST Number */}
                 <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>GST Number</Text>
+                  <Text allowFontScaling={false} style={styles.inputLabel}>
+                    GST Number
+                  </Text>
                   <TextInput
                     style={[
                       styles.input,
@@ -919,7 +949,9 @@ const AddSales = () => {
                     onChangeText={handleGstNumberChange} // 👈 cleaner now
                   />
                   {errors.gstNumber && (
-                    <Text style={styles.errorText}>{errors.gstNumber}</Text>
+                    <Text allowFontScaling={false} style={styles.errorText}>
+                      {errors.gstNumber}
+                    </Text>
                   )}
                 </View>
               </>
@@ -927,7 +959,9 @@ const AddSales = () => {
 
             {/* Payment Mode Dropdown */}
             <View style={styles.dropdownContainer}>
-              <Text style={styles.inputLabel}>Payment Mode</Text>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
+                Payment Mode
+              </Text>
               <Dropdown
                 style={[styles.dropdown, errors.payMode && styles.inputError]}
                 data={payModes}
@@ -944,13 +978,17 @@ const AddSales = () => {
                 }}
               />
               {errors.payMode && (
-                <Text style={styles.errorText}>{errors.payMode}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.payMode}
+                </Text>
               )}
             </View>
 
             {/* Aggregate Type Dropdown */}
             <View style={styles.dropdownContainer}>
-              <Text style={styles.inputLabel}>Select Aggregate Type</Text>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
+                Select Aggregate Type
+              </Text>
 
               <Dropdown
                 style={[
@@ -983,14 +1021,16 @@ const AddSales = () => {
 
               {/* Only show error if branch was selected */}
               {errors.selectedAggregate && isBranchSelected && (
-                <Text style={styles.errorText}>{errors.selectedAggregate}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.selectedAggregate}
+                </Text>
               )}
             </View>
 
             {/* Quantity Input */}
 
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
                 Quantity({quantityType ? quantityType.toUpperCase() : '-'})
               </Text>
 
@@ -1036,17 +1076,23 @@ const AddSales = () => {
 
               {/* Show aggregate error first */}
               {errors.selectedAggregate && (
-                <Text style={styles.errorText}>{errors.selectedAggregate}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.selectedAggregate}
+                </Text>
               )}
 
               {/* Show quantity error second */}
               {errors.quantity && (
-                <Text style={styles.errorText}>{errors.quantity}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.quantity}
+                </Text>
               )}
             </View>
             {/* Vehicle Number Input */}
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Vehicle Number</Text>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
+                Vehicle Number
+              </Text>
               <TextInput
                 style={[
                   styles.input,
@@ -1060,14 +1106,18 @@ const AddSales = () => {
                 autoCapitalize="characters"
               />
               {errors.vehicleNumber && (
-                <Text style={styles.errorText}>{errors.vehicleNumber}</Text>
+                <Text allowFontScaling={false} style={styles.errorText}>
+                  {errors.vehicleNumber}
+                </Text>
               )}
             </View>
 
             {/* Bill Amount Input */}
 
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>Bill Amount</Text>
+              <Text allowFontScaling={false} style={styles.inputLabel}>
+                Bill Amount
+              </Text>
               <TextInput
                 style={styles.input}
                 value={amount}
@@ -1080,7 +1130,9 @@ const AddSales = () => {
                 editable={false}
               />
               {calculatedAmount !== amount && (
-                <Text style={styles.calculatedAmountText}>
+                <Text
+                  allowFontScaling={false}
+                  style={styles.calculatedAmountText}>
                   Calculated amount: {calculatedAmount}
                 </Text>
               )}
@@ -1090,14 +1142,18 @@ const AddSales = () => {
             <TouchableOpacity
               style={styles.submitButton}
               onPress={handleSubmit}>
-              <Text style={styles.submitButtonText}>Submit</Text>
+              <Text allowFontScaling={false} style={styles.submitButtonText}>
+                Submit
+              </Text>
             </TouchableOpacity>
 
             {/* Cancel Button */}
             <TouchableOpacity
               style={styles.cancelButton}
               onPress={() => navigation.goBack()}>
-              <Text style={styles.cancelButtonText}>Cancel</Text>
+              <Text allowFontScaling={false} style={styles.cancelButtonText}>
+                Cancel
+              </Text>
             </TouchableOpacity>
 
             {/* <View style={styles.bottomPadding} /> */}
@@ -1120,7 +1176,7 @@ export default AddSales;
 const styles = StyleSheet.create({
   container: {
     padding: 20,
-    backgroundColor:'white'
+    backgroundColor: 'white',
   },
   label: {
     fontSize: 16,

@@ -187,7 +187,7 @@ const ConfirmedOrders = ({route}) => {
       startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
       endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
     };
-
+t
     // If custom date is selected, remove the existing date range from Redux
     if (dateSelected) {
       dispatch(
@@ -258,6 +258,7 @@ const ConfirmedOrders = ({route}) => {
               height: 40,
             }}>
             <Text
+              allowFontScaling={false}
               style={{
                 fontSize: 16,
                 color: '#FFF',
@@ -317,7 +318,7 @@ const ConfirmedOrders = ({route}) => {
           'default',
         ),
       );
-
+      console.log('VEHICLE DROP DOWN IN THE CONFIRMED ORDERS ::', response);
       if (response?.status === 'SUCCESS') {
         setLoad(false);
         console.log('vehicle List :: ', response.data);
@@ -373,7 +374,7 @@ const ConfirmedOrders = ({route}) => {
               'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Filter%20Black.svg'
             }
           />
-          <Text>Filter</Text>
+          <Text allowFontScaling={false}>Filter</Text>
         </View>
         <SvgUri
           uri={
@@ -398,11 +399,14 @@ const ConfirmedOrders = ({route}) => {
       {/* Showing Single Order Details Bottom sheet */}
 
       <BottomSheet ref={bottomSheetModalRef}>
-        {SingleOrderDetails?.tripDetails?.length > 0 ? (
+        {SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+        SingleOrderDetails?.tripDetails[0]?.driverContactNumber ? (
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={styles.container}>
-              <Text style={styles.largeText}>Trip Details</Text>
-              <Text>{SingleOrderDetails?.id}</Text>
+              <Text allowFontScaling={false} style={styles.largeText}>
+                Trip Details
+              </Text>
+              <Text allowFontScaling={false}>{SingleOrderDetails?.id}</Text>
               <View style={{marginTop: 10, flexDirection: 'row', gap: 5}}>
                 <SvgUri
                   uri={
@@ -411,7 +415,7 @@ const ConfirmedOrders = ({route}) => {
                   height={20}
                   width={20}
                 />
-                <Text style={styles.textTrip}>
+                <Text allowFontScaling={false} style={styles.textTrip}>
                   {SingleOrderDetails?.tripDetails[0]?.vehicleNumber}
                 </Text>
               </View>
@@ -423,7 +427,7 @@ const ConfirmedOrders = ({route}) => {
                   height={20}
                   width={20}
                 />
-                <Text style={styles.textTrip}>
+                <Text allowFontScaling={false} style={styles.textTrip}>
                   {SingleOrderDetails?.tripDetails[0]?.driverName}
                 </Text>
               </View>
@@ -435,7 +439,7 @@ const ConfirmedOrders = ({route}) => {
                   height={20}
                   width={20}
                 />
-                <Text style={styles.textTrip}>
+                <Text allowFontScaling={false} style={styles.textTrip}>
                   {SingleOrderDetails?.tripDetails[0]?.driverContactNumber}
                 </Text>
               </View>
@@ -457,17 +461,19 @@ const ConfirmedOrders = ({route}) => {
         ) : (
           <>
             <View style={styles.container}>
-              <Text style={styles.largeText}>{SingleOrderDetails?.id}</Text>
+              <Text allowFontScaling={false} style={styles.largeText}>
+                {SingleOrderDetails?.id}
+              </Text>
               <View style={styles.innerContainer}>
-                <Text style={styles.productText}>
+                <Text allowFontScaling={false} style={styles.productText}>
                   {SingleOrderDetails?.productName}
                 </Text>
                 <View style={styles.verticalLine} />
-                <Text style={styles.productText}>
+                <Text allowFontScaling={false} style={styles.productText}>
                   {SingleOrderDetails?.qtyStr}
                 </Text>
                 <View style={styles.verticalLine} />
-                <Text style={styles.productText}>
+                <Text allowFontScaling={false} style={styles.productText}>
                   {SingleOrderDetails?.distance} Kms
                 </Text>
 
@@ -491,12 +497,13 @@ const ConfirmedOrders = ({route}) => {
                 </TouchableOpacity>
               </View>
               <View style={styles.totalContainer}>
-                <Text style={styles.totalText}>
+                <Text allowFontScaling={false} style={styles.totalText}>
                   Net Receivable:{' '}
-                  <Text style={styles.priceText}>
-                    ₹ {SingleOrderDetails?.reasonForModify === null 
-                  ? SingleOrderDetails?.netPaymentAdj 
-                  : SingleOrderDetails?.revNetPaymentAdj}
+                  <Text allowFontScaling={false} style={styles.priceText}>
+                    ₹{' '}
+                    {SingleOrderDetails?.reasonForModify === null
+                      ? SingleOrderDetails?.netPaymentAdj
+                      : SingleOrderDetails?.revNetPaymentAdj}
                   </Text>
                 </Text>
               </View>
@@ -516,7 +523,9 @@ const ConfirmedOrders = ({route}) => {
                   height={24}
                   width={24}
                 />
-                <Text style={styles.bankText}>Net Banking</Text>
+                <Text allowFontScaling={false} style={styles.bankText}>
+                  Net Banking
+                </Text>
               </View>
             )}
             {SingleOrderDetails?.paymentMode === 'UPI' && (
@@ -533,7 +542,9 @@ const ConfirmedOrders = ({route}) => {
                   }
                   style={{height: 24, width: 24}}
                 />
-                <Text style={styles.bankText}>UPI</Text>
+                <Text allowFontScaling={false} style={styles.bankText}>
+                  UPI
+                </Text>
               </View>
             )}
             {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
@@ -550,7 +561,9 @@ const ConfirmedOrders = ({route}) => {
                   }
                   style={{height: 26, width: 26}}
                 />
-                <Text style={styles.bankText}>Pay on Delivery</Text>
+                <Text allowFontScaling={false} style={styles.bankText}>
+                  Pay on Delivery
+                </Text>
               </View>
             )}
           </>
@@ -560,12 +573,15 @@ const ConfirmedOrders = ({route}) => {
           <CallButtons />
           <Card
             bgColor={'#5372E7'}
+            // bgColor={'red'}
             height={72}
             onPress={
-              SingleOrderDetails?.tripDetails?.length > 0
+              SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+              SingleOrderDetails?.tripDetails[0]?.driverContactNumber
                 ? handleDispatch
                 : handleOpenTripSheet
-            } disabled={load}>
+            }
+            disabled={load}>
             {load && SingleOrderDetails?.tripDetails?.length === 0 ? (
               <ActivityIndicator size={24} color={'white'} />
             ) : (
@@ -576,8 +592,9 @@ const ConfirmedOrders = ({route}) => {
                   paddingHorizontal: 16,
                   alignItems: 'center',
                 }}>
-                <Text style={styles.buttonText}>
-                  {SingleOrderDetails?.tripDetails?.length > 0
+                <Text allowFontScaling={false} style={styles.buttonText}>
+                  {SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
                     ? 'Dispatch'
                     : 'Add Trip'}
                 </Text>
@@ -592,9 +609,9 @@ const ConfirmedOrders = ({route}) => {
           </Card>
         </View>
         <View style={{paddingHorizontal: 20}}>
-          <Text style={{fontSize: 14, color: 'red'}}>
+          <Text allowFontScaling={false} style={{fontSize: 14, color: 'red'}}>
             * Expected Delivery Date:{' '}
-            <Text style={{fontSize: 14, color: 'red'}}>
+            <Text allowFontScaling={false} style={{fontSize: 14, color: 'red'}}>
               {SingleOrderDetails?.expectedDispatchDateStr}
             </Text>
           </Text>
@@ -609,7 +626,9 @@ const ConfirmedOrders = ({route}) => {
               borderColor="#575757"
               borderWidth={1}
               disabled={true}>
-              <Text style={styles.cancelText}>Cancel Order</Text>
+              <Text allowFontScaling={false} style={styles.cancelText}>
+                Cancel Order
+              </Text>
             </Button>
           </View>
         ) : (
@@ -620,7 +639,9 @@ const ConfirmedOrders = ({route}) => {
               borderColor="#575757"
               borderWidth={1}
               onPress={() => setModalVisible(true)}>
-              <Text style={styles.cancelText}>Cancel Order</Text>
+              <Text allowFontScaling={false} style={styles.cancelText}>
+                Cancel Order
+              </Text>
             </Button>
           </View>
         )}
@@ -631,15 +652,21 @@ const ConfirmedOrders = ({route}) => {
       <BottomSheet ref={FilterBottomSheetModalRef}>
         <View style={styles.container1}>
           {/* Title */}
-          <Text style={styles.title}>Filter</Text>
+          <Text allowFontScaling={false} style={styles.title}>
+            Filter
+          </Text>
 
           {/* Start Date */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Start Date</Text>
+            <Text allowFontScaling={false} style={styles.label}>
+              Start Date
+            </Text>
             <TouchableOpacity
               style={styles.datePicker}
               onPress={() => setStartDatePickerOpen(true)}>
-              <Text>{startDate.format('YYYY-MM-DD')}</Text>
+              <Text allowFontScaling={false}>
+                {startDate.format('YYYY-MM-DD')}
+              </Text>
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
@@ -662,11 +689,15 @@ const ConfirmedOrders = ({route}) => {
 
           {/* End Date */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>End Date</Text>
+            <Text allowFontScaling={false} style={styles.label}>
+              End Date
+            </Text>
             <TouchableOpacity
               style={styles.datePicker}
               onPress={() => setEndDatePickerOpen(true)}>
-              <Text>{endDate.format('YYYY-MM-DD')}</Text>
+              <Text allowFontScaling={false}>
+                {endDate.format('YYYY-MM-DD')}
+              </Text>
               <SvgUri
                 uri={
                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
@@ -688,7 +719,9 @@ const ConfirmedOrders = ({route}) => {
 
           {/* Order ID */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Order ID</Text>
+            <Text allowFontScaling={false} style={styles.label}>
+              Order ID
+            </Text>
             <TextInput
               style={styles.input}
               value={orderInput}
@@ -699,7 +732,9 @@ const ConfirmedOrders = ({route}) => {
 
           {/* Order Status Dropdown */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Payment Status</Text>
+            <Text allowFontScaling={false} style={styles.label}>
+              Payment Status
+            </Text>
             <Dropdown
               style={styles.dropdown}
               data={PayStatus}
@@ -714,7 +749,9 @@ const ConfirmedOrders = ({route}) => {
 
           {/* Payment Mode Dropdown */}
           <View style={styles.fieldContainer}>
-            <Text style={styles.label}>Payment Mode</Text>
+            <Text allowFontScaling={false} style={styles.label}>
+              Payment Mode
+            </Text>
             <Dropdown
               style={styles.dropdown}
               data={PaymentMode}
@@ -729,18 +766,28 @@ const ConfirmedOrders = ({route}) => {
 
           {/* Close Button */}
           <TouchableOpacity style={styles.ApplyButton} onPress={ApplyFilter}>
-            <Text style={styles.closeButtonText('#FFFFFF')}>Submit</Text>
+            <Text
+              allowFontScaling={false}
+              style={styles.closeButtonText('#FFFFFF')}>
+              Submit
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.closeButton} onPress={clearFilters}>
-            <Text style={styles.closeButtonText('#000000')}>Cancel</Text>
+            <Text
+              allowFontScaling={false}
+              style={styles.closeButtonText('#000000')}>
+              Cancel
+            </Text>
           </TouchableOpacity>
         </View>
       </BottomSheet>
       {/* Add Trip and Edit Trip */}
+
       <BottomSheet ref={OpenAddTripBottomSheetModalRef}>
         <AddTrip
           title={
-            SingleOrderDetails?.tripDetails?.length > 0
+            SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+            SingleOrderDetails?.tripDetails[0]?.driverContactNumber
               ? 'Edit Trip'
               : 'Add Trip'
           }

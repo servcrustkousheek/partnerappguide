@@ -118,10 +118,10 @@ const Rewards = () => {
           style={[styles.card, {borderColor: cardBorderColor}]}>
           {/* Top Row (Date & Amount) */}
           <View style={styles.row}>
-            <Text style={styles.date}>
+            <Text allowFontScaling={false} style={styles.date}>
               {plinkData?.createdAt?.split(' ')[0]}
             </Text>
-            <Text style={styles.amount}>
+            <Text allowFontScaling={false} style={styles.amount}>
               {RS}
               {plinkData.totalPlinkAmount}
             </Text>
@@ -133,8 +133,12 @@ const Rewards = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
             }}>
-            <Text style={styles.progressText}>Redemption Progress </Text>
-            <Text style={{color: '#666', fontSize: 12}}>
+            <Text allowFontScaling={false} style={styles.progressText}>
+              Redemption Progress{' '}
+            </Text>
+            <Text
+              allowFontScaling={false}
+              style={{color: '#666', fontSize: 12}}>
               {plinkData.totalPlinkAmount > 200
                 ? `${plinkData.totalPlinkAmount}/${plinkData.totalPlinkAmount}`
                 : `${plinkData.totalPlinkAmount}/200`}
@@ -161,7 +165,7 @@ const Rewards = () => {
             <TouchableOpacity
               style={[styles.redeemButton, {backgroundColor: 'grey'}]}
               activeOpacity={1}>
-              <Text style={styles.redeemText}>
+              <Text allowFontScaling={false} style={styles.redeemText}>
                 Redeem {RS}
                 {plinkData.totalPlinkAmount}
               </Text>
@@ -169,7 +173,9 @@ const Rewards = () => {
           )}
           {plinkData.considerForRedeem === 'YES' && (
             <View style={styles.redeemButton}>
-              <Text style={[styles.redeemText, {color: 'green'}]}>
+              <Text
+                allowFontScaling={false}
+                style={[styles.redeemText, {color: 'green'}]}>
                 You have redeemed successfully
               </Text>
             </View>
@@ -180,7 +186,7 @@ const Rewards = () => {
               onPress={() => {
                 dispatch(redeemReward(plinkData.plinkId));
               }}>
-              <Text style={styles.redeemText}>
+              <Text allowFontScaling={false} style={styles.redeemText}>
                 Redeem {RS}
                 {plinkData.totalPlinkAmount}
               </Text>
@@ -192,7 +198,7 @@ const Rewards = () => {
               setExpandedOrderId(null);
               setExpandedId(isExpanded ? null : plinkKey);
             }}>
-            <Text style={styles.expandText}>
+            <Text allowFontScaling={false} style={styles.expandText}>
               {isExpanded ? 'Hide Details ▲' : 'See Full Details ▼'}
             </Text>
           </TouchableOpacity>
@@ -291,9 +297,12 @@ const Rewards = () => {
                 />
               </View>
               <View>
-                <Text style={styles.orderId}>#{orderKey}</Text>
+                <Text allowFontScaling={false} style={styles.orderId}>
+                  #{orderKey}
+                </Text>
                 {(isCancelled || delivarypending) && (
                   <Text
+                    allowFontScaling={false}
                     style={{
                       color: isCancelled ? '#d86767ff' : '#f3c776ff',
                       fontSize: 12,
@@ -303,7 +312,7 @@ const Rewards = () => {
                     {orderData.orderStatus}
                   </Text>
                 )}
-                <Text style={styles.orderDate}>
+                <Text allowFontScaling={false} style={styles.orderDate}>
                   {orderData.ordCreatedAt?.split(' ')[0]}
                 </Text>
               </View>
@@ -315,6 +324,7 @@ const Rewards = () => {
                 flexDirection: 'row',
               }}>
               <Text
+                allowFontScaling={false}
                 style={[
                   styles.orderAmount,
                   // {color: isCancelled ? 'red' : 'green'},
@@ -343,7 +353,9 @@ const Rewards = () => {
             visible={true}
             animation="flip"
             style={styles.receivedBox}>
-            <Text style={styles.breakdownTitle}>REWARDS BREAKDOWN</Text>
+            <Text allowFontScaling={false} style={styles.breakdownTitle}>
+              REWARDS BREAKDOWN
+            </Text>
             {sortedActions.map((action, actionIndex) => (
               <View
                 key={`${plinkKey}-${orderKey}-${actionIndex}`}
@@ -358,15 +370,18 @@ const Rewards = () => {
                     ]}
                   />
                   <View>
-                    <Text style={styles.receivedText}>
+                    <Text allowFontScaling={false} style={styles.receivedText}>
                       {action.action?.trim() ? action.action : 'Cancelled'}
                     </Text>
 
-                    <Text style={styles.actionDate}>{action.actionAt}</Text>
+                    <Text allowFontScaling={false} style={styles.actionDate}>
+                      {action.actionAt}
+                    </Text>
                   </View>
                 </View>
 
                 <Text
+                  allowFontScaling={false}
                   style={[
                     styles.receivedAmount,
                     {color: isCancelled ? 'red' : 'green'},
@@ -437,16 +452,27 @@ const Rewards = () => {
 
   const tempRangeRef = useRef(tempRange);
   tempRangeRef.current = tempRange;
+
   const handleSubmit = useCallback(async () => {
     setCalenderVisible(false);
     const currentTempRange = tempRangeRef.current;
-    setSelectedDates(currentTempRange);
+
+    // ✅ If endDate is missing, set it equal to startDate
+    const finalRange = {
+      startDate: currentTempRange.startDate,
+      endDate: currentTempRange.endDate || currentTempRange.startDate,
+    };
+
+    setSelectedDates(finalRange);
+
+    console.log('currentTempRange', currentTempRange);
+    console.log('finalRange (submitted)', finalRange);
 
     try {
       await dispatch(
         fetchRewardsByDate({
-          startDate: currentTempRange.startDate,
-          endDate: currentTempRange.endDate,
+          startDate: finalRange.startDate,
+          endDate: finalRange.endDate,
         }),
       );
     } catch (error) {
@@ -462,7 +488,9 @@ const Rewards = () => {
     if (filterRewardsError) {
       return (
         <View style={styles.emptyContainer}>
-          <Text style={{color: 'red'}}>⚠ {filterRewardsError}</Text>
+          <Text allowFontScaling={false} style={{color: 'red'}}>
+            ⚠ {filterRewardsError}
+          </Text>
         </View>
       );
     }
@@ -470,7 +498,9 @@ const Rewards = () => {
     if (sampleData.length === 0 && !filterRewardsLoaded) {
       return (
         <View style={styles.emptyContainer}>
-          <Text style={{color: 'gray'}}>No rewards available</Text>
+          <Text allowFontScaling={false} style={{color: 'gray'}}>
+            No rewards available
+          </Text>
         </View>
       );
     }
@@ -540,7 +570,7 @@ const Rewards = () => {
             }
           />
         </TouchableOpacity>
-        <Text style={styles.headerText} allowFontScaling={false}>
+        <Text allowFontScaling={false} style={styles.headerText}>
           Rewards
         </Text>
       </View>
@@ -555,14 +585,16 @@ const Rewards = () => {
               <View style={styles.contentRow}>
                 {/* Right Side - Text */}
                 <View style={styles.textContainer1}>
-                  <Text style={styles.rewardsTitle}>Total Rewards Amount</Text>
-                  <Text style={styles.rewardsAmount}>
+                  <Text allowFontScaling={false} style={styles.rewardsTitle}>
+                    Total Rewards Amount
+                  </Text>
+                  <Text allowFontScaling={false} style={styles.rewardsAmount}>
                     {RS}
                     {rewardsData.rewardJson.totalRewards}
                   </Text>
 
-                  <Text style={styles.lastUpdated}>
-                    Last updated{' '}:{' '}
+                  <Text allowFontScaling={false} style={styles.lastUpdated}>
+                    Last updated :{' '}
                     {formatRewardsDate(rewardsData.rewardJson.latestCreatedAt)}
                   </Text>
                 </View>
@@ -581,48 +613,70 @@ const Rewards = () => {
             {/* Details */}
             <View style={styles.row2}>
               <View style={styles.block}>
-                <Text style={{fontSize: 20, color: 'green'}}>
+                <Text
+                  allowFontScaling={false}
+                  style={{fontSize: 20, color: 'green'}}>
                   {RS}
                   {rewardsData.rewardJson.claimedRewards}
                 </Text>
-                <Text style={styles.blockText}>Claimed Rewards</Text>
+                <Text allowFontScaling={false} style={styles.blockText}>
+                  Claimed Rewards
+                </Text>
               </View>
               <View style={styles.block}>
-                <Text style={{fontSize: 20, color: 'green'}}>
+                <Text
+                  allowFontScaling={false}
+                  style={{fontSize: 20, color: 'green'}}>
                   {' '}
                   {RS}
                   {rewardsData.rewardJson.unClaimedRewards}
                 </Text>
-                <Text style={styles.blockText}>Unclaimed Rewards</Text>
+                <Text allowFontScaling={false} style={styles.blockText}>
+                  Unclaimed Rewards
+                </Text>
               </View>
             </View>
 
             <View style={styles.row1}>
               <View style={styles.block1}>
-                <Text style={{fontSize: 20, color: 'black'}}>
+                <Text
+                  allowFontScaling={false}
+                  style={{fontSize: 20, color: 'black'}}>
                   {rewardsData.monthlyRewardJson.claimedCount}
                 </Text>
-                <Text style={styles.blockText}>Claimed</Text>
+                <Text allowFontScaling={false} style={styles.blockText}>
+                  Claimed
+                </Text>
               </View>
               <View style={styles.block1}>
-                <Text style={{fontSize: 20, color: 'black'}}>
+                <Text
+                  allowFontScaling={false}
+                  style={{fontSize: 20, color: 'black'}}>
                   {rewardsData.monthlyRewardJson.pendingCount}
                 </Text>
-                <Text style={styles.blockText}>Ready to</Text>
+                <Text allowFontScaling={false} style={styles.blockText}>
+                  Ready to
+                </Text>
               </View>
               <View style={styles.block1}>
-                <Text style={{fontSize: 20, color: 'black'}}>
+                <Text
+                  allowFontScaling={false}
+                  style={{fontSize: 20, color: 'black'}}>
                   {RS}
                   {rewardsData.weeklyReward}
                 </Text>
-                <Text style={styles.blockText}>This Week</Text>
+                <Text allowFontScaling={false} style={styles.blockText}>
+                  This Week
+                </Text>
               </View>
             </View>
           </View>
         </View>
       </View>
       <View style={styles.filterCard}>
-        <Text style={{fontSize: 20, fontWeight: 'bold', color: '#000'}}>
+        <Text
+          allowFontScaling={false}
+          style={{fontSize: 20, fontWeight: 'bold', color: '#000'}}>
           Recent Orders
         </Text>
         <TouchableOpacity onPress={() => setCalenderVisible(true)}>
@@ -677,7 +731,11 @@ const Rewards = () => {
             borderRadius: 6,
           }}
           onPress={handleSubmit}>
-          <Text style={{color: 'white', textAlign: 'center'}}>Confirm</Text>
+          <Text
+            allowFontScaling={false}
+            style={{color: 'white', textAlign: 'center'}}>
+            Confirm
+          </Text>
         </TouchableOpacity>
       </CalendarModal>
     </>

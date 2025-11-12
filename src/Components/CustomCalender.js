@@ -2,7 +2,13 @@ import React, {useState, useEffect} from 'react';
 import {View, Text, Alert, StyleSheet} from 'react-native';
 import {Calendar} from 'react-native-calendars';
 
-const CustomCalendar = ({onDateSelect, initialRange, onMonthChange}) => {
+const CustomCalendar = ({
+  onDateSelect,
+  initialRange,
+  onMonthChange,
+  showFutureOnly = false,
+  backendDate = null,
+}) => {
   const today = new Date().toISOString().split('T')[0];
 
   // Initialize selectedRange with the provided initialRange prop
@@ -24,12 +30,20 @@ const CustomCalendar = ({onDateSelect, initialRange, onMonthChange}) => {
     }
   }, [selectedRange]);
 
-  const handleDayPress = day => {
+  const handleDayPressold = day => {
     const {dateString} = day;
     const selectedDate = new Date(dateString);
 
-    if (selectedDate > new Date(today)) {
-      return; // Prevent selecting future dates
+    const todayDate = new Date(today);
+
+    // ✅ NEW: if showFutureOnly is true → block past dates
+    if (showFutureOnly && selectedDate < todayDate) {
+      return; // ignore past clicks
+    }
+
+    // ✅ OLD: original restriction (keep same behavior)
+    if (!showFutureOnly && selectedDate > todayDate) {
+      return; // Prevent selecting future dates in old flow
     }
 
     if (selectedRange.startDate && !selectedRange.endDate) {
@@ -55,6 +69,60 @@ const CustomCalendar = ({onDateSelect, initialRange, onMonthChange}) => {
       setCurrentMonth(dateString.slice(0, 7)); // Update currentMonth on date selection
     }
   };
+
+  const handleDayPress = day => {
+    const {dateString} = day;
+    const selectedDate = new Date(dateString);
+    const todayDate = new Date(today);
+
+    // ✅ Restrict past/future based on prop
+    if (showFutureOnly && selectedDate < todayDate) return;
+    if (!showFutureOnly && selectedDate > todayDate) return;
+
+    // ✅ If no startDate yet → start new range
+    if (
+      !selectedRange.startDate ||
+      (selectedRange.startDate && selectedRange.endDate)
+    ) {
+      setSelectedRange({startDate: dateString, endDate: null});
+      onDateSelect && onDateSelect({startDate: dateString, endDate: null});
+    }
+    // ✅ If selecting endDate for range
+    else if (selectedRange.startDate && !selectedRange.endDate) {
+      const startDate = new Date(selectedRange.startDate);
+
+      // 🔹 If user selects the same date again → treat as single-day range
+      if (selectedRange.startDate === dateString) {
+        setSelectedRange({startDate: dateString, endDate: dateString});
+        onDateSelect &&
+          onDateSelect({startDate: dateString, endDate: dateString});
+      }
+      // 🔹 If valid forward range
+      else if (selectedDate >= startDate) {
+        setSelectedRange({
+          startDate: selectedRange.startDate,
+          endDate: dateString,
+        });
+        onDateSelect &&
+          onDateSelect({
+            startDate: selectedRange.startDate,
+            endDate: dateString,
+          });
+      }
+      // 🔹 If user clicks a date before startDate → restart new range
+      else {
+        setSelectedRange({startDate: dateString, endDate: null});
+        onDateSelect && onDateSelect({startDate: dateString, endDate: null});
+      }
+    }
+
+    // ✅ Update month
+    setCurrentMonth(dateString.slice(0, 7));
+  };
+
+  useEffect(() => {
+    console.log('selectedRange updated:', selectedRange);
+  }, [selectedRange]);
 
   const getMarkedDates = () => {
     let marked = {};
@@ -106,7 +174,8 @@ const CustomCalendar = ({onDateSelect, initialRange, onMonthChange}) => {
         onDayPress={handleDayPress}
         markedDates={getMarkedDates()}
         markingType={'custom'} // Use "custom" for borderRadius
-        maxDate={today} // Prevents future selection
+        minDate={showFutureOnly ? today : undefined}
+        maxDate={showFutureOnly ? backendDate : today}
         current={currentMonth} // Ensure calendar starts at the selected month
         theme={{
           arrowColor: '#128C7E', // Change arrow color
