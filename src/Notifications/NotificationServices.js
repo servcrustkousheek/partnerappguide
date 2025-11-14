@@ -25,6 +25,7 @@ export const getFCMToken = async () => {
         const APNTokenIOS=await messaging().getAPNSToken();
         const FcmToken = await messaging().getToken();
         console.log(APNTokenIOS,"hello")
+         console.log(FcmToken," fcmtoken hello")
         if (FcmToken) {
           token = FcmToken;
           // await AsyncStorage.setItem('FCM_TOKEN', FcmToken);
@@ -41,6 +42,7 @@ export const getFCMToken = async () => {
 
 export const notificationListner = async () => {
   messaging().onNotificationOpenedApp((remoteMessage) => {
+
     console.warn(
       "Notification caused app to open from background state:",
       remoteMessage.notification
@@ -56,5 +58,20 @@ export const notificationListner = async () => {
       text1: remoteMessage.notification?.title,
       text2: remoteMessage.notification?.body,
     });
+  
   });
+
+   // Background (when app is open in background, and user taps the notification)
+  messaging().onNotificationOpenedApp((remoteMessage) => {
+    console.log("[Background Notification Opened]:", remoteMessage);
+  });
+
+  // Quit (when app is killed and opened via notification)
+  const initialNotification = await messaging().getInitialNotification();
+  if (initialNotification) {
+    console.log("[Quit State Notification Opened]:", initialNotification);
+  }
+
+  console.log("Notification listeners registered successfully");
+
 };

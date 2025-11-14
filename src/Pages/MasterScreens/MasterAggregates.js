@@ -8,6 +8,8 @@ import ProductsTab from '../../Components/MasterTabs/ProductsTab';
 import QuantityTab from '../../Components/MasterTabs/QuantityTab';
 import LogisticsTab from '../../Components/MasterTabs/LogisticsTab';
 import PrebuyTab from '../../Components/MasterTabs/PrebuyTab';
+import DirectSales from '../../Components/DirectSales';
+import ESales from '../../Components/MasterTabs/ProductSales/E-Sales';
 import LinearGradient from 'react-native-linear-gradient';
 import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 
@@ -20,6 +22,7 @@ const MasterAggregates = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [defaultBranchId, setDefaultBranchId] = useState(null);
   const [activeTab, setActiveTab] = useState('Products');
+  const [salesactiveTab, setSalesActiveTab] = useState('E-Sales');
 
   const dispatch = useDispatch();
 
@@ -51,19 +54,13 @@ const MasterAggregates = () => {
     }
   }, [userDetails, BranchesCount]);
 
-  // Transform branches data for dropdown
-  // const branchesData = branchesList?.map(branch => ({
-  //   label: branch.branchName,
-  //   value: branch.id
-  // })) || [];
-
   // Transform branches data for dropdown - filter by categoryType
-const branchesData = branchesList
-  ?.filter(branch => branch.categoryType === "stoneaggregate")
-  ?.map(branch => ({
-    label: branch.branchName,
-    value: branch.id
-  })) || [];
+  const branchesData = branchesList
+    ?.filter(branch => branch.categoryType === "stoneaggregate")
+    ?.map(branch => ({
+      label: branch.branchName,
+      value: branch.id
+    })) || [];
 
   // Get current branch details to check prebuy eligibility
   const getCurrentBranch = () => {
@@ -83,10 +80,11 @@ const branchesData = branchesList
 
     switch (activeTab) {
       case 'Products':
-        return <ProductsTab
-          branchId={currentBranchId}
-          companyId={companyId}
-        />;
+        return  null;
+        // <ProductsTab
+        //   branchId={currentBranchId}
+        //   companyId={companyId}
+        // />;
       case 'Quantity':
         return <QuantityTab
           branchId={currentBranchId}
@@ -105,6 +103,56 @@ const branchesData = branchesList
       default:
         return null;
     }
+  };
+
+  const renderSalesTabContent = () => {
+    const currentBranchId = selectedBranch || defaultBranchId;
+    const companyId = userDetails?.["custom:companyId"];
+
+    switch (salesactiveTab) {
+      case 'E-Sales':
+        return <ProductsTab
+          branchId={currentBranchId}
+          companyId={companyId}
+        />;
+      case 'Direct Sales':
+        return <DirectSales
+          branchId={currentBranchId}
+          companyId={companyId}
+        />;
+      default:
+        return null;
+    }
+  };
+
+  const renderSalesTabs = () => {
+    const tabs = ['E-Sales', 'Direct Sales'];
+    
+    return (
+      <View style={styles.salesTabsWrapper}>
+        <View style={styles.salesTabsContainer}>
+          {tabs.map((tab) => (
+            <TouchableOpacity
+              key={tab}
+              style={[
+                styles.salesTab,
+                salesactiveTab === tab && styles.activeSalesTab
+              ]}
+              onPress={() => setSalesActiveTab(tab)}
+            >
+              <Text
+                style={[
+                  styles.salesTabText,
+                  salesactiveTab === tab && styles.activeSalesTabText
+                ]}
+              >
+                {tab}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+    );
   };
 
   const renderTabs = () => {
@@ -197,6 +245,14 @@ const branchesData = branchesList
           <View style={styles.container}>
             {renderTabs()}
             {renderTabContent()}
+            
+            {/* Show sales tabs only when Products tab is selected */}
+            {activeTab === 'Products' && (
+              <>
+                {renderSalesTabs()}
+                {renderSalesTabContent()}
+              </>
+            )}
           </View>
         )}
       </LinearGradient>
@@ -268,6 +324,41 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     color: '#fff',
+  },
+  // Sales tabs styles
+  salesTabsWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  salesTabsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  salesTab: {
+    flex: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E0E0E0',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeSalesTab: {
+    borderColor: '#3B82F6B8',
+    backgroundColor:'#EFF6FF',
+    borderWidth: 2,
+  },
+  salesTabText: {
+    color: '#333333',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  activeSalesTabText: {
+    color: '#333333',
+    fontWeight: '600',
   }
 });
 

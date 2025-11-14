@@ -12,25 +12,25 @@ import {
   Keyboard,
   SafeAreaView,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import {useNavigation} from '@react-navigation/native';
-import {BRANDCOLOR} from '../Utils/Colors';
-import {SvgUri} from 'react-native-svg';
+import React, { useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { BRANDCOLOR } from '../Utils/Colors';
+import { SvgUri } from 'react-native-svg';
 //import {SafeAreaView} from 'react-native-safe-area-context';
-import {Dropdown} from 'react-native-element-dropdown';
-import {useSelector, useDispatch} from 'react-redux';
-import {PostDataRequest, GetDataRequest} from '../Utils/APIKit';
-import {GetBranchesList} from '../Redux/slices/DashboardSlice';
+import { Dropdown } from 'react-native-element-dropdown';
+import { useSelector, useDispatch } from 'react-redux';
+import { PostDataRequest, GetDataRequest } from '../Utils/APIKit';
+import { GetBranchesList } from '../Redux/slices/DashboardSlice';
 import Toast from 'react-native-toast-message';
-import {handleApiError} from '../ErrorScreens/HandleErrors';
+import { handleApiError } from '../ErrorScreens/HandleErrors';
 import Loading from './Loading';
 import AnimatedModal from './AnimatedModal';
 
 const AddSales = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
-  const {branchesList} = useSelector(state => state.Dash);
+  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
+  const { branchesList } = useSelector(state => state.Dash);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [customerType, setCustomerType] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
@@ -145,14 +145,14 @@ const AddSales = () => {
     const vehiclePattern = /^[A-Z]{2}\d{2}[A-Z]{1,2}\d{4}$/;
 
     if (upperText === '') {
-      setErrors(prev => ({...prev, vehicleNumber: null}));
+      setErrors(prev => ({ ...prev, vehicleNumber: null }));
     } else if (!vehiclePattern.test(upperText)) {
       setErrors(prev => ({
         ...prev,
         vehicleNumber: 'Invalid format! Use AB12CD3456 or AB12C3456.',
       }));
     } else {
-      setErrors(prev => ({...prev, vehicleNumber: null}));
+      setErrors(prev => ({ ...prev, vehicleNumber: null }));
       Keyboard.dismiss();
     }
   };
@@ -190,7 +190,7 @@ const AddSales = () => {
     // If valid input (numbers + one dot)
     if (pattern.test(text)) {
       setQuantity(text); // ✅ directly store the number
-      setErrors(prev => ({...prev, quantity: null})); // clear previous errors
+      setErrors(prev => ({ ...prev, quantity: null })); // clear previous errors
     } else {
       // Invalid input
       setErrors(prev => ({
@@ -217,7 +217,7 @@ const AddSales = () => {
       const error = validateQuantity(text, quantityType);
 
       if (error) {
-        setErrors(prev => ({...prev, quantity: error}));
+        setErrors(prev => ({ ...prev, quantity: error }));
       } else {
         calculateBillAmount(text);
       }
@@ -228,7 +228,7 @@ const AddSales = () => {
     const pattern = /^[a-zA-Z ]*$/;
     if (pattern.test(text)) {
       setName(text); // ✅ valid input
-      setErrors(prev => ({...prev, name: null})); // ✅ clear error
+      setErrors(prev => ({ ...prev, name: null })); // ✅ clear error
     } else {
       setErrors(prev => ({
         ...prev,
@@ -258,7 +258,7 @@ const AddSales = () => {
       }
     }
 
-    setErrors(prev => ({...prev, phoneNumber: errorMessage}));
+    setErrors(prev => ({ ...prev, phoneNumber: errorMessage }));
 
     // ✅ Trigger API when valid and 10 digits
     if (!errorMessage && sanitized.length === 10 && !hasFetched) {
@@ -287,7 +287,7 @@ const AddSales = () => {
       errorMessage = 'Must start with 6, 7, 8, or 9';
     }
 
-    setErrors(prev => ({...prev, phoneNumber: errorMessage}));
+    setErrors(prev => ({ ...prev, phoneNumber: errorMessage }));
   };
 
   const handleCompanyNameChange = text => {
@@ -299,7 +299,7 @@ const AddSales = () => {
 
     if (allowedPattern.test(text) && hasAlphabet) {
       setCompanyName(text);
-      setErrors(prev => ({...prev, companyName: null})); // ✅ clear error
+      setErrors(prev => ({ ...prev, companyName: null })); // ✅ clear error
     } else {
       setErrors(prev => ({
         ...prev,
@@ -310,20 +310,20 @@ const AddSales = () => {
   };
 
   const categoryData = [
-    {label: 'B2B', value: 'b2b'},
-    {label: 'B2C', value: 'b2c'},
+    { label: 'B2B', value: 'b2b' },
+    { label: 'B2C', value: 'b2c' },
   ];
 
   // Constants
   const QUANTITY_LIMITS = {
-    TON: {min: 4, max: 45},
-    CFT: {min: 100, max: 1200},
+    TON: { min: 4, max: 45 },
+    CFT: { min: 100, max: 1200 },
   };
 
   const payModes = [
-    {label: 'UPI', value: 'UPI'},
-    {label: 'POD', value: 'PAYONDELIVERY'},
-    {label: 'Credit', value: 'CREDIT'},
+    { label: 'UPI', value: 'UPI' },
+    { label: 'POD', value: 'PAYONDELIVERY' },
+    { label: 'Credit', value: 'CREDIT' },
   ];
 
   const branchesData =
@@ -636,7 +636,7 @@ const AddSales = () => {
     console.log('quantityType', quantityType);
     const quantityError = validateQuantity(qty, quantityType);
     if (quantityError) {
-      setErrors({...errors, quantity: quantityError});
+      setErrors({ ...errors, quantity: quantityError });
       setCalculatedAmount('');
       setAmount('');
       return;
@@ -673,12 +673,12 @@ const AddSales = () => {
 
       {/* ✅ KeyboardAvoidingView added */}
       <KeyboardAvoidingView
-        style={{flex: 1}}
+        style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
+      // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
       >
-        <SafeAreaView style={{flex: 1}}>
-          
+        <SafeAreaView style={{ flex: 1 }}>
+
           {/* Headers */}
           <View
             style={{
@@ -704,7 +704,7 @@ const AddSales = () => {
             </TouchableOpacity>
 
             {/* Center Title */}
-            <Text style={{color: 'white', fontSize: 20, fontWeight: '600'}}>
+            <Text style={{ color: 'white', fontSize: 20, fontWeight: '600' }}>
               Add Sales
             </Text>
           </View>
@@ -779,7 +779,7 @@ const AddSales = () => {
                 labelField="label"
                 valueField="value"
                 placeholder="Select Category Type"
-                placeholderStyle={{color: '#9CA3AF'}}
+                placeholderStyle={{ color: '#9CA3AF' }}
                 value={selectedCategory}
                 dropdownPosition="bottom"
                 onChange={item => {
@@ -787,7 +787,7 @@ const AddSales = () => {
 
                   // ✅ clear error immediately when user selects something
                   if (errors.selectedCategory) {
-                    setErrors(prev => ({...prev, selectedCategory: ''}));
+                    setErrors(prev => ({ ...prev, selectedCategory: '' }));
                   }
                 }}
               />
@@ -823,10 +823,10 @@ const AddSales = () => {
                     setAmount('');
                     setCalculatedAmount('');
                     if (errors.branch) {
-                      setErrors(prev => ({...prev, branch: null}));
+                      setErrors(prev => ({ ...prev, branch: null }));
                     }
                     // Clear aggregate error when branch changes
-                    setErrors(prev => ({...prev, selectedAggregate: null}));
+                    setErrors(prev => ({ ...prev, selectedAggregate: null }));
                     const selectedBranchData = branchesData?.find(
                       branch => branch.value === item.value,
                     );
@@ -934,12 +934,12 @@ const AddSales = () => {
                 labelField="label"
                 valueField="value"
                 placeholder="Select Payment Mode"
-                placeholderStyle={{color: '#C0C0C0'}}
+                placeholderStyle={{ color: '#C0C0C0' }}
                 value={payMode}
                 onChange={item => {
                   setPayMode(item.value);
                   if (errors.payMode) {
-                    setErrors(prev => ({...prev, payMode: null}));
+                    setErrors(prev => ({ ...prev, payMode: null }));
                   }
                 }}
               />
@@ -964,8 +964,8 @@ const AddSales = () => {
                   !isBranchSelected
                     ? 'Select branch first'
                     : aggregateTypes.length === 0
-                    ? 'No products were found'
-                    : 'Select Aggregate Type'
+                      ? 'No products were found'
+                      : 'Select Aggregate Type'
                 }
                 placeholderStyle={{
                   color:
@@ -976,7 +976,7 @@ const AddSales = () => {
                 value={selectedAggregate}
                 onChange={item => {
                   setSelectedAggregate(item.value);
-                  setErrors(prev => ({...prev, selectedAggregate: null}));
+                  setErrors(prev => ({ ...prev, selectedAggregate: null }));
                 }}
                 disable={!isBranchSelected || aggregateTypes.length === 0}
               />
@@ -998,15 +998,13 @@ const AddSales = () => {
                 style={[
                   styles.input,
                   (errors.quantity || errors.selectedAggregate) &&
-                    styles.inputError, // Show error border for both
+                  styles.inputError, // Show error border for both
                 ]}
                 placeholder={
                   quantityType
-                    ? `Enter quantity in ${quantityType.toUpperCase()} (${
-                        QUANTITY_LIMITS[quantityType?.toUpperCase()]?.min || 0
-                      }-${
-                        QUANTITY_LIMITS[quantityType?.toUpperCase()]?.max || 0
-                      })`
+                    ? `Enter quantity in ${quantityType.toUpperCase()} (${QUANTITY_LIMITS[quantityType?.toUpperCase()]?.min || 0
+                    }-${QUANTITY_LIMITS[quantityType?.toUpperCase()]?.max || 0
+                    })`
                     : 'Enter quantity'
                 }
                 placeholderTextColor="#C0C0C0"
@@ -1120,7 +1118,7 @@ export default AddSales;
 const styles = StyleSheet.create({
   container: {
     padding: 20,
-    backgroundColor:'white'
+    backgroundColor: 'white'
   },
   label: {
     fontSize: 16,
