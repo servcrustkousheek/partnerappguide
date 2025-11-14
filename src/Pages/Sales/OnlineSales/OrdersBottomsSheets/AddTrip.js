@@ -93,10 +93,10 @@ const AddTrip = ({title}) => {
   const [isLogisticsRequested, setIsLogisticsRequested] = useState(false);
   console.log('single order details', SingleOrderDetails);
   console.log('get vehicle', GetVehicles);
-  console.log(
-    'third party',
-    SingleOrderDetails?.tripDetails[0]?.logExtRequested.toUpperCase(),
-  );
+  // console.log(
+  //   'third party',
+  //   SingleOrderDetails?.tripDetails[0]?.logExtRequested.toUpperCase(),
+  // );
   console.log('vehicle type', tripDetails?.vehicleType);
 
   // Filter vehicles based on quantity value
@@ -128,16 +128,9 @@ const AddTrip = ({title}) => {
     }
   }, [GetVehicles, tripDetails.quantityValue]);
 
-  // to get the value of isLogisticsRequested
   useEffect(() => {
-    const logExtRequested =
-      SingleOrderDetails?.tripDetails?.[0]?.logExtRequested;
-
-    if (logExtRequested?.toUpperCase() === 'YES') {
-      setIsLogisticsRequested(true);
-    } else {
-      setIsLogisticsRequested(false);
-    }
+    const value = SingleOrderDetails?.tripDetails?.[0]?.logExtRequested;
+    setIsLogisticsRequested(value?.toUpperCase() === 'YES');
   }, [SingleOrderDetails]);
 
   // Improved driver status check with error handling from AddTripModal
@@ -634,6 +627,7 @@ const AddTrip = ({title}) => {
             onSubmit={values => {
               console.log('SUBMIT FIRED', values);
               if (
+                SingleOrderDetails?.tripDetails?.length > 0 &&
                 SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
                 SingleOrderDetails?.tripDetails[0]?.driverContactNumber
               ) {

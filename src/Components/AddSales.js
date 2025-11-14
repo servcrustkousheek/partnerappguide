@@ -25,6 +25,7 @@ import Toast from 'react-native-toast-message';
 import {handleApiError} from '../ErrorScreens/HandleErrors';
 import Loading from './Loading';
 import AnimatedModal from './AnimatedModal';
+import {EncryptText} from '../Utils/EncryptPhone';
 
 const AddSales = () => {
   const navigation = useNavigation();
@@ -385,8 +386,16 @@ const AddSales = () => {
       const cleanPhoneNumber = phoneNum.replace('+91', ''); // Remove +91 if present
 
       console.log('cleanPhoneNumber', cleanPhoneNumber);
-      const response = await GetDataRequest(
-        `orders/getCustomerDetailsByNumber?customerPhoneNumber=${cleanPhoneNumber}`,
+
+      const encrypted = EncryptText(cleanPhoneNumber);
+      // const response = await GetDataRequest(
+      //   `orders/getCustomerDetailsByNumber?customerPhoneNumber=${encrypted}`,
+      //   null,
+      //   'default',
+      // );
+console.log('getCustomerNameByNumber api :', encrypted);
+        const response = await GetDataRequest(
+        `ordersNew/getCustomerDetailsByEncryptedNumber?customerPhoneNumber=${encrypted}`,
         null,
         'default',
       );
