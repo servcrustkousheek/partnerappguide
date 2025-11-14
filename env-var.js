@@ -18,6 +18,8 @@ const ENV = {
       'https://7bq42679v1.execute-api.ap-south-1.amazonaws.com/prestaging/omsNoAuth',
     REWARD_URL:
       'https://709vsffbmd.execute-api.ap-south-1.amazonaws.com/prestaging/rewards',
+    LOGISTIC_URL:
+      'https://p4xigyjq8c.execute-api.ap-south-1.amazonaws.com/prestaging/wabusinesslogic',
   },
 
   STAGING: {
@@ -36,6 +38,8 @@ const ENV = {
       'https://1uxgot3dne.execute-api.ap-south-1.amazonaws.com/staging/omsNoAuth',
     REWARD_URL:
       'https://5se61s66wl.execute-api.ap-south-1.amazonaws.com/staging/rewards',
+    LOGISTIC_URL:
+      'https://06n478fdr1.execute-api.ap-south-1.amazonaws.com/staging/wabusinesslogic',
   },
   PREPROD: {
     PASSWORD: {
@@ -55,6 +59,8 @@ const ENV = {
       'https://pnyye12wsg.execute-api.ap-south-1.amazonaws.com/preprod/omsNoAuth',
     REWARD_URL:
       'https://xcidgchjh6.execute-api.ap-south-1.amazonaws.com/preprod/rewards',
+    LOGISTIC_URL:
+      'https://pnyye12wsg.execute-api.ap-south-1.amazonaws.com/preprod/logistic',
   },
   PRODUCTION: {
     PASSWORD: {
@@ -75,6 +81,8 @@ const ENV = {
       'https://rvvmnrgbpj.execute-api.ap-south-1.amazonaws.com/prod/omsNoAuth',
     REWARD_URL:
       'https://bac4bd08g5.execute-api.ap-south-1.amazonaws.com/prod/rewards',
+    LOGISTIC_URL:
+      'https://rvvmnrgbpj.execute-api.ap-south-1.amazonaws.com/prod/logistic',
   },
   SANDBOX: {
     USER_POOL_ID: 'ap-south-1_eDErxNLoB',
@@ -94,8 +102,13 @@ let CURRENT_TYPE = 'PASSWORD'; // or 'PASSWORDLESS'
 // Export the current environment's configuration
 const currentEnv = ENV[CURRENT_ENV];
 
-export const {URI, ONBOARDING_AUTH_URL, OMS_NOAUTH_URL, REWARD_URL} =
-  currentEnv;
+export const {
+  URI,
+  ONBOARDING_AUTH_URL,
+  OMS_NOAUTH_URL,
+  REWARD_URL,
+  LOGISTIC_URL,
+} = currentEnv;
 export const Decrypt_Key =
   'A7C8F85ECE0702A71F284F5F2B92F0567B8E62D97059728EBE3239F892E91C4B';
 

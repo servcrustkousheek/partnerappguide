@@ -7,6 +7,9 @@ import {formatDateToDDMMYYYY} from '../../../../Utils/FormatTime';
 const RenderConfirmedItems = props => {
   const {item, handleAddSingleItem} = props;
 
+  // console.log('item to get in the render', item);
+  // console.log('handleAddSingleItem', handleAddSingleItem);
+
   return (
     <>
       <View style={{alignSelf: 'center', marginTop: 12}}>
@@ -26,8 +29,10 @@ const RenderConfirmedItems = props => {
                 />
               </View>
               <View>
-                <Text style={styles.largeText}>{item?.id}</Text>
-                <Text style={styles.smallText}>
+                <Text allowFontScaling={false} style={styles.largeText}>
+                  {item?.id}
+                </Text>
+                <Text allowFontScaling={false} style={styles.smallText}>
                   {formatDateToDDMMYYYY(`${item?.createdAt}`)}
                 </Text>
                 {item?.paymentMode === 'OTHERS' && (
@@ -38,7 +43,9 @@ const RenderConfirmedItems = props => {
                       }
                       style={{height: 20, width: 20, marginTop: 5}}
                     />
-                    <Text style={{fontSize: 10, fontWeight: '400'}}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{fontSize: 10, fontWeight: '400'}}>
                       {' '}
                       Net Banking
                     </Text>
@@ -52,7 +59,12 @@ const RenderConfirmedItems = props => {
                       }
                       style={{height: 20, width: 20, marginTop: 5}}
                     />
-                    <Text style={{fontSize: 10, fontWeight: '400'}}> UPI</Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{fontSize: 10, fontWeight: '400'}}>
+                      {' '}
+                      UPI
+                    </Text>
                   </View>
                 )}
                 {item?.paymentMode === 'PAYONDELIVERY' && (
@@ -63,15 +75,21 @@ const RenderConfirmedItems = props => {
                       }
                       style={{height: 20, width: 20, marginTop: 5}}
                     />
-                    <Text style={{fontSize: 10, fontWeight: '400'}}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{fontSize: 10, fontWeight: '400'}}>
                       {' '}
                       Pay on Delivery
                     </Text>
                   </View>
                 )}
-                <Text style={{fontSize: 10, color: 'red'}}>
+                <Text
+                  allowFontScaling={false}
+                  style={{fontSize: 10, color: 'red'}}>
                   * Expected Delivery Date:{' '}
-                  <Text style={{fontSize: 10, color: 'red'}}>
+                  <Text
+                    allowFontScaling={false}
+                    style={{fontSize: 10, color: 'red'}}>
                     {item?.expectedDispatchDateStr}
                   </Text>
                 </Text>

@@ -85,9 +85,12 @@ const ConfirmedIndiviualOrder = props => {
     }
     Linking.openURL(url);
   };
+
   return (
     <>
-      {SingleOrderDetails?.tripDetails?.length > 0 ? (
+      {SingleOrderDetails?.tripDetails?.length > 0 &&
+      SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+      SingleOrderDetails?.tripDetails[0]?.driverContactNumber ? (
         <View
           style={{
             flexDirection: 'row',
@@ -135,7 +138,8 @@ const ConfirmedIndiviualOrder = props => {
           </View>
           <TouchableOpacity
             style={{paddingHorizontal: 20}}
-            onPress={handleOpenTripSheet} disabled={load}>
+            onPress={handleOpenTripSheet}
+            disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'#000000'} />
             ) : (
@@ -186,9 +190,10 @@ const ConfirmedIndiviualOrder = props => {
               <Text style={styles.totalText}>
                 Net Receivable:{' '}
                 <Text style={styles.priceText}>
-                   ₹ {SingleOrderDetails?.reasonForModify === null 
-                  ? SingleOrderDetails?.netPaymentAdj 
-                  : SingleOrderDetails?.revNetPaymentAdj}
+                  ₹{' '}
+                  {SingleOrderDetails?.reasonForModify === null
+                    ? SingleOrderDetails?.netPaymentAdj
+                    : SingleOrderDetails?.revNetPaymentAdj}
                 </Text>
               </Text>
             </View>
@@ -251,6 +256,7 @@ const ConfirmedIndiviualOrder = props => {
           )}
         </>
       )}
+
       <View style={styles.buttons}>
         <CallButtons />
         <Card
@@ -258,9 +264,13 @@ const ConfirmedIndiviualOrder = props => {
           height={72}
           onPress={
             SingleOrderDetails?.tripDetails?.length > 0
-              ? handleDispatch
+              ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ? handleDispatch
+                : handleOpenTripSheet
               : handleOpenTripSheet
-          } disabled={load}>
+          }
+          disabled={load}>
           {load && SingleOrderDetails?.tripDetails?.length === 0 ? (
             <ActivityIndicator size={24} color={'white'} />
           ) : (
@@ -273,7 +283,10 @@ const ConfirmedIndiviualOrder = props => {
               }}>
               <Text style={styles.buttonText}>
                 {SingleOrderDetails?.tripDetails?.length > 0
-                  ? 'Dispatch'
+                  ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                    SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                    ? 'Dispatch'
+                    : 'Add Trip'
                   : 'Add Trip'}
               </Text>
               <SvgUri
@@ -287,6 +300,7 @@ const ConfirmedIndiviualOrder = props => {
           )}
         </Card>
       </View>
+
       {SingleOrderDetails.paymentStatus === 'PENDING' &&
       (SingleOrderDetails?.paymentMode === 'OTHERS' ||
         SingleOrderDetails?.paymentMode === 'UPI') ? (
@@ -317,7 +331,10 @@ const ConfirmedIndiviualOrder = props => {
         <AddTrip
           title={
             SingleOrderDetails?.tripDetails?.length > 0
-              ? 'Edit Trip'
+              ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ? 'Edit Trip'
+                : 'Add Trip'
               : 'Add Trip'
           }
         />
