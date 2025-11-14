@@ -446,6 +446,8 @@ const OrdersAggregates = props => {
           {SingleOrderDetails?.orderStatus === 'CONFIRMED' && (
             <>
               <ConfirmedIndiviualOrder setModalVisible={setModalVisible} />
+
+              
             </>
           )}
 

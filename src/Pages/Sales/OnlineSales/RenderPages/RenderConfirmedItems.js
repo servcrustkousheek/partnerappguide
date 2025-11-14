@@ -7,8 +7,8 @@ import {formatDateToDDMMYYYY} from '../../../../Utils/FormatTime';
 const RenderConfirmedItems = props => {
   const {item, handleAddSingleItem} = props;
 
-  console.log('item to get in the render', item);
-  console.log('handleAddSingleItem', handleAddSingleItem);
+  // console.log('item to get in the render', item);
+  // console.log('handleAddSingleItem', handleAddSingleItem);
 
   return (
     <>

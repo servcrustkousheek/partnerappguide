@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {use, useEffect, useRef, useState} from 'react';
 import {
   View,
   StyleSheet,
@@ -30,6 +30,7 @@ import SuccessPage from '../../../../Components/SuccessPage';
 import {SvgUri} from 'react-native-svg';
 import CalendarModal from '../../../Profile/CalendarModal';
 import CustomCalendar from '../../../../Components/CustomCalender';
+import {getCurrentDate} from '../../../../Utils/GetTime';
 
 // Updated validation schema to match AddTripModal's validation logic
 const validationSchema = Yup.object().shape({
@@ -81,6 +82,7 @@ const AddTrip = ({title}) => {
     vehicleNumber: SingleOrderDetails?.tripDetails[0]?.vehicleNumber || '',
     expectedDispatchDate: SingleOrderDetails?.expectedDispatchDateStr || '',
     deliveryType: 'Self',
+    vehicleType: SingleOrderDetails?.tyretypeName,
   });
 
   const [filteredVehicles, setFilteredVehicles] = useState([]);
@@ -91,6 +93,11 @@ const AddTrip = ({title}) => {
   const [isLogisticsRequested, setIsLogisticsRequested] = useState(false);
   console.log('single order details', SingleOrderDetails);
   console.log('get vehicle', GetVehicles);
+  console.log(
+    'third party',
+    SingleOrderDetails?.tripDetails[0]?.logExtRequested.toUpperCase(),
+  );
+  console.log('vehicle type', tripDetails?.vehicleType);
 
   // Filter vehicles based on quantity value
   useEffect(() => {
@@ -120,6 +127,18 @@ const AddTrip = ({title}) => {
       setFilteredVehicles(GetVehicles);
     }
   }, [GetVehicles, tripDetails.quantityValue]);
+
+  // to get the value of isLogisticsRequested
+  useEffect(() => {
+    const logExtRequested =
+      SingleOrderDetails?.tripDetails?.[0]?.logExtRequested;
+
+    if (logExtRequested?.toUpperCase() === 'YES') {
+      setIsLogisticsRequested(true);
+    } else {
+      setIsLogisticsRequested(false);
+    }
+  }, [SingleOrderDetails]);
 
   // Improved driver status check with error handling from AddTripModal
   const checkDriverStatus = async phoneNumber => {
@@ -218,7 +237,7 @@ const AddTrip = ({title}) => {
     setLoad(true);
 
     try {
-      let response, response2;
+      let response;
 
       if (values.deliveryType === 'Self') {
         response = await dispatch(
@@ -240,37 +259,34 @@ const AddTrip = ({title}) => {
 
         console.log('API RESPONSE on self delivery =>', response);
       } else {
-        response = await dispatch(
-          AddTripDetails(
-            'RequestThirdPartyLogistics',
-            {
-              orderId: tripDetails?.orderId,
-              expectedDispatchDate: values?.expectedDispatchDate,
-              pickupDate: formattedDate,
-              pickupTime: formattedTime,
-            },
-            'logistic',
-          ),
-        );
-
-        response2 = await dispatch(
-          AddTripDetails(
-            'tripDetails/create',
-            {
-              orderId: tripDetails?.orderId,
-              logisticsDeliveredBy: 'thirdparty',
-            },
-            'default',
-          ),
-        );
+        console.log('payload 248', {
+          orderId: tripDetails?.orderId,
+          expectedDispatchDate: expDisData,
+          pickupDate: formattedDate,
+          pickupTime: formattedTime,
+          quantity: tripDetails?.vehicleType,
+        }),
+          (response = await dispatch(
+            AddTripDetails(
+              'RequestThirdPartyLogistics',
+              {
+                orderId: tripDetails?.orderId,
+                expectedDispatchDate: expDisData,
+                pickupDate: formattedDate,
+                quantity: tripDetails?.vehicleType,
+                // pickupTime: formattedTime,
+              },
+              'logistic',
+            ),
+          ));
       }
 
-      console.log('API RESPONSE =>', {response, response2});
+      console.log('API RESPONSE line 268', {response});
       const isSuccess =
         values.deliveryType === 'Self'
           ? response?.status.toUpperCase() === 'SUCCESS'
-          : response?.status.toUpperCase() === 'SUCCESS' ||
-            response2?.status.toUpperCase() === 'SUCCESS';
+          : response?.status.toUpperCase() === 'SUCCESS';
+
       if (isSuccess) {
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
@@ -348,29 +364,75 @@ const AddTrip = ({title}) => {
     }
   };
 
-  // handle date picker and time picker for third party servcrust logistics
-  const expectedDispatchDate = tripDetails?.expectedDispatchDate;
-  const [isCalenderVisible, setCalenderVisible] = useState(false);
-  // ✅ Initialize tempRange safely — default to tomorrow
-  // ✅ Initialize tomorrow as default
-  const today = new Date();
-  const tomorrow = new Date();
-  tomorrow.setDate(today.getDate() + 1);
+  // complete calender code is here
+  const getLocalISODate = (date = new Date()) => {
+    const offset = date.getTimezoneOffset();
+    const localDate = new Date(date.getTime() - offset * 60 * 1000);
+    return localDate.toISOString().split('T')[0];
+  };
 
-  // tempRange stores ISO strings
+  const [isCalenderVisible, setCalenderVisible] = useState(false);
+
   const [tempRange, setTempRange] = useState({
-    startDate: tomorrow.toISOString().split('T')[0],
-    endDate: tomorrow.toISOString().split('T')[0],
+    startDate: getLocalISODate(),
+    endDate: getLocalISODate(),
   });
 
-  // selectedDate stores display format (string)
-  const [selectedDate, setSelectedDate] = useState(
-    tomorrow.toISOString().split('T')[0],
-  );
+  const [selectedDate, setSelectedDate] = useState(getLocalISODate());
+
+  useEffect(() => {
+    if (!tripDetails || !tripDetails.expectedDispatchDate) return;
+
+    const expectedDispatchDate = tripDetails.expectedDispatchDate;
+    console.log('🟢 expectedDispatchDate from backend:', expectedDispatchDate);
+
+    const parseBackendDate = dateStr => {
+      if (!dateStr) return null;
+      const [day, month, year] = dateStr.split('/');
+      const parsed = new Date(`${year}-${month}-${day}T00:00:00`);
+      return isNaN(parsed) ? null : parsed;
+    };
+
+    const backendDateObj = parseBackendDate(expectedDispatchDate);
+    if (!backendDateObj) {
+      console.warn('⚠️ Could not parse expectedDispatchDate');
+      return;
+    }
+
+    // ✅ Normalize today & tomorrow in local time
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+
+    console.log('📅 Today:', getLocalISODate(today));
+    console.log('📅 Tomorrow:', getLocalISODate(tomorrow));
+    console.log('📅 Backend:', getLocalISODate(backendDateObj));
+
+    const diffDays = Math.floor(
+      (backendDateObj - today) / (1000 * 60 * 60 * 24),
+    );
+
+    let defaultDate = tomorrow;
+
+    if (diffDays === 0) defaultDate = today;
+    else if (diffDays === 1) defaultDate = tomorrow;
+    else if (diffDays > 1) defaultDate = tomorrow;
+    else defaultDate = today;
+
+    console.log('✅ Default Selected Date:', getLocalISODate(defaultDate));
+
+    const formatted = getLocalISODate(defaultDate);
+    setTempRange({
+      startDate: formatted,
+      endDate: formatted,
+    });
+    setSelectedDate(formatted);
+  }, [tripDetails?.expectedDispatchDate]);
 
   const handleConfirm = () => {
-    console.log('tempRange before validation', tempRange);
-
     if (!tempRange?.startDate) {
       Alert.alert('Error', 'Please select a date.');
       return;
@@ -381,11 +443,22 @@ const AddTrip = ({title}) => {
       ? new Date(tempRange.endDate)
       : selectedStart;
 
-    // ✅ Backend limit date (make sure expectedDispatchDate is ISO)
-    const backendLimit = new Date(expectedDispatchDate);
+    const expectedDispatchDate = tripDetails?.expectedDispatchDate;
+    const parseBackendDate = dateStr => {
+      if (!dateStr) return null;
+      const [day, month, year] = dateStr.split('/');
+      const parsed = new Date(`${year}-${month}-${day}T00:00:00`);
+      return isNaN(parsed) ? null : parsed;
+    };
 
-    // ✅ Validation
+    const backendLimit = parseBackendDate(expectedDispatchDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // console.log('✅ Backend limit:', backendLimit);
+
     if (
+      backendLimit &&
       selectedStart >= today &&
       selectedEnd <= backendLimit &&
       selectedStart <= selectedEnd
@@ -395,20 +468,19 @@ const AddTrip = ({title}) => {
         endDate: tempRange.endDate || tempRange.startDate,
       };
 
-      // ✅ show formatted display
       const formattedRange =
         finalRange.startDate === finalRange.endDate
           ? finalRange.startDate
           : `${finalRange.startDate} to ${finalRange.endDate}`;
 
       setSelectedDate(formattedRange);
-      console.log('✅ Final Selected Range:', finalRange);
+      // console.log('✅ Final Selected Range:', finalRange);
     } else {
       Alert.alert(
         'Invalid Date',
-        `Please select a date between ${
-          today.toISOString().split('T')[0]
-        } and ${expectedDispatchDate}.`,
+        `Please select a date between ${getLocalISODate(
+          today,
+        )} and ${expectedDispatchDate}.`,
       );
     }
 
@@ -418,19 +490,24 @@ const AddTrip = ({title}) => {
   const formatDateForBackend = inputDate => {
     if (!inputDate) return '';
 
-    const date = new Date(inputDate);
+    // Handle DD/MM/YYYY format manually
+    if (typeof inputDate === 'string' && inputDate.includes('/')) {
+      const [day, month, year] = inputDate.split('/');
+      return `${year}-${month}-${day}`; // ✅ Convert to YYYY-MM-DD
+    }
 
-    // If invalid date, return empty
+    const date = new Date(inputDate);
     if (isNaN(date)) return '';
 
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
 
-    return `${year}-${month}-${day}`; // ✅ YYYY-MM-DD
+    return `${year}-${month}-${day}`;
   };
 
   const formattedDate = formatDateForBackend(selectedDate);
+  const expDisData = formatDateForBackend(tripDetails?.expectedDispatchDate);
 
   // Convert backend time string into a Date and add 1 hour
   const initialDate = new Date();
@@ -664,8 +741,9 @@ const AddTrip = ({title}) => {
                             styles.buttonText,
                             {
                               color: isLogisticsRequested
-                                ? '#454745ff'
-                                : '#555',
+                                ? '#818581ff'
+                                : 'black',
+                              fontWeight: isLogisticsRequested ? '300' : '500',
                             },
                             values.deliveryType === 'ServCrustLogistics',
                           ]}>
@@ -861,7 +939,7 @@ const AddTrip = ({title}) => {
                             },
                           ]}>
                           <Text allowFontScaling={false}>
-                            {formatDate(expectedDispatchDate)}
+                            {formatDate(expDisData)}
                           </Text>
                           {/* <TouchableOpacity>
                             <SvgUri
@@ -931,7 +1009,7 @@ const AddTrip = ({title}) => {
                           <TouchableOpacity onPress={() => setOpen(true)}>
                             <SvgUri
                               uri={
-                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
+                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/clock-4.svg'
                               }
                               height={16}
                               width={16}
@@ -1015,7 +1093,8 @@ const AddTrip = ({title}) => {
           onDateSelect={range => setTempRange(range)}
           initialRange={tempRange} // ✅ now always valid
           showFutureOnly={true}
-          backendDate={expectedDispatchDate}
+          backendDate={expDisData}
+          mode="single"
         />
 
         <TouchableOpacity
@@ -1158,8 +1237,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#e0f7f4',
   },
   buttonText: {
-    color: '#555',
+    // color: '#555',
     fontSize: 14,
+    color: 'black',
+    fontWeight: '500',
   },
   selectedButtonText: {
     color: '#00796b',

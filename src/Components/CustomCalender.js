@@ -8,6 +8,7 @@ const CustomCalendar = ({
   onMonthChange,
   showFutureOnly = false,
   backendDate = null,
+  mode = 'range',
 }) => {
   const today = new Date().toISOString().split('T')[0];
 
@@ -30,46 +31,6 @@ const CustomCalendar = ({
     }
   }, [selectedRange]);
 
-  const handleDayPressold = day => {
-    const {dateString} = day;
-    const selectedDate = new Date(dateString);
-
-    const todayDate = new Date(today);
-
-    // ✅ NEW: if showFutureOnly is true → block past dates
-    if (showFutureOnly && selectedDate < todayDate) {
-      return; // ignore past clicks
-    }
-
-    // ✅ OLD: original restriction (keep same behavior)
-    if (!showFutureOnly && selectedDate > todayDate) {
-      return; // Prevent selecting future dates in old flow
-    }
-
-    if (selectedRange.startDate && !selectedRange.endDate) {
-      const startDate = new Date(selectedRange.startDate);
-      const daysDifference = (selectedDate - startDate) / (1000 * 60 * 60 * 24);
-
-      //   if (daysDifference > 31) {
-      //     Alert.alert('Invalid Selection', 'You can only select up to 31 days.');
-      //     return;
-      //   }
-
-      setSelectedRange({
-        startDate: selectedRange.startDate,
-        endDate: dateString,
-      });
-      onDateSelect &&
-        onDateSelect({startDate: selectedRange.startDate, endDate: dateString});
-
-      // Update the currentMonth to reflect the month of the selected date
-      setCurrentMonth(dateString.slice(0, 7)); // Format as YYYY-MM
-    } else {
-      setSelectedRange({startDate: dateString, endDate: null});
-      setCurrentMonth(dateString.slice(0, 7)); // Update currentMonth on date selection
-    }
-  };
-
   const handleDayPress = day => {
     const {dateString} = day;
     const selectedDate = new Date(dateString);
@@ -78,6 +39,14 @@ const CustomCalendar = ({
     // ✅ Restrict past/future based on prop
     if (showFutureOnly && selectedDate < todayDate) return;
     if (!showFutureOnly && selectedDate > todayDate) return;
+
+    // ✅ SINGLE MODE — select one date only
+    if (mode === 'single') {
+      setSelectedRange({startDate: dateString, endDate: dateString});
+      onDateSelect &&
+        onDateSelect({startDate: dateString, endDate: dateString});
+      return;
+    }
 
     // ✅ If no startDate yet → start new range
     if (
@@ -128,7 +97,12 @@ const CustomCalendar = ({
     let marked = {};
     if (selectedRange.startDate) {
       let startDate = selectedRange.startDate;
-      let endDate = selectedRange.endDate || selectedRange.startDate;
+      // let endDate = selectedRange.endDate || selectedRange.startDate;
+
+      let endDate =
+        mode === 'single'
+          ? selectedRange.startDate
+          : selectedRange.endDate || selectedRange.startDate;
 
       let date = new Date(startDate);
       while (date <= new Date(endDate)) {
@@ -203,3 +177,43 @@ const styles = StyleSheet.create({
 });
 
 export default CustomCalendar;
+
+// const handleDayPressold = day => {
+//   const {dateString} = day;
+//   const selectedDate = new Date(dateString);
+
+//   const todayDate = new Date(today);
+
+//   // ✅ NEW: if showFutureOnly is true → block past dates
+//   if (showFutureOnly && selectedDate < todayDate) {
+//     return; // ignore past clicks
+//   }
+
+//   // ✅ OLD: original restriction (keep same behavior)
+//   if (!showFutureOnly && selectedDate > todayDate) {
+//     return; // Prevent selecting future dates in old flow
+//   }
+
+//   if (selectedRange.startDate && !selectedRange.endDate) {
+//     const startDate = new Date(selectedRange.startDate);
+//     const daysDifference = (selectedDate - startDate) / (1000 * 60 * 60 * 24);
+
+//     //   if (daysDifference > 31) {
+//     //     Alert.alert('Invalid Selection', 'You can only select up to 31 days.');
+//     //     return;
+//     //   }
+
+//     setSelectedRange({
+//       startDate: selectedRange.startDate,
+//       endDate: dateString,
+//     });
+//     onDateSelect &&
+//       onDateSelect({startDate: selectedRange.startDate, endDate: dateString});
+
+//     // Update the currentMonth to reflect the month of the selected date
+//     setCurrentMonth(dateString.slice(0, 7)); // Format as YYYY-MM
+//   } else {
+//     setSelectedRange({startDate: dateString, endDate: null});
+//     setCurrentMonth(dateString.slice(0, 7)); // Update currentMonth on date selection
+//   }
+// };

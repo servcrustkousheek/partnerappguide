@@ -335,30 +335,6 @@ const AddSales = () => {
       }))
       .filter(branch => branch.label && branch.value) || [];
 
-  // useEffect(() => {
-  //   const singleBranchId = BranchesCount?.[0]?.branchId;
-
-  //   console.log('BranchesCount in useEffect:', BranchesCount);
-  //   console.log(
-  //     'singleBranchId:',
-  //     singleBranchId,
-  //     branchesData[0]?.operationalQty,
-  //     BranchesCount?.[0]?.roleName,
-  //   );
-  //   setQuantityType(branchesData[0]?.operationalQty);
-
-  //   if (
-  //     BranchesCount?.[0]?.branchesCount > 1 &&
-  //     BranchesCount?.[0]?.roleName === 'admin'
-  //   ) {
-  //     setSelectedBranch(branchesData[0]?.value);
-  //     setQuantityType(branchesData[0]?.operationalQty);
-  //     console.log('Multiple branches, fetching aggregate types...');
-  //     fetchAggregateTypes(singleBranchId);
-  //   }
-  //   // fetchAggregateTypes(singleBranchId);
-  // }, []);
-
   const fetchAggregateTypes = async branchId => {
     if (!branchId) return;
 
@@ -390,12 +366,9 @@ const AddSales = () => {
         setAggregateTypes(activeAggregates);
         // setAggregateTypes(act);
         setIsBranchSelected(true);
-
         // console.log('to get branch name', response.data[0].branchName);
-
         // setSelectedBranch(response.data[0].branchName);
         console.log('activeAggregates', activeAggregates);
-        console.log('aggregateTypes', aggregateTypes);
       }
     } catch (err) {
       handleApiError(err, 'Error fetching aggregate types');
@@ -451,6 +424,16 @@ const AddSales = () => {
       setIsLoadingCustomer(false);
     }
   };
+
+  useEffect(() => {
+    if (selectedCategory && selectedBranch) {
+      console.log(
+        'Triggering fetchAggregateTypes because selectedCategory changed:',
+        selectedCategory,
+      );
+      fetchAggregateTypes(selectedBranch);
+    }
+  }, [selectedCategory]);
 
   const validateForm = () => {
     console.log('validation form was triggred');
