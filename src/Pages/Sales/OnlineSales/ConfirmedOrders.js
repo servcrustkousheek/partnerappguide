@@ -462,296 +462,188 @@ const ConfirmedOrders = ({route}) => {
       </View>
       {/* Showing Single Order Details Bottom sheet */}
       <BottomSheet ref={bottomSheetModalRef}>
-        {
-          SingleOrderDetails?.tripDetails?.length > 0 &&
-          SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
-          SingleOrderDetails?.tripDetails[0]?.driverContactNumber ? (
-            <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-              <View style={styles.container}>
-                <Text allowFontScaling={false} style={styles.largeText}>
-                  Trip Details
+        {SingleOrderDetails?.tripDetails?.length > 0 &&
+        SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+        SingleOrderDetails?.tripDetails[0]?.driverContactNumber ? (
+          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+            <View style={styles.container}>
+              <Text allowFontScaling={false} style={styles.largeText}>
+                Trip Details
+              </Text>
+              <Text allowFontScaling={false}>{SingleOrderDetails?.id}</Text>
+              <View style={{marginTop: 10, flexDirection: 'row', gap: 5}}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/vehicle.svg'
+                  }
+                  height={20}
+                  width={20}
+                />
+                <Text allowFontScaling={false} style={styles.textTrip}>
+                  {SingleOrderDetails?.tripDetails[0]?.vehicleNumber}
                 </Text>
-                <Text allowFontScaling={false}>{SingleOrderDetails?.id}</Text>
-                <View style={{marginTop: 10, flexDirection: 'row', gap: 5}}>
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/vehicle.svg'
-                    }
-                    height={20}
-                    width={20}
-                  />
-                  <Text allowFontScaling={false} style={styles.textTrip}>
-                    {SingleOrderDetails?.tripDetails[0]?.vehicleNumber}
-                  </Text>
-                </View>
-                <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/person.svg'
-                    }
-                    height={20}
-                    width={20}
-                  />
-                  <Text allowFontScaling={false} style={styles.textTrip}>
-                    {SingleOrderDetails?.tripDetails[0]?.driverName}
-                  </Text>
-                </View>
-                <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/call.svg'
-                    }
-                    height={20}
-                    width={20}
-                  />
-                  <Text allowFontScaling={false} style={styles.textTrip}>
-                    {SingleOrderDetails?.tripDetails[0]?.driverContactNumber}
-                  </Text>
-                </View>
               </View>
-              <TouchableOpacity
-                style={{paddingHorizontal: 20}}
-                onPress={handleOpenTripSheet}>
-                {load ? (
-                  <ActivityIndicator size={24} color={'#000000'} />
-                ) : (
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg'
-                    }
-                  />
-                )}
-              </TouchableOpacity>
+              <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/person.svg'
+                  }
+                  height={20}
+                  width={20}
+                />
+                <Text allowFontScaling={false} style={styles.textTrip}>
+                  {SingleOrderDetails?.tripDetails[0]?.driverName}
+                </Text>
+              </View>
+              <View style={{marginTop: 5, flexDirection: 'row', gap: 5}}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/call.svg'
+                  }
+                  height={20}
+                  width={20}
+                />
+                <Text allowFontScaling={false} style={styles.textTrip}>
+                  {SingleOrderDetails?.tripDetails[0]?.driverContactNumber}
+                </Text>
+              </View>
             </View>
-          ) : (
-            <>
-              <View style={styles.container}>
-                <Text allowFontScaling={false} style={styles.largeText}>
-                  {SingleOrderDetails?.id}
+
+            {/* Edit Button */}
+            <TouchableOpacity
+              style={{paddingHorizontal: 20}}
+              onPress={handleOpenTripSheet}>
+              {load ? (
+                <ActivityIndicator size={24} color={'#000000'} />
+              ) : (
+                <>
+                  {SingleOrderDetails?.tripDetails?.length > 0 ? (
+                    SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                    'THIRDPARTY' ? (
+                      <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Vector.svg" />
+                    ) : (
+                      <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg" />
+                    )
+                  ) : null}
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <View style={styles.container}>
+              <Text allowFontScaling={false} style={styles.largeText}>
+                {SingleOrderDetails?.id}
+              </Text>
+              <View style={styles.innerContainer}>
+                <Text allowFontScaling={false} style={styles.productText}>
+                  {SingleOrderDetails?.productName}
                 </Text>
-                <View style={styles.innerContainer}>
-                  <Text allowFontScaling={false} style={styles.productText}>
-                    {SingleOrderDetails?.productName}
-                  </Text>
-                  <View style={styles.verticalLine} />
-                  <Text allowFontScaling={false} style={styles.productText}>
-                    {SingleOrderDetails?.qtyStr}
-                  </Text>
-                  <View style={styles.verticalLine} />
-                  <Text allowFontScaling={false} style={styles.productText}>
-                    {SingleOrderDetails?.distance} Kms
-                  </Text>
+                <View style={styles.verticalLine} />
+                <Text allowFontScaling={false} style={styles.productText}>
+                  {SingleOrderDetails?.qtyStr}
+                </Text>
+                <View style={styles.verticalLine} />
+                <Text allowFontScaling={false} style={styles.productText}>
+                  {SingleOrderDetails?.distance} Kms
+                </Text>
 
-                  <TouchableOpacity
-                    // onPress={handleMapPress}>
-                    onPress={() => {
-                      openMapsApp(
-                        SingleOrderDetails?.sourceAddressLat, // Add source latitude
-                        SingleOrderDetails?.sourceAddressLng, // Add source longitude
-                        SingleOrderDetails?.destinationAddressLat,
-                        SingleOrderDetails?.destinationAddressLng,
-                      );
-                    }}>
-                    <Image
-                      source={{
-                        uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
-                      }}
-                      style={{height: 24, width: 24}}
-                      resizeMode="contain"
-                    />
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.totalContainer}>
-                  <Text allowFontScaling={false} style={styles.totalText}>
-                    Net Receivable:{' '}
-                    <Text allowFontScaling={false} style={styles.priceText}>
-                      ₹{' '}
-                      {SingleOrderDetails?.reasonForModify === null
-                        ? SingleOrderDetails?.netPaymentAdj
-                        : SingleOrderDetails?.revNetPaymentAdj}
-                    </Text>
-                  </Text>
-                </View>
-              </View>
-              {SingleOrderDetails?.paymentMode === 'OTHERS' && (
-                <View
-                  style={{
-                    paddingHorizontal: 25,
-                    marginTop: 10,
-                    flexDirection: 'row',
-                    gap: 2,
+                <TouchableOpacity
+                  // onPress={handleMapPress}>
+                  onPress={() => {
+                    openMapsApp(
+                      SingleOrderDetails?.sourceAddressLat, // Add source latitude
+                      SingleOrderDetails?.sourceAddressLng, // Add source longitude
+                      SingleOrderDetails?.destinationAddressLat,
+                      SingleOrderDetails?.destinationAddressLng,
+                    );
                   }}>
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Net%20banking.svg'
-                    }
-                    height={24}
-                    width={24}
-                  />
-                  <Text allowFontScaling={false} style={styles.bankText}>
-                    Net Banking
-                  </Text>
-                </View>
-              )}
-              {SingleOrderDetails?.paymentMode === 'UPI' && (
-                <View
-                  style={{
-                    paddingHorizontal: 25,
-                    marginTop: 10,
-                    flexDirection: 'row',
-                    gap: 2,
-                  }}>
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
-                    }
+                  <Image
+                    source={{
+                      uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
+                    }}
                     style={{height: 24, width: 24}}
+                    resizeMode="contain"
                   />
-                  <Text allowFontScaling={false} style={styles.bankText}>
-                    UPI
+                </TouchableOpacity>
+              </View>
+              <View style={styles.totalContainer}>
+                <Text allowFontScaling={false} style={styles.totalText}>
+                  Net Receivable:{' '}
+                  <Text allowFontScaling={false} style={styles.priceText}>
+                    ₹{' '}
+                    {SingleOrderDetails?.reasonForModify === null
+                      ? SingleOrderDetails?.netPaymentAdj
+                      : SingleOrderDetails?.revNetPaymentAdj}
                   </Text>
-                </View>
-              )}
-              {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
-                <View
-                  style={{
-                    paddingHorizontal: 25,
-                    marginTop: 10,
-                    flexDirection: 'row',
-                    gap: 2,
-                  }}>
-                  <SvgUri
-                    uri={
-                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
-                    }
-                    style={{height: 26, width: 26}}
-                  />
-                  <Text allowFontScaling={false} style={styles.bankText}>
-                    Pay on Delivery
-                  </Text>
-                </View>
-              )}
-            </>
-          )
-
-          // : (
-          //   <>
-          //     <View style={styles.container}>
-          //       <Text allowFontScaling={false} style={styles.largeText}>
-          //         {SingleOrderDetails?.id}
-          //       </Text>
-          //       <View style={styles.innerContainer}>
-          //         <Text allowFontScaling={false} style={styles.productText}>
-          //           {SingleOrderDetails?.productName}
-          //         </Text>
-          //         <View style={styles.verticalLine} />
-          //         <Text allowFontScaling={false} style={styles.productText}>
-          //           {SingleOrderDetails?.qtyStr}
-          //         </Text>
-          //         <View style={styles.verticalLine} />
-          //         <Text allowFontScaling={false} style={styles.productText}>
-          //           {SingleOrderDetails?.distance} Kms
-          //         </Text>
-
-          //         <TouchableOpacity
-          //           // onPress={handleMapPress}>
-          //           onPress={() => {
-          //             openMapsApp(
-          //               SingleOrderDetails?.sourceAddressLat, // Add source latitude
-          //               SingleOrderDetails?.sourceAddressLng, // Add source longitude
-          //               SingleOrderDetails?.destinationAddressLat,
-          //               SingleOrderDetails?.destinationAddressLng,
-          //             );
-          //           }}>
-          //           <Image
-          //             source={{
-          //               uri: 'https://cdn4.iconfinder.com/data/icons/small-n-flat/24/map-marker-512.png',
-          //             }}
-          //             style={{height: 24, width: 24}}
-          //             resizeMode="contain"
-          //           />
-          //         </TouchableOpacity>
-          //       </View>
-          //       <View style={styles.totalContainer}>
-          //         <Text allowFontScaling={false} style={styles.totalText}>
-          //           Net Receivable:{' '}
-          //           <Text allowFontScaling={false} style={styles.priceText}>
-          //             ₹{' '}
-          //             {SingleOrderDetails?.reasonForModify === null
-          //               ? SingleOrderDetails?.netPaymentAdj
-          //               : SingleOrderDetails?.revNetPaymentAdj}
-          //           </Text>
-          //         </Text>
-          //       </View>
-          //     </View>
-          //     {SingleOrderDetails?.paymentMode === 'OTHERS' && (
-          //       <View
-          //         style={{
-          //           paddingHorizontal: 25,
-          //           marginTop: 10,
-          //           flexDirection: 'row',
-          //           gap: 2,
-          //         }}>
-          //         <SvgUri
-          //           uri={
-          //             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Net%20banking.svg'
-          //           }
-          //           height={24}
-          //           width={24}
-          //         />
-          //         <Text allowFontScaling={false} style={styles.bankText}>
-          //           Net Banking
-          //         </Text>
-          //       </View>
-          //     )}
-          //     {SingleOrderDetails?.paymentMode === 'UPI' && (
-          //       <View
-          //         style={{
-          //           paddingHorizontal: 25,
-          //           marginTop: 10,
-          //           flexDirection: 'row',
-          //           gap: 2,
-          //         }}>
-          //         <SvgUri
-          //           uri={
-          //             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
-          //           }
-          //           style={{height: 24, width: 24}}
-          //         />
-          //         <Text allowFontScaling={false} style={styles.bankText}>
-          //           UPI
-          //         </Text>
-          //       </View>
-          //     )}
-          //     {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
-          //       <View
-          //         style={{
-          //           paddingHorizontal: 25,
-          //           marginTop: 10,
-          //           flexDirection: 'row',
-          //           gap: 2,
-          //         }}>
-          //         <SvgUri
-          //           uri={
-          //             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
-          //           }
-          //           style={{height: 26, width: 26}}
-          //         />
-          //         <Text allowFontScaling={false} style={styles.bankText}>
-          //           Pay on Delivery
-          //         </Text>
-          //       </View>
-          //     )}
-          //   </>
-          // )
-        }
+                </Text>
+              </View>
+            </View>
+            {SingleOrderDetails?.paymentMode === 'OTHERS' && (
+              <View
+                style={{
+                  paddingHorizontal: 25,
+                  marginTop: 10,
+                  flexDirection: 'row',
+                  gap: 2,
+                }}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Net%20banking.svg'
+                  }
+                  height={24}
+                  width={24}
+                />
+                <Text allowFontScaling={false} style={styles.bankText}>
+                  Net Banking
+                </Text>
+              </View>
+            )}
+            {SingleOrderDetails?.paymentMode === 'UPI' && (
+              <View
+                style={{
+                  paddingHorizontal: 25,
+                  marginTop: 10,
+                  flexDirection: 'row',
+                  gap: 2,
+                }}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Upi.svg'
+                  }
+                  style={{height: 24, width: 24}}
+                />
+                <Text allowFontScaling={false} style={styles.bankText}>
+                  UPI
+                </Text>
+              </View>
+            )}
+            {SingleOrderDetails?.paymentMode === 'PAYONDELIVERY' && (
+              <View
+                style={{
+                  paddingHorizontal: 25,
+                  marginTop: 10,
+                  flexDirection: 'row',
+                  gap: 2,
+                }}>
+                <SvgUri
+                  uri={
+                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/POD.svg'
+                  }
+                  style={{height: 26, width: 26}}
+                />
+                <Text allowFontScaling={false} style={styles.bankText}>
+                  Pay on Delivery
+                </Text>
+              </View>
+            )}
+          </>
+        )}
 
         <View style={styles.buttons}>
           <CallButtons />
           <Card
             bgColor={'#5372E7'}
-            // bgColor={'red'}
             height={72}
             onPress={() =>
               SingleOrderDetails?.tripDetails?.length > 0
@@ -964,12 +856,18 @@ const ConfirmedOrders = ({route}) => {
         </View>
       </BottomSheet>
       {/* Add Trip and Edit Trip */}
+
       <BottomSheet ref={OpenAddTripBottomSheetModalRef}>
         <AddTrip
           title={
             SingleOrderDetails?.tripDetails?.length > 0
-              ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
-                SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+              ? // First check THIRD PARTY
+                SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                'THIRDPARTY'
+                ? 'View Details'
+                : // Otherwise Edit or Add
+                SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
                 ? 'Edit Trip'
                 : 'Add Trip'
               : 'Add Trip'

@@ -32,6 +32,7 @@ import Loading from '../../Components/Loading';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import PaymentSuccessModal from '../../Components/PaymentSuccessModal';
 import {get} from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import {getIn} from 'formik';
 
 const {width} = Dimensions.get('window');
 
@@ -96,14 +97,21 @@ const FilterModal = ({
   };
 
   const clearFilters = () => {
+    // const formatToDateString = date => {
+    //   const year = date.getFullYear();
+    //   const month = String(date.getMonth() + 1).padStart(2, '0');
+    //   const day = String(date.getDate()).padStart(2, '0');
+    //   return `${year}-${month}-${day}`;
+    // };
+
     resetToDefaults();
-    onApplyFilters({
-      startDate: formatToDateString(today),
-      endDate: formatToDateString(today),
-      branch: null,
-      customerType: null,
-    });
-    onCustomerTypeChange(null); // ✅ reset parent value
+    // onApplyFilters({
+    //   startDate: formatToDateString(today),
+    //   endDate: formatToDateString(today),
+    //   branch: null,
+    //   customerType: null,
+    // });
+    // onCustomerTypeChange(null); // ✅ reset parent value
     onClose();
   };
 
@@ -272,59 +280,48 @@ const PaymentConfirmationAlert = ({
 
 const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
   const [load, setLoad] = useState(false);
+  const [invoiceLoad, setInvoiceLoad] = useState(false);
   console.log('order data :', orderDetails);
-  // const getDeliveryChallan = () => {
-  //   if (orderDetails?.id) {
-  //     GetDataRequest(
-  //       `orders/generateDCForIdDS/${orderDetails.id}`,
-  //       null,
-  //       'default',
-  //     )
-  //       .then(dcRes => {
-  //         console.log('Delivery Challan URL response:dcRes', dcRes);
-  //         if (dcRes?.status === 200 || dcRes?.status === 201) {
-  //           const dcUrl = dcRes.data.deliveryChallanUrl;
-  //           return GetDataRequest(
-  //             `orders/getPreSignedUrl/${dcUrl}`,
-  //             null,
-  //             'default',
-  //           );
-  //         } else {
-  //           throw new Error('Failed to get Delivery Challan URL');
-  //         }
-  //       })
-  //       .then(res => {
-  //         console.log('Pre-signed URL response:', res);
-  //         if (res?.status === 200 || (res?.status === 201 && res.data?.url)) {
-  //           return Linking.openURL(res.data.url);
-  //         } else {
-  //           throw new Error('Invalid pre-signed URL response');
-  //         }
-  //       })
-  //       .then(() => {
-  //         console.log('Successfully opened Delivery Challan URL');
-  //       })
-  //       .catch(error => {
-  //         console.error('Error in getDeliveryChallan:', error);
-  //         let errorMessage = 'Failed to download Delivery Challan';
-  //         if (error.message === 'Failed to get Delivery Challan URL') {
-  //           errorMessage =
-  //             'Unable to retrieve Delivery Challan. Please try again later.';
-  //         } else if (error.message === 'Invalid pre-signed URL response') {
-  //           errorMessage =
-  //             'Error in generating download link. Please contact support.';
-  //         } else if (error.message.includes('EUNSPECIFIED')) {
-  //           errorMessage =
-  //             'Unable to open Delivery Challan. It may have been downloaded to your device.';
-  //         }
-  //         Alert.alert('Error', errorMessage);
-  //       });
-  //   } else {
-  //     Alert.alert('Info', 'No order selected');
-  //   }
-  // };
+  const getInvoice = async () => {
+    if (!orderDetails?.id) {
+      Alert.alert('Info', 'No order selected');
+      return;
+    }
 
-  // Render a detail row with label and value
+    try {
+      setInvoiceLoad(true);
+      const res = await GetDataRequest(
+        `orders/getPreSignedUrl/${orderDetails?.invoiceUrl}`,
+        null,
+        'default',
+      );
+
+      console.log('Pre-signed  invoiceURL response:', res);
+
+      if (res?.status !== 200 || !res.data?.url)
+        throw new Error('Invalid pre-signed URL response');
+
+      // Step 3: Open Invoice in browser
+      Linking.openURL(res.data.url);
+
+      console.log('Successfully opened Invoice URL');
+    } catch (error) {
+      console.error('Error in getInvoice:', error);
+      let errorMessage = 'Failed to download Invoice';
+      if (error.message === 'Failed to get Invoice URL') {
+        errorMessage = 'Unable to retrieve Invoice. Please try again later.';
+      } else if (error.message === 'Invalid pre-signed URL response') {
+        errorMessage =
+          'Error in generating download link. Please contact support.';
+      } else if (error.message.includes('EUNSPECIFIED')) {
+        errorMessage =
+          'Unable to open Invoice. It may have been downloaded to your device.';
+      }
+      Alert.alert('Error', errorMessage);
+    } finally {
+      setInvoiceLoad(false); // ✅ Stop loader
+    }
+  };
 
   const getDeliveryChallan = async () => {
     if (!orderDetails?.id) {
@@ -424,6 +421,10 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
             contentContainerStyle={{paddingBottom: 20}}
             keyboardShouldPersistTaps="handled">
             {/* Always show these fields */}
+            {renderDetailRow(
+              'Customer Type',
+              orderDetails?.customerType.toUpperCase(),
+            )}
             {renderDetailRow('Customer Name', orderDetails?.customerName)}
             {renderDetailRow('Phone Number', orderDetails?.phoneNum)}
             {renderDetailRow('Aggregates', orderDetails?.productName)}
@@ -454,12 +455,6 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
               </TouchableOpacity>
             ) : null}
 
-            {/* <TouchableOpacity
-              style={styles.dcButton}
-              onPress={getDeliveryChallan}>
-              <Text style={styles.dcButtonText}>DC</Text>
-            </TouchableOpacity> */}
-
             <TouchableOpacity
               style={[
                 styles.dcButton,
@@ -472,6 +467,21 @@ const OrderDetailsModal = ({visible, onClose, orderDetails, setShowAlert}) => {
                 <ActivityIndicator size="small" color="#25786D" />
               ) : (
                 <Text style={styles.dcButtonText}>DC</Text>
+              )}
+            </TouchableOpacity>
+            {/* invoice */}
+            <TouchableOpacity
+              style={[
+                styles.dcButton,
+                load && {opacity: 0.6}, // Dim button when disabled
+              ]}
+              onPress={getInvoice}
+              disabled={invoiceLoad} // ✅ Disable while loading
+            >
+              {invoiceLoad ? (
+                <ActivityIndicator size="small" color="#25786D" />
+              ) : (
+                <Text style={styles.dcButtonText}>Invoice</Text>
               )}
             </TouchableOpacity>
           </ScrollView>

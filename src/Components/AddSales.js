@@ -12,26 +12,26 @@ import {
   Keyboard,
   SafeAreaView,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { BRANDCOLOR } from '../Utils/Colors';
-import { SvgUri } from 'react-native-svg';
+import React, {useEffect, useState} from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {BRANDCOLOR} from '../Utils/Colors';
+import {SvgUri} from 'react-native-svg';
 //import {SafeAreaView} from 'react-native-safe-area-context';
-import { Dropdown } from 'react-native-element-dropdown';
-import { useSelector, useDispatch } from 'react-redux';
-import { PostDataRequest, GetDataRequest } from '../Utils/APIKit';
-import { GetBranchesList } from '../Redux/slices/DashboardSlice';
+import {Dropdown} from 'react-native-element-dropdown';
+import {useSelector, useDispatch} from 'react-redux';
+import {PostDataRequest, GetDataRequest} from '../Utils/APIKit';
+import {GetBranchesList} from '../Redux/slices/DashboardSlice';
 import Toast from 'react-native-toast-message';
-import { handleApiError } from '../ErrorScreens/HandleErrors';
+import {handleApiError} from '../ErrorScreens/HandleErrors';
 import Loading from './Loading';
 import AnimatedModal from './AnimatedModal';
-import {EncryptText} from '../Utils/EncryptPhone';
+import {EncryptText, Encryptpluse} from '../Utils/EncryptPhone';
 
 const AddSales = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
-  const { branchesList } = useSelector(state => state.Dash);
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [customerType, setCustomerType] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
@@ -146,14 +146,14 @@ const AddSales = () => {
     const vehiclePattern = /^[A-Z]{2}\d{2}[A-Z]{1,2}\d{4}$/;
 
     if (upperText === '') {
-      setErrors(prev => ({ ...prev, vehicleNumber: null }));
+      setErrors(prev => ({...prev, vehicleNumber: null}));
     } else if (!vehiclePattern.test(upperText)) {
       setErrors(prev => ({
         ...prev,
         vehicleNumber: 'Invalid format! Use AB12CD3456 or AB12C3456.',
       }));
     } else {
-      setErrors(prev => ({ ...prev, vehicleNumber: null }));
+      setErrors(prev => ({...prev, vehicleNumber: null}));
       Keyboard.dismiss();
     }
   };
@@ -191,7 +191,7 @@ const AddSales = () => {
     // If valid input (numbers + one dot)
     if (pattern.test(text)) {
       setQuantity(text); // ✅ directly store the number
-      setErrors(prev => ({ ...prev, quantity: null })); // clear previous errors
+      setErrors(prev => ({...prev, quantity: null})); // clear previous errors
     } else {
       // Invalid input
       setErrors(prev => ({
@@ -218,7 +218,7 @@ const AddSales = () => {
       const error = validateQuantity(text, quantityType);
 
       if (error) {
-        setErrors(prev => ({ ...prev, quantity: error }));
+        setErrors(prev => ({...prev, quantity: error}));
       } else {
         calculateBillAmount(text);
       }
@@ -229,7 +229,7 @@ const AddSales = () => {
     const pattern = /^[a-zA-Z ]*$/;
     if (pattern.test(text)) {
       setName(text); // ✅ valid input
-      setErrors(prev => ({ ...prev, name: null })); // ✅ clear error
+      setErrors(prev => ({...prev, name: null})); // ✅ clear error
     } else {
       setErrors(prev => ({
         ...prev,
@@ -259,7 +259,7 @@ const AddSales = () => {
       }
     }
 
-    setErrors(prev => ({ ...prev, phoneNumber: errorMessage }));
+    setErrors(prev => ({...prev, phoneNumber: errorMessage}));
 
     // ✅ Trigger API when valid and 10 digits
     if (!errorMessage && sanitized.length === 10 && !hasFetched) {
@@ -288,7 +288,7 @@ const AddSales = () => {
       errorMessage = 'Must start with 6, 7, 8, or 9';
     }
 
-    setErrors(prev => ({ ...prev, phoneNumber: errorMessage }));
+    setErrors(prev => ({...prev, phoneNumber: errorMessage}));
   };
 
   const handleCompanyNameChange = text => {
@@ -300,7 +300,7 @@ const AddSales = () => {
 
     if (allowedPattern.test(text) && hasAlphabet) {
       setCompanyName(text);
-      setErrors(prev => ({ ...prev, companyName: null })); // ✅ clear error
+      setErrors(prev => ({...prev, companyName: null})); // ✅ clear error
     } else {
       setErrors(prev => ({
         ...prev,
@@ -311,20 +311,20 @@ const AddSales = () => {
   };
 
   const categoryData = [
-    { label: 'B2B', value: 'b2b' },
-    { label: 'B2C', value: 'b2c' },
+    {label: 'B2B', value: 'b2b'},
+    {label: 'B2C', value: 'b2c'},
   ];
 
   // Constants
   const QUANTITY_LIMITS = {
-    TON: { min: 4, max: 45 },
-    CFT: { min: 100, max: 1200 },
+    TON: {min: 4, max: 45},
+    CFT: {min: 100, max: 1200},
   };
 
   const payModes = [
-    { label: 'UPI', value: 'UPI' },
-    { label: 'POD', value: 'PAYONDELIVERY' },
-    { label: 'Credit', value: 'CREDIT' },
+    {label: 'UPI', value: 'UPI'},
+    {label: 'POD', value: 'PAYONDELIVERY'},
+    {label: 'Credit', value: 'CREDIT'},
   ];
 
   const branchesData =
@@ -383,18 +383,11 @@ const AddSales = () => {
   const fetchCustomerByPhoneNumber = async phoneNum => {
     setIsLoadingCustomer(true);
     try {
-      const cleanPhoneNumber = phoneNum.replace('+91', ''); // Remove +91 if present
-
+      const cleanPhoneNumber = phoneNum.replace('+91', ''); 
       console.log('cleanPhoneNumber', cleanPhoneNumber);
-
       const encrypted = EncryptText(cleanPhoneNumber);
-      // const response = await GetDataRequest(
-      //   `orders/getCustomerDetailsByNumber?customerPhoneNumber=${encrypted}`,
-      //   null,
-      //   'default',
-      // );
-console.log('getCustomerNameByNumber api :', encrypted);
-        const response = await GetDataRequest(
+
+      const response = await GetDataRequest(
         `ordersNew/getCustomerDetailsByEncryptedNumber?customerPhoneNumber=${encrypted}`,
         null,
         'default',
@@ -429,6 +422,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
       // Don't show error for customer not found - just keep name field empty
       console.log('Customer not found or error fetching customer:', err);
       setName('');
+      handleApiError(err, 'Error fetching customer');
     } finally {
       setIsLoadingCustomer(false);
     }
@@ -629,7 +623,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
     console.log('quantityType', quantityType);
     const quantityError = validateQuantity(qty, quantityType);
     if (quantityError) {
-      setErrors({ ...errors, quantity: quantityError });
+      setErrors({...errors, quantity: quantityError});
       setCalculatedAmount('');
       setAmount('');
       return;
@@ -668,9 +662,9 @@ console.log('getCustomerNameByNumber api :', encrypted);
 
       {/* ✅ KeyboardAvoidingView added */}
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
+        // keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 10}
       >
         <SafeAreaView style={{flex: 1}}>
           {/* Headers */}
@@ -781,7 +775,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
                 labelField="label"
                 valueField="value"
                 placeholder="Select Category Type"
-                placeholderStyle={{ color: '#9CA3AF' }}
+                placeholderStyle={{color: '#9CA3AF'}}
                 value={selectedCategory}
                 dropdownPosition="bottom"
                 onChange={item => {
@@ -789,7 +783,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
 
                   // ✅ clear error immediately when user selects something
                   if (errors.selectedCategory) {
-                    setErrors(prev => ({ ...prev, selectedCategory: '' }));
+                    setErrors(prev => ({...prev, selectedCategory: ''}));
                   }
                 }}
               />
@@ -829,10 +823,10 @@ console.log('getCustomerNameByNumber api :', encrypted);
                     setAmount('');
                     setCalculatedAmount('');
                     if (errors.branch) {
-                      setErrors(prev => ({ ...prev, branch: null }));
+                      setErrors(prev => ({...prev, branch: null}));
                     }
                     // Clear aggregate error when branch changes
-                    setErrors(prev => ({ ...prev, selectedAggregate: null }));
+                    setErrors(prev => ({...prev, selectedAggregate: null}));
                     const selectedBranchData = branchesData?.find(
                       branch => branch.value === item.value,
                     );
@@ -960,12 +954,12 @@ console.log('getCustomerNameByNumber api :', encrypted);
                 labelField="label"
                 valueField="value"
                 placeholder="Select Payment Mode"
-                placeholderStyle={{ color: '#C0C0C0' }}
+                placeholderStyle={{color: '#C0C0C0'}}
                 value={payMode}
                 onChange={item => {
                   setPayMode(item.value);
                   if (errors.payMode) {
-                    setErrors(prev => ({ ...prev, payMode: null }));
+                    setErrors(prev => ({...prev, payMode: null}));
                   }
                 }}
               />
@@ -994,8 +988,8 @@ console.log('getCustomerNameByNumber api :', encrypted);
                   !isBranchSelected
                     ? 'Select branch first'
                     : aggregateTypes.length === 0
-                      ? 'No products were found'
-                      : 'Select Aggregate Type'
+                    ? 'No products were found'
+                    : 'Select Aggregate Type'
                 }
                 placeholderStyle={{
                   color:
@@ -1006,7 +1000,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
                 value={selectedAggregate}
                 onChange={item => {
                   setSelectedAggregate(item.value);
-                  setErrors(prev => ({ ...prev, selectedAggregate: null }));
+                  setErrors(prev => ({...prev, selectedAggregate: null}));
                 }}
                 disable={!isBranchSelected || aggregateTypes.length === 0}
               />
@@ -1030,13 +1024,15 @@ console.log('getCustomerNameByNumber api :', encrypted);
                 style={[
                   styles.input,
                   (errors.quantity || errors.selectedAggregate) &&
-                  styles.inputError, // Show error border for both
+                    styles.inputError, // Show error border for both
                 ]}
                 placeholder={
                   quantityType
-                    ? `Enter quantity in ${quantityType.toUpperCase()} (${QUANTITY_LIMITS[quantityType?.toUpperCase()]?.min || 0
-                    }-${QUANTITY_LIMITS[quantityType?.toUpperCase()]?.max || 0
-                    })`
+                    ? `Enter quantity in ${quantityType.toUpperCase()} (${
+                        QUANTITY_LIMITS[quantityType?.toUpperCase()]?.min || 0
+                      }-${
+                        QUANTITY_LIMITS[quantityType?.toUpperCase()]?.max || 0
+                      })`
                     : 'Enter quantity'
                 }
                 placeholderTextColor="#C0C0C0"
@@ -1108,7 +1104,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
               <Text allowFontScaling={false} style={styles.inputLabel}>
                 Bill Amount
               </Text>
-              <TextInput
+              {/* <TextInput
                 style={styles.input}
                 value={amount}
                 onChangeText={text => {
@@ -1117,8 +1113,40 @@ console.log('getCustomerNameByNumber api :', encrypted);
                 }}
                 keyboardType="numeric"
                 placeholderTextColor="#C0C0C0"
-                editable={false}
-              />
+                editable={true}
+              /> */}
+<TextInput
+  style={styles.input}
+  value={amount}
+  onChangeText={text => {
+    // Remove non-numeric except dot
+    let clean = text.replace(/[^0-9.]/g, "");
+
+    // Allow only one dot
+    clean = clean.replace(/(\..*?)\..*/g, "$1");
+
+    // Limit to two decimals
+    clean = clean.replace(/^(\d+)\.(\d{0,2}).*$/, "$1.$2");
+
+    // Prevent leading zeros like "00", "01", etc (but allow "0." while typing)
+    if (/^0\d/.test(clean)) {
+      clean = clean.replace(/^0+/, "");
+    }
+
+    // Disallow "0", "0.", "0.0", "0.00"
+    if (/^0$/.test(clean) || /^0\.$/.test(clean) || /^0\.\d{0,2}$/.test(clean)) {
+      clean = "";
+    }
+
+    setAmount(clean);
+  }}
+  keyboardType="numeric"
+  placeholderTextColor="#C0C0C0"
+  editable={true}
+/>
+
+
+
               {calculatedAmount !== amount && (
                 <Text
                   allowFontScaling={false}
@@ -1127,6 +1155,7 @@ console.log('getCustomerNameByNumber api :', encrypted);
                 </Text>
               )}
             </View>
+
 
             {/* Submit Button */}
             <TouchableOpacity
@@ -1296,5 +1325,11 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 40,
+  },
+  calculatedAmountText: {
+    color: '#298573',
+    fontSize: 14,
+    marginTop: 4,
+    fontStyle: 'italic',
   },
 });

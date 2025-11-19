@@ -12,7 +12,7 @@ export const handleApiError = async (error, customErrorMessage) => {
     console.log('Status Code:', error.response.status);
 
     const errorMessage =
-      error.response.data?.message || error.response.data?.errorMesssge;
+      error.response.data?.message || error.response.data?.errorMesssge || error.response.data;
 
     // if (error.response.status === 400 && error.response.data.errorMesssge === "Not Authorized" || "NotAuthorized") {
     if (
