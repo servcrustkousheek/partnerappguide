@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, {useEffect, useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -12,29 +12,29 @@ import {
   ImageBackground,
   Alert,
 } from 'react-native';
-import { Dropdown } from 'react-native-element-dropdown';
-import { Calendar } from 'react-native-calendars';
-import { GetDataRequest, PostDataRequest } from '../../Utils/APIKit';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {Dropdown} from 'react-native-element-dropdown';
+import {Calendar} from 'react-native-calendars';
+import {GetDataRequest, PostDataRequest} from '../../Utils/APIKit';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import Loading from '../../Components/Loading';
-import { useDispatch, useSelector } from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import {
   GetBranchesList,
   storeDateRange,
   StoreSelectedBranchId,
 } from '../../Redux/slices/DashboardSlice';
 
-import { logoutSuccess } from '../../Redux/slices/AuthSlice';
+import {logoutSuccess} from '../../Redux/slices/AuthSlice';
 import Card from '../../Components/Card';
 import Container from '../../Components/Container';
 import Button from '../../Components/Button';
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../Utils/Dimensions';
-import { SvgUri } from 'react-native-svg';
+import {SCREEN_HEIGHT, SCREEN_WIDTH} from '../../Utils/Dimensions';
+import {SvgUri} from 'react-native-svg';
 import LinearGradient from 'react-native-linear-gradient';
-import { handleApiError } from '../../ErrorScreens/HandleErrors';
+import {handleApiError} from '../../ErrorScreens/HandleErrors';
 const calculatePercentage = (value, total) => {
   if (!total || total === 0) return '0.0';
   return ((value / total) * 100).toFixed(1);
@@ -42,8 +42,8 @@ const calculatePercentage = (value, total) => {
 
 const DashAggregates = () => {
   const dispatch = useDispatch();
-  const { userDetails, BranchesCount } = useSelector(state => state.Auth);
-  const { branchesList } = useSelector(state => state.Dash);
+  const {userDetails, BranchesCount} = useSelector(state => state.Auth);
+  const {branchesList} = useSelector(state => state.Dash);
   // Add this state variable at the top with your other state declarations
   const [isInitialBranchSetup, setIsInitialBranchSetup] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState({
@@ -103,7 +103,6 @@ const DashAggregates = () => {
     return ((value / total) * 100).toFixed(1);
   };
 
-
   // ---------------------------------------Revenue condition to show the amount
 
   const formatAmount = amount => {
@@ -122,31 +121,30 @@ const DashAggregates = () => {
     }
   };
 
-
   //--------------------------------------------Sales condition added from the old code
   const [salesData, setSalesData] = useState({
     quantitySold: 0,
     vehiclesOnboard: 0,
-    netBanking: { amount: 0, count: 0 },
-    upi: { amount: 0, count: 0 },
-    epod: { amount: 0, count: 0 },
-    pod: { amount: 0, count: 0 },
+    netBanking: {amount: 0, count: 0},
+    upi: {amount: 0, count: 0},
+    epod: {amount: 0, count: 0},
+    pod: {amount: 0, count: 0},
   });
 
   const [directSales, setDirectSales] = useState({
     salesVolume: 0,
-    upi: { amount: 0, count: 0 },
-    epod: { amount: 0, count: 0 },
-    pod: { amount: 0, count: 0 },
-    credit: { amount: 0, count: 0 },
+    upi: {amount: 0, count: 0},
+    epod: {amount: 0, count: 0},
+    pod: {amount: 0, count: 0},
+    credit: {amount: 0, count: 0},
   });
 
   // Add new state for payment mode data
   const [paymentModeData, setPaymentModeData] = useState({
-    netBanking: { amount: 0, count: 0 },
-    upi: { amount: 0, count: 0 },
-    epod: { amount: 0, count: 0 },
-    pod: { amount: 0, count: 0 },
+    netBanking: {amount: 0, count: 0},
+    upi: {amount: 0, count: 0},
+    epod: {amount: 0, count: 0},
+    pod: {amount: 0, count: 0},
   });
 
   const [dashboardDetails, setDashboardDetails] = useState({
@@ -161,8 +159,8 @@ const DashAggregates = () => {
       consumerapp: 0,
     },
     paymentModes: {
-      CREDIT: { amount: 0, count: 0 },
-      PAYONDELIVERY: { amount: 0, count: 0 },
+      CREDIT: {amount: 0, count: 0},
+      PAYONDELIVERY: {amount: 0, count: 0},
     },
     topSellingProducts: {},
     totalQtySoldDS: 0,
@@ -193,13 +191,13 @@ const DashAggregates = () => {
     if (branchesList?.length > 0) {
       console.log('branchesList9090', branchesList);
       const formattedBranches = [
-        { label: 'All', value: null },
+        {label: 'All', value: null},
         ...branchesList
-           .filter(branch => branch.categoryType === "stoneaggregate")
-        .map(branch => ({
-          label: branch.branchName,
-          value: branch.id,
-        })),
+          .filter(branch => branch.categoryType === 'stoneaggregate')
+          .map(branch => ({
+            label: branch.branchName,
+            value: branch.id,
+          })),
       ];
       console.log(
         'branchesList909090======================================================================================',
@@ -301,15 +299,14 @@ const DashAggregates = () => {
         fetchVehiclesSold(),
         fetchDashboardDetails(),
         fetchOrderCountsByPaymentMode(),
-    
       ];
 
       // Only add fetchRewards to apiCalls if user is not an admin
       const isAdmin = userRole?.toLowerCase() === 'admin';
       if (!isAdmin) {
         apiCalls.push(fetchRewards());
-      }else{
-            fetchPaymentDetails() // Add this new API call
+      } else {
+        fetchPaymentDetails(); // Add this new API call
       }
 
       await Promise.all(apiCalls);
@@ -396,7 +393,6 @@ const DashAggregates = () => {
       console.error('Error fetching login response:', error);
     }
   }, [getBranches]);
-
 
   const getBranches = async companyId => {
     if (!companyId) {
@@ -691,18 +687,18 @@ const DashAggregates = () => {
 
           // Update payment mode data for the info grid section
           setPaymentModeData({
-            netBanking: parsedData.OTHERS || { amount: 0, count: 0 },
-            upi: parsedData.UPI || { amount: 0, count: 0 },
-            epod: parsedData.EPOD || { amount: 0, count: 0 },
-            pod: parsedData.PAYONDELIVERY || { amount: 0, count: 0 },
+            netBanking: parsedData.OTHERS || {amount: 0, count: 0},
+            upi: parsedData.UPI || {amount: 0, count: 0},
+            epod: parsedData.EPOD || {amount: 0, count: 0},
+            pod: parsedData.PAYONDELIVERY || {amount: 0, count: 0},
           });
           // Update salesData for consistency
           setSalesData(prevState => ({
             ...prevState,
-            netBanking: parsedData.OTHERS || { amount: 0, count: 0 },
-            upi: parsedData.UPI || { amount: 0, count: 0 },
-            epod: parsedData.EPOD || { amount: 0, count: 0 },
-            pod: parsedData.PAYONDELIVERY || { amount: 0, count: 0 },
+            netBanking: parsedData.OTHERS || {amount: 0, count: 0},
+            upi: parsedData.UPI || {amount: 0, count: 0},
+            epod: parsedData.EPOD || {amount: 0, count: 0},
+            pod: parsedData.PAYONDELIVERY || {amount: 0, count: 0},
           }));
         }
       }
@@ -831,7 +827,7 @@ const DashAggregates = () => {
         style={{ width: '100%', height: '100%' }}
         resizeMode="stretch"> */}
 
-      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{ flex: 1 }}>
+      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{flex: 1}}>
         {loading && <Loading />}
         {/*-------------------------------------top branchselector code---------------------------------------------  */}
         {/* date and day selector */}
@@ -878,14 +874,14 @@ const DashAggregates = () => {
               }
               height={16}
               width={16}
-            // style={{ backgroundColor: "red",marginRight:5 }}
+              // style={{ backgroundColor: "red",marginRight:5 }}
             />
           </TouchableOpacity>
           {/* </View> */}
         </View>
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={{ paddingBottom: 100 }}
+          contentContainerStyle={{paddingBottom: 100}}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -912,7 +908,7 @@ const DashAggregates = () => {
                 }}>
                 <View
                   style={styles.imagebutton}
-                // onPress={() => Alert.alert('Image  pressed!')}
+                  // onPress={() => Alert.alert('Image  pressed!')}
                 >
                   <SvgUri
                     uri={
@@ -966,13 +962,13 @@ const DashAggregates = () => {
                 name: 'DELIVERED',
                 icon: 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/delivered.svg',
               },
-            ].map(({ label, value, color, image, path, name, icon }) => (
+            ].map(({label, value, color, image, path, name, icon}) => (
               <Card
                 key={label}
                 bgColor={color}
                 height={130}
                 width={SCREEN_WIDTH / 2.2}
-                onPress={() => navigation.navigate(path, { name: name })}>
+                onPress={() => navigation.navigate(path, {name: name})}>
                 <View style={styles.statCardContent}>
                   <View style={styles.statHeader}>
                     <SvgUri uri={icon} height={42} width={42} />
@@ -1084,7 +1080,7 @@ const DashAggregates = () => {
           {!showRewards && (
             <>
               {/* Cancellation Stats */}
-              <View style={{ paddingHorizontal: 15 }}>
+              <View style={{paddingHorizontal: 15}}>
                 <Container
                   bgColor="#FFE0E0"
                   height={230}
@@ -1092,7 +1088,7 @@ const DashAggregates = () => {
                   disabled={true}>
                   <View style={styles.cancellationContent}>
                     {/* Small Container */}
-                    <View style={{ marginVertical: -5 }}>
+                    <View style={{marginVertical: -5}}>
                       <Container bgColor="#FF9D89" height={50} disabled={true}>
                         <View style={styles.cancellationHeader}>
                           <Text style={styles.cancellationTitle}>
@@ -1122,8 +1118,8 @@ const DashAggregates = () => {
                         label: 'Cancelled by Servcrust',
                         value: orderCounts.CANCELLEDBYSERVCRUST,
                       },
-                      { label: 'UnPaid', value: orderCounts.UNPAID },
-                    ].map(({ label, value }) => (
+                      {label: 'UnPaid', value: orderCounts.UNPAID},
+                    ].map(({label, value}) => (
                       <View key={label} style={styles.cancellationRow}>
                         <Text style={styles.cancellationText}>{label}</Text>
                         <Text style={styles.cancellationText}>{value}</Text>
@@ -1141,8 +1137,9 @@ const DashAggregates = () => {
                         padding: 10,
                         borderBottomEndRadius: 12,
                         borderBottomStartRadius: 12,
-                        // backgroundColor: "#FFE0E0"
-                        backgroundColor: 'transparent',
+                        backgroundColor: "#FFE0E0"
+                        // backgroundColor: 'transparent',
+                        // backgroundColor:"red"
                       }}>
                       <Text>View all</Text>
                     </TouchableOpacity>
@@ -1152,7 +1149,7 @@ const DashAggregates = () => {
 
               {/*---------------------------------REVENUE CARDS-----------------------------------------*/}
               {/* Revenue Section */}
-              <View style={{ paddingHorizontal: 15 }}>
+              <View style={{paddingHorizontal: 15}}>
                 <Container
                   height={250}
                   style={styles.largeContainer}
@@ -1213,7 +1210,7 @@ const DashAggregates = () => {
                         width={SCREEN_WIDTH / 2.3}
                         disabled={true}>
                         <View style={styles.revenueCardContent1}>
-                          <View style={{ marginRight: 5 }}>
+                          <View style={{marginRight: 5}}>
                             <SvgUri
                               uri={
                                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/payment%20Received.svg'
@@ -1232,6 +1229,8 @@ const DashAggregates = () => {
                           </View>
                         </View>
                       </Card>
+
+
                       <TouchableOpacity
                         onPress={() =>
                           navigation.navigate('Paymentdue', {
@@ -1245,7 +1244,7 @@ const DashAggregates = () => {
                           width={SCREEN_WIDTH / 2.3}
                           disabled={true}>
                           <View style={styles.revenueCardContent1}>
-                            <View style={{ marginRight: 5 }}>
+                            <View style={{marginRight: 5}}>
                               <SvgUri
                                 uri={
                                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Payment%20Due.svg'
@@ -1269,20 +1268,21 @@ const DashAggregates = () => {
                               height={20}
                               width={20}
                               style={{
-
-                                transform: [{ rotate: '180deg' }],
+                                transform: [{rotate: '180deg'}],
                               }}
                             />
                           </View>
                         </Card>
                       </TouchableOpacity>
+
+                      
                     </View>
                   </View>
                 </Container>
               </View>
 
               {/*--------------------------------------- Sales Tabs----------------------------------------------------- */}
-              <View style={{ paddingHorizontal: 0 }}>
+              <View style={{paddingHorizontal: 0}}>
                 <View style={styles.tabContainer}>
                   <Button
                     bgColor={activeTab === 'online' ? '#0A858F' : 'transparent'}
@@ -1325,11 +1325,11 @@ const DashAggregates = () => {
               {/* Sales Data */}
 
               {/*------------------------------OLD CODE-----------------------------------------------------------------------  */}
-              <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{justifyContent: 'center', alignItems: 'center'}}>
                 {activeTab === 'online' ? (
                   <View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1349,7 +1349,7 @@ const DashAggregates = () => {
                                 Quantity Sold in Tons
                               </Text>
                             </View>
-                            <View style={{ paddingHorizontal: 0 }}>
+                            <View style={{paddingHorizontal: 0}}>
                               <Text style={styles.infoValue}>
                                 {salesData.quantitySold}
                               </Text>
@@ -1359,7 +1359,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1370,7 +1370,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>
                                 Vehicle Onboard
                               </Text>
@@ -1385,7 +1385,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1396,7 +1396,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>UPI</Text>
                             </View>
                             <View>
@@ -1410,7 +1410,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1421,7 +1421,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>Net Banking</Text>
                             </View>
                             <View>
@@ -1436,7 +1436,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1447,7 +1447,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>EPOD</Text>
                             </View>
                             <View>
@@ -1461,7 +1461,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1472,7 +1472,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>POD</Text>
                             </View>
                             <View>
@@ -1489,7 +1489,7 @@ const DashAggregates = () => {
                 ) : (
                   <View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1500,7 +1500,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>Sales Volume</Text>
                             </View>
                             <View>
@@ -1514,7 +1514,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1525,7 +1525,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>UPI</Text>
                             </View>
                             <View>
@@ -1541,7 +1541,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1552,7 +1552,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>EPOD</Text>
                             </View>
                             <View>
@@ -1568,7 +1568,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1579,7 +1579,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>POD</Text>
                             </View>
                             <View>
@@ -1596,7 +1596,7 @@ const DashAggregates = () => {
                       </Container>
                     </View>
                     <View
-                      style={{ justifyContent: 'center', alignItems: 'center' }}>
+                      style={{justifyContent: 'center', alignItems: 'center'}}>
                       <Container height={70} bgColor="white" disabled={true}>
                         <View style={styles.salesDataRow}>
                           <SvgUri
@@ -1607,7 +1607,7 @@ const DashAggregates = () => {
                             width={42}
                           />
                           <View style={styles.salesDataInfo}>
-                            <View style={{ paddingHorizontal: 15 }}>
+                            <View style={{paddingHorizontal: 15}}>
                               <Text style={styles.infoLabel}>Credit</Text>
                             </View>
                             <View>
@@ -1684,7 +1684,7 @@ const DashAggregates = () => {
                       paddingHorizontal: 20,
                     }}>
                     <Text
-                      style={{ fontWeight: '500', color: 'white', fontSize: 24 }}>
+                      style={{fontWeight: '500', color: 'white', fontSize: 24}}>
                       Rewards
                     </Text>
                     <SvgUri

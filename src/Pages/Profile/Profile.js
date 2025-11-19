@@ -82,7 +82,7 @@ const Profile = () => {
         animated
       />
       <SafeAreaView>
-        <Pressable
+        <TouchableOpacity
           style={styles.container}
           onPress={() => navigation.navigate('footer')}>
           <SvgUri
@@ -92,7 +92,7 @@ const Profile = () => {
             height={28}
             width={28}
           />
-        </Pressable>
+        </TouchableOpacity>
       </SafeAreaView>
 
       <View style={styles.bottomsSheet}>

@@ -383,7 +383,7 @@ const AddSales = () => {
   const fetchCustomerByPhoneNumber = async phoneNum => {
     setIsLoadingCustomer(true);
     try {
-      const cleanPhoneNumber = phoneNum.replace('+91', ''); 
+      const cleanPhoneNumber = phoneNum.replace('+91', '');
       console.log('cleanPhoneNumber', cleanPhoneNumber);
       const encrypted = EncryptText(cleanPhoneNumber);
 
@@ -417,6 +417,10 @@ const AddSales = () => {
           response.status,
         );
         setCustomerType('New');
+        setName('');
+        setGstNumber('');
+        setCompanyName('');
+        setSelectedCategory('');
       }
     } catch (err) {
       // Don't show error for customer not found - just keep name field empty
@@ -1115,37 +1119,39 @@ const AddSales = () => {
                 placeholderTextColor="#C0C0C0"
                 editable={true}
               /> */}
-<TextInput
-  style={styles.input}
-  value={amount}
-  onChangeText={text => {
-    // Remove non-numeric except dot
-    let clean = text.replace(/[^0-9.]/g, "");
+              <TextInput
+                style={styles.input}
+                value={amount}
+                onChangeText={text => {
+                  // Remove non-numeric except dot
+                  let clean = text.replace(/[^0-9.]/g, '');
 
-    // Allow only one dot
-    clean = clean.replace(/(\..*?)\..*/g, "$1");
+                  // Allow only one dot
+                  clean = clean.replace(/(\..*?)\..*/g, '$1');
 
-    // Limit to two decimals
-    clean = clean.replace(/^(\d+)\.(\d{0,2}).*$/, "$1.$2");
+                  // Limit to two decimals
+                  clean = clean.replace(/^(\d+)\.(\d{0,2}).*$/, '$1.$2');
 
-    // Prevent leading zeros like "00", "01", etc (but allow "0." while typing)
-    if (/^0\d/.test(clean)) {
-      clean = clean.replace(/^0+/, "");
-    }
+                  // Prevent leading zeros like "00", "01", etc (but allow "0." while typing)
+                  if (/^0\d/.test(clean)) {
+                    clean = clean.replace(/^0+/, '');
+                  }
 
-    // Disallow "0", "0.", "0.0", "0.00"
-    if (/^0$/.test(clean) || /^0\.$/.test(clean) || /^0\.\d{0,2}$/.test(clean)) {
-      clean = "";
-    }
+                  // Disallow "0", "0.", "0.0", "0.00"
+                  if (
+                    /^0$/.test(clean) ||
+                    /^0\.$/.test(clean) ||
+                    /^0\.\d{0,2}$/.test(clean)
+                  ) {
+                    clean = '';
+                  }
 
-    setAmount(clean);
-  }}
-  keyboardType="numeric"
-  placeholderTextColor="#C0C0C0"
-  editable={true}
-/>
-
-
+                  setAmount(clean);
+                }}
+                keyboardType="numeric"
+                placeholderTextColor="#C0C0C0"
+                editable={true}
+              />
 
               {calculatedAmount !== amount && (
                 <Text
@@ -1155,7 +1161,6 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
 
             {/* Submit Button */}
             <TouchableOpacity
