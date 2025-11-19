@@ -143,11 +143,22 @@ const ConfirmedIndiviualOrder = props => {
             {load ? (
               <ActivityIndicator size={24} color={'#000000'} />
             ) : (
-              <SvgUri
-                uri={
-                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg'
-                }
-              />
+              // <SvgUri
+              //   uri={
+              //     'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg'
+              //   }
+              // />
+
+              <>
+                {SingleOrderDetails?.tripDetails?.length > 0 ? (
+                  SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                  'THIRDPARTY' ? (
+                    <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Vector.svg" />
+                  ) : (
+                    <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg" />
+                  )
+                ) : null}
+              </>
             )}
           </TouchableOpacity>
         </View>
@@ -328,11 +339,27 @@ const ConfirmedIndiviualOrder = props => {
       )}
 
       <BottomSheet ref={OpenAddTripBottomSheetModalRef}>
-        <AddTrip
+        {/* <AddTrip
           title={
             SingleOrderDetails?.tripDetails?.length > 0
               ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
                 SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ? 'Edit Trip'
+                : 'Add Trip'
+              : 'Add Trip'
+          }
+        /> */}
+
+        <AddTrip
+          title={
+            SingleOrderDetails?.tripDetails?.length > 0
+              ? // First check THIRD PARTY
+                SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                'THIRDPARTY'
+                ? 'View Details'
+                : // Otherwise Edit or Add
+                SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
                 ? 'Edit Trip'
                 : 'Add Trip'
               : 'Add Trip'

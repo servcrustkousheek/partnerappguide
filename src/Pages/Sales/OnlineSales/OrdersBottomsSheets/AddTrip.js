@@ -15,6 +15,7 @@ import {Formik} from 'formik';
 import * as Yup from 'yup';
 import {Dropdown} from 'react-native-element-dropdown';
 import {useDispatch, useSelector} from 'react-redux';
+import {useNavigation} from '@react-navigation/native';
 import {GetDataRequest} from '../../../../Utils/APIKit';
 import Button from '../../../../Components/Button';
 import {SCREEN_WIDTH} from '../../../../Utils/Dimensions';
@@ -31,6 +32,7 @@ import {SvgUri} from 'react-native-svg';
 import CalendarModal from '../../../Profile/CalendarModal';
 import CustomCalendar from '../../../../Components/CustomCalender';
 import {getCurrentDate} from '../../../../Utils/GetTime';
+import {useBottomSheetModal} from '@gorhom/bottom-sheet';
 
 // Updated validation schema to match AddTripModal's validation logic
 const validationSchema = Yup.object().shape({
@@ -64,11 +66,13 @@ const validationSchema = Yup.object().shape({
 
 const AddTrip = ({title}) => {
   const dispatch = useDispatch();
+  const navigation = useNavigation();
   const {SingleOrderDetails, GetVehicles} = useSelector(state => state.Sale);
   const [load, setLoad] = useState(false);
   const SuccessBottomSheetRef = useRef(null);
   const FailedBottomSheetRef = useRef(null);
   const scrollViewRef = useRef(null);
+  const {dismiss, dismissAll} = useBottomSheetModal();
 
   const [tripDetails, setTripDetails] = useState({
     orderId: SingleOrderDetails?.id,
@@ -129,8 +133,18 @@ const AddTrip = ({title}) => {
   }, [GetVehicles, tripDetails.quantityValue]);
 
   useEffect(() => {
-    const value = SingleOrderDetails?.tripDetails?.[0]?.logExtRequested;
-    setIsLogisticsRequested(value?.toUpperCase() === 'YES');
+    if (SingleOrderDetails?.tripDetails.length > 0) {
+      const value = SingleOrderDetails?.tripDetails?.[0]?.logExtRequested;
+      const value2 =
+        SingleOrderDetails?.tripDetails?.[0]?.logisticsDeliveredBy?.toUpperCase();
+      console.log('value2', value2);
+      console.log('value', value);
+      setIsLogisticsRequested(
+        value?.toUpperCase() === 'YES' || value2 === 'SELF',
+      );
+    }
+
+    console.log('isLogisticsRequested', isLogisticsRequested);
   }, [SingleOrderDetails]);
 
   // Improved driver status check with error handling from AddTripModal
@@ -252,26 +266,19 @@ const AddTrip = ({title}) => {
 
         console.log('API RESPONSE on self delivery =>', response);
       } else {
-        console.log('payload 248', {
-          orderId: tripDetails?.orderId,
-          expectedDispatchDate: expDisData,
-          pickupDate: formattedDate,
-          pickupTime: formattedTime,
-          quantity: tripDetails?.vehicleType,
-        }),
-          (response = await dispatch(
-            AddTripDetails(
-              'RequestThirdPartyLogistics',
-              {
-                orderId: tripDetails?.orderId,
-                expectedDispatchDate: expDisData,
-                pickupDate: formattedDate,
-                quantity: tripDetails?.vehicleType,
-                // pickupTime: formattedTime,
-              },
-              'logistic',
-            ),
-          ));
+        response = await dispatch(
+          AddTripDetails(
+            'RequestThirdPartyLogistics',
+            {
+              orderId: tripDetails?.orderId,
+              expectedDispatchDate: expDisData,
+              pickupDate: formattedDate,
+              quantity: tripDetails?.vehicleType,
+              // pickupTime: formattedTime,
+            },
+            'logistic',
+          ),
+        );
       }
 
       console.log('API RESPONSE line 268', {response});
@@ -283,12 +290,10 @@ const AddTrip = ({title}) => {
       if (isSuccess) {
         setLoad(false);
         SuccessBottomSheetRef.current?.present();
-      } else {
-        setLoad(false);
-        FailedBottomSheetRef.current?.present();
       }
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error 299:', error);
+      handleApiError(error, 'Error fetching aggregate types');
       setLoad(false);
       FailedBottomSheetRef.current?.present();
     }
@@ -375,10 +380,7 @@ const AddTrip = ({title}) => {
 
   useEffect(() => {
     if (!tripDetails || !tripDetails.expectedDispatchDate) return;
-
     const expectedDispatchDate = tripDetails.expectedDispatchDate;
-    console.log('🟢 expectedDispatchDate from backend:', expectedDispatchDate);
-
     const parseBackendDate = dateStr => {
       if (!dateStr) return null;
       const [day, month, year] = dateStr.split('/');
@@ -400,9 +402,9 @@ const AddTrip = ({title}) => {
     tomorrow.setDate(today.getDate() + 1);
     tomorrow.setHours(0, 0, 0, 0);
 
-    console.log('📅 Today:', getLocalISODate(today));
-    console.log('📅 Tomorrow:', getLocalISODate(tomorrow));
-    console.log('📅 Backend:', getLocalISODate(backendDateObj));
+    // console.log('📅 Today:', getLocalISODate(today));
+    // console.log('📅 Tomorrow:', getLocalISODate(tomorrow));
+    // console.log('📅 Backend:', getLocalISODate(backendDateObj));
 
     const diffDays = Math.floor(
       (backendDateObj - today) / (1000 * 60 * 60 * 24),
@@ -431,52 +433,17 @@ const AddTrip = ({title}) => {
       return;
     }
 
-    const selectedStart = new Date(tempRange.startDate);
-    const selectedEnd = tempRange?.endDate
-      ? new Date(tempRange.endDate)
-      : selectedStart;
-
-    const expectedDispatchDate = tripDetails?.expectedDispatchDate;
-    const parseBackendDate = dateStr => {
-      if (!dateStr) return null;
-      const [day, month, year] = dateStr.split('/');
-      const parsed = new Date(`${year}-${month}-${day}T00:00:00`);
-      return isNaN(parsed) ? null : parsed;
+    const finalRange = {
+      startDate: tempRange.startDate,
+      endDate: tempRange.endDate || tempRange.startDate,
     };
 
-    const backendLimit = parseBackendDate(expectedDispatchDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const formattedRange =
+      finalRange.startDate === finalRange.endDate
+        ? finalRange.startDate
+        : `${finalRange.startDate} to ${finalRange.endDate}`;
 
-    // console.log('✅ Backend limit:', backendLimit);
-
-    if (
-      backendLimit &&
-      selectedStart >= today &&
-      selectedEnd <= backendLimit &&
-      selectedStart <= selectedEnd
-    ) {
-      const finalRange = {
-        startDate: tempRange.startDate,
-        endDate: tempRange.endDate || tempRange.startDate,
-      };
-
-      const formattedRange =
-        finalRange.startDate === finalRange.endDate
-          ? finalRange.startDate
-          : `${finalRange.startDate} to ${finalRange.endDate}`;
-
-      setSelectedDate(formattedRange);
-      // console.log('✅ Final Selected Range:', finalRange);
-    } else {
-      Alert.alert(
-        'Invalid Date',
-        `Please select a date between ${getLocalISODate(
-          today,
-        )} and ${expectedDispatchDate}.`,
-      );
-    }
-
+    setSelectedDate(formattedRange);
     setCalenderVisible(false);
   };
 
@@ -500,6 +467,7 @@ const AddTrip = ({title}) => {
   };
 
   const formattedDate = formatDateForBackend(selectedDate);
+
   const expDisData = formatDateForBackend(tripDetails?.expectedDispatchDate);
 
   // Convert backend time string into a Date and add 1 hour
@@ -610,6 +578,10 @@ const AddTrip = ({title}) => {
     }
   };
 
+  const handleClose = () => {
+    dismiss();
+  };
+
   return (
     <>
       <KeyboardAvoidingView
@@ -621,321 +593,326 @@ const AddTrip = ({title}) => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollViewContent}
           keyboardShouldPersistTaps="handled">
-          <Formik
-            initialValues={tripDetails}
-            validationSchema={validationSchema}
-            onSubmit={values => {
-              console.log('SUBMIT FIRED', values);
-              if (
-                SingleOrderDetails?.tripDetails?.length > 0 &&
-                SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
-                SingleOrderDetails?.tripDetails[0]?.driverContactNumber
-              ) {
-                console.log('Updating trip');
-                handleUpdateTrip(values);
-              } else {
-                console.log('Adding trip');
-                handleAddTrip(values);
-              }
-            }}>
-            {({
-              handleChange,
-              handleBlur,
-              handleSubmit,
-              values,
-              errors,
-              touched,
-              setFieldValue,
-            }) => (
-              <>
-                <View
-                  style={{
-                    borderBottomWidth: 1.5,
-                    borderBottomColor: '#E5E5E5',
-                    paddingHorizontal: 20,
-                  }}>
-                  <Text allowFontScaling={false} style={styles.title}>
-                    {title}
-                  </Text>
-                </View>
-
-                <View style={styles.container}>
-                  <View>
-                    <Text allowFontScaling={false} style={styles.label}>
-                      {' '}
-                      Delivery Type
+          {title?.toLowerCase() !== 'view details' ? (
+            <Formik
+              initialValues={tripDetails}
+              validationSchema={validationSchema}
+              onSubmit={values => {
+                console.log('SUBMIT FIRED', values);
+                if (
+                  SingleOrderDetails?.tripDetails?.length > 0 &&
+                  SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ) {
+                  console.log('Updating trip');
+                  handleUpdateTrip(values);
+                } else {
+                  console.log('Adding trip');
+                  handleAddTrip(values);
+                }
+              }}>
+              {({
+                handleChange,
+                handleBlur,
+                handleSubmit,
+                values,
+                errors,
+                touched,
+                setFieldValue,
+              }) => (
+                <>
+                  <View
+                    style={{
+                      borderBottomWidth: 1.5,
+                      borderBottomColor: '#E5E5E5',
+                      paddingHorizontal: 20,
+                    }}>
+                    <Text allowFontScaling={false} style={styles.title}>
+                      {title}
                     </Text>
-                    <View style={styles.deliveryTypeContainer}>
-                      {/*  Self */}
-                      <TouchableOpacity
-                        style={[
-                          styles.button,
-                          values.deliveryType === 'Self' && styles.activeButton,
-                        ]}
-                        onPress={() => {
-                          setFieldValue('deliveryType', 'Self');
-                          setFieldValue('expectedDispatchDate', '');
-                          setFieldValue('pickupDate', '');
-                          setFieldValue('requestedDispatchDate', '');
-                        }}>
-                        <View
-                          style={[
-                            styles.radioCircle,
-                            {
-                              borderColor:
-                                values.deliveryType === 'Self'
-                                  ? '#00796b'
-                                  : '#b3b6b6',
-                            },
-                          ]}>
-                          {values.deliveryType === 'Self' && (
-                            <View style={styles.selectedRb} />
-                          )}
-                        </View>
-                        <Text
-                          allowFontScaling={false}
-                          style={[
-                            styles.buttonText,
-                            values.deliveryType === 'Self',
-                          ]}>
-                          Self
-                        </Text>
-                      </TouchableOpacity>
-
-                      {/*  ServCrustLogistics */}
-                      <TouchableOpacity
-                        disabled={isLogisticsRequested}
-                        style={[
-                          styles.button,
-                          values.deliveryType === 'ServCrustLogistics',
-                        ]}
-                        onPress={() => {
-                          setFieldValue('deliveryType', 'ServCrustLogistics');
-                          setFieldValue('driverName', '');
-                          setFieldValue('driverContactNumber', '');
-                          setFieldValue('vehicleNumber', '');
-                        }}>
-                        <View
-                          style={[
-                            styles.radioCircle,
-                            {
-                              borderColor:
-                                values.deliveryType === 'ServCrustLogistics'
-                                  ? '#00796b'
-                                  : '#b3b6b6',
-                            },
-                          ]}>
-                          {values.deliveryType === 'ServCrustLogistics' && (
-                            <View style={styles.selectedRb} />
-                          )}
-                        </View>
-                        <Text
-                          allowFontScaling={false}
-                          style={[
-                            styles.buttonText,
-                            {
-                              color: isLogisticsRequested
-                                ? '#818581ff'
-                                : 'black',
-                              fontWeight: isLogisticsRequested ? '300' : '500',
-                            },
-                            values.deliveryType === 'ServCrustLogistics',
-                          ]}>
-                          ServCrustLogistics
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
                   </View>
 
-                  {values.deliveryType === 'Self' ? (
+                  <View style={styles.container}>
                     <View>
-                      <View style={{marginVertical: 10}}>
-                        <Text allowFontScaling={false} style={styles.label}>
-                          Order ID
-                        </Text>
-                        <View
-                          style={[styles.input, {justifyContent: 'center'}]}>
-                          <Text allowFontScaling={false}>
-                            {SingleOrderDetails?.id || 'N/A'}
-                          </Text>
-                        </View>
-                      </View>
-                      {/* Tyre Type Display (Read-only) */}
-                      {GetVehicles?.length > 0 ? (
-                        <>
-                          <Text allowFontScaling={false} style={styles.label}>
-                            Tyre Type
-                          </Text>
-                          <TextInput
-                            placeholder="Tyre Type"
-                            value={displayTyreType}
-                            editable={false}
-                            style={styles.input}
-                          />
-                        </>
-                      ) : null}
-                      {/* Vehicle Selection Dropdown */}
                       <Text allowFontScaling={false} style={styles.label}>
-                        Select Vehicle*
+                        {' '}
+                        Delivery Type
                       </Text>
-                      <Dropdown
-                        style={[
-                          styles.dropdown,
-                          touched.vehicleNumber &&
-                            errors.vehicleNumber &&
-                            styles.inputError,
-                        ]}
-                        placeholderStyle={{fontSize: 16}}
-                        selectedTextStyle={{fontSize: 16}}
-                        inputSearchStyle={{fontSize: 16}}
-                        data={filteredVehicles}
-                        search
-                        maxHeight={300}
-                        labelField="vehicleNo"
-                        valueField="vehicleNo"
-                        placeholder="Select vehicle"
-                        searchPlaceholder="Search..."
-                        value={values.vehicleNumber}
-                        onChange={item => {
-                          setFieldValue('vehicleNumber', item.vehicleNo);
-                          setTripDetails({
-                            ...tripDetails,
-                            vehicleNumber: item.vehicleNo,
-                            vehicleId: item?.id,
-                          });
-                        }}
-                      />
-                      {touched.vehicleNumber && errors.vehicleNumber && (
-                        <Text allowFontScaling={false} style={styles.error}>
-                          {errors.vehicleNumber}
-                        </Text>
-                      )}
-                      {filteredVehicles?.length === 0 && (
-                        <Text allowFontScaling={false} style={styles.error}>
-                          No vehicles available for this quantity
-                        </Text>
-                      )}
-
-                      {/* Delivery Charge */}
-                      <Text allowFontScaling={false} style={styles.label}>
-                        Delivery Charge*
-                      </Text>
-                      <TextInput
-                        placeholder="Delivery Charge"
-                        keyboardType="numeric"
-                        value={tripDetails?.deliveryCharge + ''}
-                        onChangeText={handleChange('deliveryCharge')}
-                        onBlur={handleBlur('deliveryCharge')}
-                        editable={false}
-                        style={styles.input}
-                      />
-
-                      {/* Driver Name */}
-                      <Text allowFontScaling={false} style={styles.label}>
-                        Driver Name*
-                      </Text>
-                      <TextInput
-                        placeholder="Enter driver name"
-                        placeholderTextColor="#969191ff"
-                        value={values.driverName}
-                        onChangeText={handleChange('driverName')}
-                        onBlur={handleBlur('driverName')}
-                        onFocus={() => handleInputFocus(400)} // Adjust this value based on your layout
-                        style={[
-                          styles.input,
-                          touched.driverName &&
-                            errors.driverName &&
-                            styles.inputError,
-                        ]}
-                      />
-                      {touched.driverName && errors.driverName && (
-                        <Text allowFontScaling={false} style={styles.error}>
-                          {errors.driverName}
-                        </Text>
-                      )}
-
-                      {/* Driver Number */}
-                      <Text allowFontScaling={false} style={styles.label}>
-                        Driver Phone Number*
-                      </Text>
-                      <TextInput
-                        placeholder="Enter 10-digit phone number"
-                        placeholderTextColor="#969191ff"
-                        keyboardType="phone-pad"
-                        value={values.driverContactNumber}
-                        maxLength={10}
-                        onFocus={() => handleInputFocus(500)} // Adjust this value based on your layout
-                        onChangeText={text => {
-                          // Allow only numbers
-                          const filteredText = text.replace(/[^0-9]/g, '');
-                          handleChange('driverContactNumber')(filteredText);
-
-                          if (filteredText.length === 10) {
-                            checkDriverStatus(filteredText);
-                          } else {
-                            setDriverStatusMessage('');
-                            setDriverStatusType('');
-                          }
-                        }}
-                        onBlur={handleBlur('driverContactNumber')}
-                        style={[
-                          styles.input,
-                          touched.driverContactNumber &&
-                            errors.driverContactNumber &&
-                            styles.inputError,
-                          driverStatusType === 'error' && styles.inputError,
-                          driverStatusType === 'success' && styles.inputSuccess,
-                        ]}
-                      />
-                      {touched.driverContactNumber &&
-                        errors.driverContactNumber && (
-                          <Text allowFontScaling={false} style={styles.error}>
-                            {errors.driverContactNumber}
-                          </Text>
-                        )}
-
-                      {loading ? (
-                        <ActivityIndicator
-                          style={styles.statusIndicator}
-                          size="small"
-                          color="#0000ff"
-                        />
-                      ) : (
-                        driverStatusMessage && (
+                      <View style={styles.deliveryTypeContainer}>
+                        {/*  Self */}
+                        <TouchableOpacity
+                          style={[
+                            styles.button,
+                            values.deliveryType === 'Self' &&
+                              styles.activeButton,
+                          ]}
+                          onPress={() => {
+                            setFieldValue('deliveryType', 'Self');
+                            setFieldValue('expectedDispatchDate', '');
+                            setFieldValue('pickupDate', '');
+                            setFieldValue('requestedDispatchDate', '');
+                          }}>
+                          <View
+                            style={[
+                              styles.radioCircle,
+                              {
+                                borderColor:
+                                  values.deliveryType === 'Self'
+                                    ? '#00796b'
+                                    : '#b3b6b6',
+                              },
+                            ]}>
+                            {values.deliveryType === 'Self' && (
+                              <View style={styles.selectedRb} />
+                            )}
+                          </View>
                           <Text
                             allowFontScaling={false}
                             style={[
-                              styles.driverStatus,
+                              styles.buttonText,
+                              values.deliveryType === 'Self',
+                            ]}>
+                            Self
+                          </Text>
+                        </TouchableOpacity>
+
+                        {/*  ServCrustLogistics */}
+                        <TouchableOpacity
+                          disabled={isLogisticsRequested}
+                          style={[
+                            styles.button,
+                            values.deliveryType === 'ServCrustLogistics',
+                          ]}
+                          onPress={() => {
+                            setFieldValue('deliveryType', 'ServCrustLogistics');
+                            setFieldValue('driverName', '');
+                            setFieldValue('driverContactNumber', '');
+                            setFieldValue('vehicleNumber', '');
+                          }}>
+                          <View
+                            style={[
+                              styles.radioCircle,
                               {
-                                color:
-                                  driverStatusType === 'error'
-                                    ? '#FF3B30'
-                                    : '#34C759',
+                                borderColor:
+                                  values.deliveryType === 'ServCrustLogistics'
+                                    ? '#00796b'
+                                    : '#b3b6b6',
                               },
                             ]}>
-                            {driverStatusMessage}
+                            {values.deliveryType === 'ServCrustLogistics' && (
+                              <View style={styles.selectedRb} />
+                            )}
+                          </View>
+                          <Text
+                            allowFontScaling={false}
+                            style={[
+                              styles.buttonText,
+                              {
+                                color: isLogisticsRequested
+                                  ? '#818581ff'
+                                  : 'black',
+                                fontWeight: isLogisticsRequested
+                                  ? '300'
+                                  : '500',
+                              },
+                              values.deliveryType === 'ServCrustLogistics',
+                            ]}>
+                            ServCrustLogistics
                           </Text>
-                        )
-                      )}
+                        </TouchableOpacity>
+                      </View>
                     </View>
-                  ) : (
-                    <View>
-                      <View style={{marginVertical: 10}}>
-                        <Text allowFontScaling={false} style={styles.label}>
-                          Expected Dispatch Date
-                        </Text>
-                        <View
-                          style={[
-                            styles.inputDate,
-                            {
-                              justifyContent: 'space-between',
-                              flexDirection: 'row',
-                            },
-                          ]}>
-                          <Text allowFontScaling={false}>
-                            {formatDate(expDisData)}
+
+                    {values.deliveryType === 'Self' ? (
+                      <View>
+                        <View style={{marginVertical: 10}}>
+                          <Text allowFontScaling={false} style={styles.label}>
+                            Order ID
                           </Text>
-                          {/* <TouchableOpacity>
+                          <View
+                            style={[styles.input, {justifyContent: 'center'}]}>
+                            <Text allowFontScaling={false}>
+                              {SingleOrderDetails?.id || 'N/A'}
+                            </Text>
+                          </View>
+                        </View>
+                        {/* Tyre Type Display (Read-only) */}
+                        {GetVehicles?.length > 0 ? (
+                          <>
+                            <Text allowFontScaling={false} style={styles.label}>
+                              Tyre Type
+                            </Text>
+                            <TextInput
+                              placeholder="Tyre Type"
+                              value={displayTyreType}
+                              editable={false}
+                              style={styles.input}
+                            />
+                          </>
+                        ) : null}
+                        {/* Vehicle Selection Dropdown */}
+                        <Text allowFontScaling={false} style={styles.label}>
+                          Select Vehicle*
+                        </Text>
+                        <Dropdown
+                          style={[
+                            styles.dropdown,
+                            touched.vehicleNumber &&
+                              errors.vehicleNumber &&
+                              styles.inputError,
+                          ]}
+                          placeholderStyle={{fontSize: 16}}
+                          selectedTextStyle={{fontSize: 16}}
+                          inputSearchStyle={{fontSize: 16}}
+                          data={filteredVehicles}
+                          search
+                          maxHeight={300}
+                          labelField="vehicleNo"
+                          valueField="vehicleNo"
+                          placeholder="Select vehicle"
+                          searchPlaceholder="Search..."
+                          value={values.vehicleNumber}
+                          onChange={item => {
+                            setFieldValue('vehicleNumber', item.vehicleNo);
+                            setTripDetails({
+                              ...tripDetails,
+                              vehicleNumber: item.vehicleNo,
+                              vehicleId: item?.id,
+                            });
+                          }}
+                        />
+                        {touched.vehicleNumber && errors.vehicleNumber && (
+                          <Text allowFontScaling={false} style={styles.error}>
+                            {errors.vehicleNumber}
+                          </Text>
+                        )}
+                        {filteredVehicles?.length === 0 && (
+                          <Text allowFontScaling={false} style={styles.error}>
+                            No vehicles available for this quantity
+                          </Text>
+                        )}
+
+                        {/* Delivery Charge */}
+                        <Text allowFontScaling={false} style={styles.label}>
+                          Delivery Charge*
+                        </Text>
+                        <TextInput
+                          placeholder="Delivery Charge"
+                          keyboardType="numeric"
+                          value={tripDetails?.deliveryCharge + ''}
+                          onChangeText={handleChange('deliveryCharge')}
+                          onBlur={handleBlur('deliveryCharge')}
+                          editable={false}
+                          style={styles.input}
+                        />
+
+                        {/* Driver Name */}
+                        <Text allowFontScaling={false} style={styles.label}>
+                          Driver Name*
+                        </Text>
+                        <TextInput
+                          placeholder="Enter driver name"
+                          placeholderTextColor="#969191ff"
+                          value={values.driverName}
+                          onChangeText={handleChange('driverName')}
+                          onBlur={handleBlur('driverName')}
+                          onFocus={() => handleInputFocus(400)} // Adjust this value based on your layout
+                          style={[
+                            styles.input,
+                            touched.driverName &&
+                              errors.driverName &&
+                              styles.inputError,
+                          ]}
+                        />
+                        {touched.driverName && errors.driverName && (
+                          <Text allowFontScaling={false} style={styles.error}>
+                            {errors.driverName}
+                          </Text>
+                        )}
+
+                        {/* Driver Number */}
+                        <Text allowFontScaling={false} style={styles.label}>
+                          Driver Phone Number*
+                        </Text>
+                        <TextInput
+                          placeholder="Enter 10-digit phone number"
+                          placeholderTextColor="#969191ff"
+                          keyboardType="phone-pad"
+                          value={values.driverContactNumber}
+                          maxLength={10}
+                          onFocus={() => handleInputFocus(500)} // Adjust this value based on your layout
+                          onChangeText={text => {
+                            // Allow only numbers
+                            const filteredText = text.replace(/[^0-9]/g, '');
+                            handleChange('driverContactNumber')(filteredText);
+
+                            if (filteredText.length === 10) {
+                              checkDriverStatus(filteredText);
+                            } else {
+                              setDriverStatusMessage('');
+                              setDriverStatusType('');
+                            }
+                          }}
+                          onBlur={handleBlur('driverContactNumber')}
+                          style={[
+                            styles.input,
+                            touched.driverContactNumber &&
+                              errors.driverContactNumber &&
+                              styles.inputError,
+                            driverStatusType === 'error' && styles.inputError,
+                            driverStatusType === 'success' &&
+                              styles.inputSuccess,
+                          ]}
+                        />
+                        {touched.driverContactNumber &&
+                          errors.driverContactNumber && (
+                            <Text allowFontScaling={false} style={styles.error}>
+                              {errors.driverContactNumber}
+                            </Text>
+                          )}
+
+                        {loading ? (
+                          <ActivityIndicator
+                            style={styles.statusIndicator}
+                            size="small"
+                            color="#0000ff"
+                          />
+                        ) : (
+                          driverStatusMessage && (
+                            <Text
+                              allowFontScaling={false}
+                              style={[
+                                styles.driverStatus,
+                                {
+                                  color:
+                                    driverStatusType === 'error'
+                                      ? '#FF3B30'
+                                      : '#34C759',
+                                },
+                              ]}>
+                              {driverStatusMessage}
+                            </Text>
+                          )
+                        )}
+                      </View>
+                    ) : (
+                      <View>
+                        <View style={{marginVertical: 10}}>
+                          <Text allowFontScaling={false} style={styles.label}>
+                            Expected Dispatch Date
+                          </Text>
+                          <View
+                            style={[
+                              styles.inputDate,
+                              {
+                                justifyContent: 'space-between',
+                                flexDirection: 'row',
+                              },
+                            ]}>
+                            <Text allowFontScaling={false}>
+                              {formatDate(expDisData)}
+                            </Text>
+                            {/* <TouchableOpacity>
                             <SvgUri
                               uri={
                                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
@@ -944,100 +921,249 @@ const AddTrip = ({title}) => {
                               width={16}
                             />
                           </TouchableOpacity> */}
+                          </View>
                         </View>
-                      </View>
-                      {/* Requested Pick Up Date */}
-                      <View style={{marginVertical: 10}}>
-                        <Text allowFontScaling={false} style={styles.label}>
-                          Requested Pick Up Date
-                        </Text>
-                        <View
-                          style={[
-                            styles.inputDate,
-                            {
-                              justifyContent: 'space-between',
-                              flexDirection: 'row',
-                            },
-                          ]}>
-                          <Text
-                            allowFontScaling={false}
-                            style={{
-                              color: selectedDate ? 'black' : '#15037aff',
-                            }}>
-                            {formatDate(selectedDate || tempRange.startDate)}
+                        {/* Requested Pick Up Date */}
+                        <View style={{marginVertical: 10}}>
+                          <Text allowFontScaling={false} style={styles.label}>
+                            Requested Pick Up Date
                           </Text>
+                          <View
+                            style={[
+                              styles.inputDate,
+                              {
+                                justifyContent: 'space-between',
+                                flexDirection: 'row',
+                              },
+                            ]}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{
+                                color: selectedDate ? 'black' : '#15037aff',
+                              }}>
+                              {formatDate(selectedDate || tempRange.startDate)}
+                            </Text>
 
-                          <TouchableOpacity
-                            onPress={() => setCalenderVisible(true)}>
-                            <SvgUri
-                              uri={
-                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
-                              }
-                              height={16}
-                              width={16}
-                            />
-                          </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => setCalenderVisible(true)}
+                              style={{
+                                // backgroundColor: 'red',
+                                paddingVertical: 10,
+                                paddingLeft: 35,
+                              }}>
+                              <SvgUri
+                                uri={
+                                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Calendar.svg'
+                                }
+                                height={22}
+                                width={22}
+                              />
+                            </TouchableOpacity>
+                          </View>
                         </View>
-                      </View>
-                      {/* Requested Pick Up Time */}
-                      <View style={{marginVertical: 10}}>
-                        <Text allowFontScaling={false} style={styles.label}>
-                          Requested Pick Up Time
-                        </Text>
-                        <View
-                          style={[
-                            styles.inputDate,
-                            {
-                              justifyContent: 'space-between',
-                              flexDirection: 'row',
-                            },
-                          ]}>
-                          <Text
-                            allowFontScaling={false}
-                            style={{color: '#0a0a0aff'}}>
-                            {time.toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                        {/* Requested Pick Up Time */}
+                        <View style={{marginVertical: 10}}>
+                          <Text allowFontScaling={false} style={styles.label}>
+                            Requested Pick Up Time
                           </Text>
-                          <TouchableOpacity onPress={() => setOpen(true)}>
-                            <SvgUri
-                              uri={
-                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/clock-4.svg'
-                              }
-                              height={16}
-                              width={16}
-                            />
-                          </TouchableOpacity>
+                          <View
+                            style={[
+                              styles.inputDate,
+                              {
+                                justifyContent: 'space-between',
+                                flexDirection: 'row',
+                              },
+                            ]}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{color: '#0a0a0aff'}}>
+                              {time.toLocaleTimeString([], {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: true,
+                              })}
+                            </Text>
+                            <TouchableOpacity
+                              onPress={() => setOpen(true)}
+                              style={{
+                                paddingVertical: 10,
+                                paddingLeft: 35,
+                              }}>
+                              <SvgUri
+                                uri={
+                                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/clock-4.svg'
+                                }
+                                height={22}
+                                width={22}
+                              />
+                            </TouchableOpacity>
+                          </View>
                         </View>
                       </View>
-                    </View>
-                  )}
+                    )}
 
-                  <View style={styles.buttonContainer}>
-                    <Button
-                      bgColor={'#17897E'}
-                      height={60}
-                      width={SCREEN_WIDTH / 1.2}
-                      onPress={handleSubmit}
-                      disabled={load}>
-                      {load ? (
-                        <ActivityIndicator size={24} color={'#fff'} />
-                      ) : (
+                    <View style={styles.buttonContainer}>
+                      <Button
+                        bgColor={'#FFFFFF'}
+                        borderWidth={1.2}
+                        borderColor={'#D1D5DB'}
+                        borderRadius={6}
+                        height={60}
+                        width={SCREEN_WIDTH / 2.5}
+                        onPress={handleClose}
+                        disabled={load}>
                         <Text
                           allowFontScaling={false}
-                          style={styles.buttonTextConfirm}>
-                          {SingleOrderDetails?.tripDetails?.length > 0
-                            ? 'Confirm'
-                            : 'Confirm'}
+                          style={[styles.buttonTextConfirm, {color: 'black'}]}>
+                          Close
                         </Text>
-                      )}
-                    </Button>
+                      </Button>
+
+                      <Button
+                        bgColor={'#17897E'}
+                        borderWidth={1.2}
+                        borderColor={'#D1D5DB'}
+                        borderRadius={6}
+                        height={60}
+                        width={SCREEN_WIDTH / 2.5}
+                        onPress={handleSubmit}
+                        disabled={load}>
+                        {load ? (
+                          <ActivityIndicator size={24} color={'#fff'} />
+                        ) : (
+                          <Text
+                            allowFontScaling={false}
+                            style={styles.buttonTextConfirm}>
+                            Confirm
+                          </Text>
+                        )}
+                      </Button>
+                    </View>
+                  </View>
+                </>
+              )}
+            </Formik>
+          ) : (
+            <>
+              <View
+                style={{
+                  borderBottomWidth: 1.5,
+                  borderBottomColor: '#E5E5E5',
+                  paddingHorizontal: 20,
+                }}>
+                <Text allowFontScaling={false} style={styles.title}>
+                  {title}
+                </Text>
+              </View>
+
+              <View style={styles.container}>
+                {/* Order ID */}
+                <TouchableOpacity
+                  disabled={true}
+                  style={[
+                    styles.button,
+                    {
+                      marginVertical: 10,
+                      borderColor: '#17897E',
+                      borderWidth: 1.5,
+                      borderRadius: 10,
+                      height: 50,
+                      paddingBottom: 0,
+                      paddingHorizontal: 5,
+                    },
+                  ]}>
+                  <View style={[styles.radioCircle]}>
+                    <View style={styles.selectedRb} />
+                  </View>
+                  <Text allowFontScaling={false} style={[styles.buttonText]}>
+                    ServCrustLogistics
+                  </Text>
+                </TouchableOpacity>
+                <View style={{marginVertical: 0}}>
+                  <Text style={styles.label}>Order ID</Text>
+                  <View style={[styles.input, {justifyContent: 'center'}]}>
+                    <Text>{SingleOrderDetails?.id || 'N/A'}</Text>
                   </View>
                 </View>
-              </>
-            )}
-          </Formik>
+
+                {/* Tyre Type */}
+                {GetVehicles?.length > 0 && (
+                  <View style={{marginVertical: 0}}>
+                    <Text style={styles.label}>Tyre Type</Text>
+                    <View style={[styles.input, {justifyContent: 'center'}]}>
+                      <Text>{displayTyreType || 'N/A'}</Text>
+                    </View>
+                  </View>
+                )}
+
+                {/* Vehicle Number */}
+                <View style={{marginVertical: 0}}>
+                  <Text style={styles.label}>Vehicle Number</Text>
+                  <View style={[styles.input, {justifyContent: 'center'}]}>
+                    <Text>
+                      {SingleOrderDetails?.tripDetails?.[0]?.vehicleNumber ||
+                        'N/A'}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Delivery Charge */}
+
+                {/*                 
+                <View style={{marginVertical: 10}}>
+                  <Text style={styles.label}>Delivery Charge</Text>
+                  <View style={[styles.input, {justifyContent: 'center'}]}>
+                    <Text>
+                      {SingleOrderDetails?.tripDetails?.[0]?.deliveryCharge ||
+                        'N/A'}
+                    </Text>
+                  </View>
+                </View> */}
+
+                {/* Driver Name */}
+
+                <View style={{marginVertical: 0}}>
+                  <Text style={styles.label}>Driver Name</Text>
+                  <View style={[styles.input, {justifyContent: 'center'}]}>
+                    <Text>
+                      {SingleOrderDetails?.tripDetails?.[0]?.driverName ||
+                        'N/A'}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Driver Phone */}
+                <View style={{marginVertical: 0}}>
+                  <Text style={styles.label}>Driver Contact Number</Text>
+                  <View style={[styles.input, {justifyContent: 'center'}]}>
+                    <Text>
+                      {SingleOrderDetails?.tripDetails?.[0]
+                        ?.driverContactNumber || 'N/A'}
+                    </Text>
+                  </View>
+                </View>
+                {/* <View style={styles.buttonContainer}> */}
+                <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                  <Button
+                    bgColor={'#FFFFFF'}
+                    borderWidth={1.2}
+                    borderColor={'#D1D5DB'}
+                    borderRadius={6}
+                    height={50}
+                    width={SCREEN_WIDTH / 1.5}
+                    onPress={handleClose}
+                    disabled={load}>
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.buttonTextConfirm, {color: 'black'}]}>
+                      Close
+                    </Text>
+                  </Button>
+                </View>
+              </View>
+              {/* </View> */}
+            </>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -1154,7 +1280,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 12,
     marginBottom: 12,
-    backgroundColor: '#EFEFF4',
+    // backgroundColor: '#EFEFF4',
+    backgroundColor: '#FFFFFF',
   },
   input: {
     height: 44,
@@ -1162,7 +1289,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 4,
     paddingHorizontal: 12,
-    backgroundColor: '#EFEFF4',
+    // backgroundColor: '#EFEFF4',
+    backgroundColor: '#FFFFFF',
     marginBottom: 12,
     fontSize: 16,
     color: '#1c1c1e',
@@ -1197,13 +1325,17 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignSelf: 'center',
     marginTop: 24,
-    marginBottom: 70, // Increased margin at bottom
+    marginBottom: 70,
+    width: SCREEN_WIDTH / 1.2,
   },
+
   buttonTextConfirm: {
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: '500',
     color: '#fff',
     textAlign: 'center',
   },
@@ -1264,7 +1396,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 4,
     paddingHorizontal: 12,
-    backgroundColor: '#c4c4ccff',
+    // backgroundColor: '#c4c4ccff',
+    backgroundColor: '#FFFFFF',
+
     fontSize: 16,
     color: '#1c1c1e',
     alignItems: 'center',
