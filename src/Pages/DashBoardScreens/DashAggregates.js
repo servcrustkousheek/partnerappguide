@@ -11,6 +11,7 @@ import {
   Modal,
   ImageBackground,
   Alert,
+  Linking,
 } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import { Calendar } from 'react-native-calendars';
@@ -170,6 +171,12 @@ const DashAggregates = () => {
 
   const [showRewards, setShowRewards] = useState(false);
 
+  const openLoanPage = () => {
+    Linking.openURL(
+      'https://loans.flexiloans.com/?nlp=1&partnerCode=68f0a2d4kl5de&utm_source=partner&utm_medium=servcrust&utm_campaign='
+    );
+  };
+
   // useEffect(()=>{
   //   setLoading(true)
   //   console.log("first time data : ",userDetails,BranchesCount,branchesList)
@@ -223,6 +230,8 @@ const DashAggregates = () => {
       }
     }
   }, [branchesList, isInitialBranchSetup, userRole, BranchesCount]);
+
+  
 
   const initializeUserData = async () => {
     if (!userDetails) return;
@@ -993,7 +1002,54 @@ const DashAggregates = () => {
             ))}
           </View>
 
-          {/* ....................HDFC add container........................ */}
+                {/* ....................HDFC add container........................ */}
+{ userRole?.toLowerCase() === 'admin' ?(
+
+             <View
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: 10,
+            }}>
+            <Container disabled={true}
+            height={200}
+            >
+              <View
+                style={{
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderRadius: 12,
+                  padding: 0,
+                }}>
+                     <LinearGradient colors={['#7F22FE', '#9810FA','#4F39F6']} style={styles.bankingbutton}>
+            <Text style={styles.heading}>
+          Need a Loan <Text style={{ fontWeight: '900' }}>Fast?</Text>
+        </Text>
+
+        <Text style={styles.subtext}>
+          Instant approval with minimal documents.
+        </Text>
+
+        <TouchableOpacity style={styles.button} onPress={openLoanPage}>
+          <Text style={styles.buttonText}>Apply Now</Text>
+          {/* <Text style={styles.arrow}>→</Text> */}
+             <SvgUri
+                    uri={
+                      'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P%20V2/arrow_blue.svg'
+                    }
+                    width={20}
+                    height={20}
+                    style={{marginLeft:10}}
+                  />
+        </TouchableOpacity>
+
+        <Text style={styles.footer}>Powered by flexi loans</Text>
+               </LinearGradient>
+              </View>
+                </Container>
+          </View>)
+          :
+   
           <View
             style={{
               justifyContent: 'center',
@@ -1080,6 +1136,7 @@ const DashAggregates = () => {
               {/* </View> */}
             </Container>
           </View>
+                  }
 
           {!showRewards && (
             <>
@@ -1786,6 +1843,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // backgroundColor: "black"
   },
+
+    bankingbutton: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // backgroundColor: "black"
+  },
   backgroundImage: {
     flex: 1,
     justifyContent: 'center',
@@ -1834,15 +1901,15 @@ const styles = StyleSheet.create({
   // },
 
   //---------------------------------------hdfc add container
-  button: {
-    padding: 10,
-    // paddingVertical: 20,
-    borderRadius: 10,
-    justifyContent: 'center',
-    marginVertical: 10,
-    height: 'full',
-    width: SCREEN_WIDTH / 1.08,
-  },
+  // button: {
+  //   padding: 10,
+  //   // paddingVertical: 20,
+  //   borderRadius: 10,
+  //   justifyContent: 'center',
+  //   marginVertical: 10,
+  //   height: 'full',
+  //   width: SCREEN_WIDTH / 1.08,
+  // },
   hdfccard: {
     height: 60,
     width: 60,
@@ -2200,6 +2267,58 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 12,
     fontWeight: 'bold',
+  },
+
+
+    card: {
+    width: '100%',
+    padding: 22,
+    borderRadius: 16,
+  },
+
+  heading: {
+    fontSize: 20,
+    color: '#FFFFFF',
+    fontWeight: '600',
+    marginBottom: 6,
+  },
+
+  subtext: {
+    fontSize: 14,
+    color: '#F0EFFF',
+    opacity: 0.9,
+    marginBottom: 20,
+  },
+
+  button: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 40,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    //justifyContent:'center',
+  alignSelf: 'center',   // <-- FIXED
+    marginBottom: 18,
+  },
+
+  buttonText: {
+    fontSize: 15,
+    color: '#7F22FE',
+    fontWeight: '600',
+  },
+
+  arrow: {
+    fontSize: 18,
+    color: '#7F22FE',
+    marginLeft: 8,
+    marginTop: -1,
+  },
+
+  footer: {
+    fontSize: 12,
+    color: '#E7D9FF',
+    marginTop: 4,
   },
 });
 

@@ -53,6 +53,7 @@ const DirectSales = ({ branchId, companyId }) => {
     const body = {
       companyId: companyId,
       categoryType: "stoneAggregate",
+       branchId: branchId,
       customerType: selectedCustomerType.toLowerCase()
     };
 
