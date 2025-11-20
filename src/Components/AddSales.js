@@ -60,6 +60,8 @@ const AddSales = () => {
   const [selectedAggregate, setSelectedAggregate] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const [load, setLoad] = useState(false);
+
   const [isLoadingCustomer, setIsLoadingCustomer] = useState(false);
 
   // Show the dropdown for branches
@@ -421,6 +423,14 @@ const AddSales = () => {
         setGstNumber('');
         setCompanyName('');
         setSelectedCategory('');
+
+        setErrors(prev => ({
+          ...prev,
+          name: '',
+          companyName: '',
+          gstNumber: '',
+          selectedCategory: '',
+        }));
       }
     } catch (err) {
       // Don't show error for customer not found - just keep name field empty
@@ -542,11 +552,14 @@ const AddSales = () => {
   // submit order
   const handleSubmit = async () => {
     setLoading(true);
+    setLoad(true);
 
     const isValid = validateForm(); // get return value
 
     if (!isValid) {
       Alert.alert('Error', 'Please fix all errors before submitting');
+      setLoading(false);
+      setLoad(false);
       return;
     }
 
@@ -619,6 +632,8 @@ const AddSales = () => {
       }, 5000);
     } finally {
       setLoading(false);
+      console.log('finally loading state', load);
+      setLoad(false);
     }
   };
 
@@ -912,7 +927,7 @@ const AddSales = () => {
                       styles.input,
                       errors.companyName && styles.inputError,
                     ]}
-                    placeholder="Enter customer name"
+                    placeholder="Enter Company name"
                     placeholderTextColor="#C0C0C0"
                     value={companyName}
                     onChangeText={handleCompanyNameChange}
@@ -1164,11 +1179,16 @@ const AddSales = () => {
 
             {/* Submit Button */}
             <TouchableOpacity
-              style={styles.submitButton}
-              onPress={handleSubmit}>
-              <Text allowFontScaling={false} style={styles.submitButtonText}>
-                Submit
-              </Text>
+              style={[styles.submitButton, load && {opacity: 0.6}]}
+              onPress={handleSubmit}
+              disabled={load}>
+              {load ? (
+                <ActivityIndicator size="small" color="#25786D" />
+              ) : (
+                <Text allowFontScaling={false} style={styles.submitButtonText}>
+                  Submit
+                </Text>
+              )}
             </TouchableOpacity>
 
             {/* Cancel Button */}
