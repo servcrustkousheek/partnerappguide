@@ -266,6 +266,7 @@ const AddTrip = ({title}) => {
 
         console.log('API RESPONSE on self delivery =>', response);
       } else {
+        console.log('formated time', formattedTime);
         response = await dispatch(
           AddTripDetails(
             'RequestThirdPartyLogistics',
@@ -274,7 +275,7 @@ const AddTrip = ({title}) => {
               expectedDispatchDate: expDisData,
               pickupDate: formattedDate,
               quantity: tripDetails?.vehicleType,
-              // pickupTime: formattedTime,
+              pickupTime: formattedTime,
             },
             'logistic',
           ),
@@ -478,12 +479,17 @@ const AddTrip = ({title}) => {
   const [time, setTime] = useState(initialDate);
 
   const formatTimeForBackend = dateObj => {
+
+console.log('dateObj', dateObj);
+
     if (!(dateObj instanceof Date) || isNaN(dateObj)) return '';
     const hours = dateObj.getHours().toString().padStart(2, '0');
     const minutes = dateObj.getMinutes().toString().padStart(2, '0');
     return `${hours}:${minutes}`;
   };
   const formattedTime = formatTimeForBackend(time);
+
+  console.log('time for backend', formattedTime);
 
   // --- Utility function ---
   const formatDate = dateData => {
