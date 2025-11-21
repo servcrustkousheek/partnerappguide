@@ -81,7 +81,9 @@ const ConfirmedIndiviualOrder = props => {
   };
   return (
     <>
-      {SingleOrderDetails?.tripDetails?.length > 0 ? (
+      {SingleOrderDetails?.tripDetails?.length > 0 &&
+      SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+      SingleOrderDetails?.tripDetails[0]?.driverContactNumber ? (
         <View
           style={{
             flexDirection: 'row',
@@ -129,15 +131,27 @@ const ConfirmedIndiviualOrder = props => {
           </View>
           <TouchableOpacity
             style={{paddingHorizontal: 20}}
-            onPress={handleOpenTripSheet} disabled={load}>
+            onPress={handleOpenTripSheet}
+            disabled={load}>
             {load ? (
               <ActivityIndicator size={24} color={'#000000'} />
             ) : (
-              <SvgUri
-                uri={
-                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg'
-                }
-              />
+              // <SvgUri
+              //   uri={
+              //     'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg'
+              //   }
+              // />
+
+              <>
+                {SingleOrderDetails?.tripDetails?.length > 0 ? (
+                  SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                  'THIRDPARTY' ? (
+                    <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Vector.svg" />
+                  ) : (
+                    <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg" />
+                  )
+                ) : null}
+              </>
             )}
           </TouchableOpacity>
         </View>
@@ -197,9 +211,10 @@ const ConfirmedIndiviualOrder = props => {
               <Text style={styles.totalText}>
                 Net Receivable:{' '}
                 <Text style={styles.priceText}>
-                  ₹ {SingleOrderDetails?.reasonForModify === null 
-                  ? SingleOrderDetails?.netPaymentAdj 
-                  : SingleOrderDetails?.revNetPaymentAdj}
+                  ₹{' '}
+                  {SingleOrderDetails?.reasonForModify === null
+                    ? SingleOrderDetails?.netPaymentAdj
+                    : SingleOrderDetails?.revNetPaymentAdj}
                 </Text>
               </Text>
             </View>
@@ -267,11 +282,21 @@ const ConfirmedIndiviualOrder = props => {
         <Card
           bgColor={'#5372E7'}
           height={72}
+          // onPress={
+          //   SingleOrderDetails?.tripDetails?.length > 0
+          //     ? handleDispatch
+          //     : handleOpenTripSheet
+          // }
+
           onPress={
             SingleOrderDetails?.tripDetails?.length > 0
-              ? handleDispatch
+              ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ? handleDispatch
+                : handleOpenTripSheet
               : handleOpenTripSheet
-          } disabled={load}>
+          }
+          disabled={load}>
           {load && SingleOrderDetails?.tripDetails?.length === 0 ? (
             <ActivityIndicator size={24} color={'white'} />
           ) : (
@@ -283,8 +308,15 @@ const ConfirmedIndiviualOrder = props => {
                 alignItems: 'center',
               }}>
               <Text style={styles.buttonText}>
-                {SingleOrderDetails?.tripDetails?.length > 0
+                {/* {SingleOrderDetails?.tripDetails?.length > 0
                   ? 'Dispatch'
+                  : 'Add Trip'} */}
+
+                {SingleOrderDetails?.tripDetails?.length > 0
+                  ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                    SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                    ? 'Dispatch'
+                    : 'Add Trip'
                   : 'Add Trip'}
               </Text>
               <SvgUri
@@ -333,10 +365,26 @@ const ConfirmedIndiviualOrder = props => {
       )}
 
       <BottomSheet ref={OpenAddTripBottomSheetModalRef}>
-        <AddTrip
+        {/* <AddTrip
           title={
             SingleOrderDetails?.tripDetails?.length > 0
               ? 'Edit Trip'
+              : 'Add Trip'
+          }
+        /> */}
+
+        <AddTrip
+          title={
+            SingleOrderDetails?.tripDetails?.length > 0
+              ? // First check THIRD PARTY
+                SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                'THIRDPARTY'
+                ? 'View Details'
+                : // Otherwise Edit or Add
+                SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ? 'Edit Trip'
+                : 'Add Trip'
               : 'Add Trip'
           }
         />

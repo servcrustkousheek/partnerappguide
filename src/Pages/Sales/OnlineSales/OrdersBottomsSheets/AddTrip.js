@@ -95,6 +95,9 @@ const AddTrip = ({title}) => {
   const [driverStatusMessage, setDriverStatusMessage] = useState('');
   const [driverStatusType, setDriverStatusType] = useState('');
   const [isLogisticsRequested, setIsLogisticsRequested] = useState(false);
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
+  const [tripAction, setTripAction] = useState('add'); // 'add' | 'update' | 'thirdParty'
+
   console.log('single order details', SingleOrderDetails);
   console.log('get vehicle', GetVehicles);
   // console.log(
@@ -224,6 +227,7 @@ const AddTrip = ({title}) => {
   // Validate and add trip - incorporating logic from AddTripModal
   const handleAddTrip = async values => {
     // Validate driver status only for Self delivery
+
     if (values.deliveryType === 'Self') {
       if (values.driverContactNumber.length === 10) {
         const driverStatus = await checkDriverStatus(
@@ -267,6 +271,7 @@ const AddTrip = ({title}) => {
         console.log('API RESPONSE on self delivery =>', response);
       } else {
         console.log('formated time', formattedTime);
+        setTripAction('thirdParty');
         response = await dispatch(
           AddTripDetails(
             'RequestThirdPartyLogistics',
@@ -297,12 +302,16 @@ const AddTrip = ({title}) => {
       handleApiError(error, 'Error fetching aggregate types');
       setLoad(false);
       FailedBottomSheetRef.current?.present();
+    } finally {
+      setLoad(false);
     }
   };
 
   // Update trip with validation
   const handleUpdateTrip = async values => {
     // Check driver status if phone number changed
+
+    setTripAction('update');
     if (
       values.driverContactNumber !==
       SingleOrderDetails?.tripDetails[0]?.driverContactNumber
@@ -360,6 +369,8 @@ const AddTrip = ({title}) => {
       // });
       setLoad(false);
       FailedBottomSheetRef.current?.present();
+    } finally {
+      setLoad(false);
     }
   };
 
@@ -479,8 +490,7 @@ const AddTrip = ({title}) => {
   const [time, setTime] = useState(initialDate);
 
   const formatTimeForBackend = dateObj => {
-
-console.log('dateObj', dateObj);
+    console.log('dateObj', dateObj);
 
     if (!(dateObj instanceof Date) || isNaN(dateObj)) return '';
     const hours = dateObj.getHours().toString().padStart(2, '0');
@@ -601,6 +611,7 @@ console.log('dateObj', dateObj);
           keyboardShouldPersistTaps="handled">
           {title?.toLowerCase() !== 'view details' ? (
             <Formik
+              enableReinitialize={true}
               initialValues={tripDetails}
               validationSchema={validationSchema}
               onSubmit={values => {
@@ -771,11 +782,19 @@ console.log('dateObj', dateObj);
                           selectedTextStyle={{fontSize: 16}}
                           inputSearchStyle={{fontSize: 16}}
                           data={filteredVehicles}
+                          // data={[
+                          //   ...filteredVehicles,
+                          //   {vehicleNo: tripDetails?.vehicleNumber},
+                          // ]}
                           search
                           maxHeight={300}
                           labelField="vehicleNo"
                           valueField="vehicleNo"
-                          placeholder="Select vehicle"
+                          placeholder={
+                            tripDetails?.vehicleNumber
+                              ? tripDetails.vehicleNumber
+                              : 'Select Vehicle'
+                          }
                           searchPlaceholder="Search..."
                           value={values.vehicleNumber}
                           onChange={item => {
@@ -1174,15 +1193,14 @@ console.log('dateObj', dateObj);
       </KeyboardAvoidingView>
 
       {/* Success Modal */}
-      <SuccessBottomSheet ref={SuccessBottomSheetRef}>
+      
+      {/* <SuccessBottomSheet ref={SuccessBottomSheetRef}>
         <SuccessPage
           title={
-            SingleOrderDetails?.tripDetails?.length > 0
-              ? 'Trip has been updated!'
-              : 'Trip added successfully!'
+            isUpdateMode ? 'Trip has been updated!' : 'Trip added successfully!'
           }
           message={
-            SingleOrderDetails?.tripDetails?.length > 0
+            isUpdateMode
               ? 'You have successfully updated the trip details'
               : 'You have successfully added a new trip'
           }
@@ -1190,20 +1208,63 @@ console.log('dateObj', dateObj);
             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirmed%20order.svg'
           }
         />
-      </SuccessBottomSheet>
+      </SuccessBottomSheet> */}
 
+      {/* failed Modal */}
+      {/* <SuccessBottomSheet ref={FailedBottomSheetRef}>
+        <SuccessPage
+          title={
+            isUpdateMode ? 'Failed to update Trip!' : 'Failed to add Trip !'
+          }
+          message={
+            isUpdateMode
+              ? 'Failed to update the trip details'
+              : 'Failed to added a new trip'
+          }
+          iconUri={
+            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancel_popup.svg'
+          }
+        />
+      </SuccessBottomSheet> */}
+
+      {/* Success Modal */}
+      <SuccessBottomSheet ref={SuccessBottomSheetRef}>
+        <SuccessPage
+          title={
+            tripAction === 'thirdParty'
+              ? 'Request Sent to Third Party Logistics!'
+              : tripAction === 'update'
+              ? 'Trip has been updated !!'
+              : 'Trip added !!'
+          }
+          message={
+            tripAction === 'thirdParty'
+              ? `Your request has been sent to third party logistics and is scheduled for pickup at ${formattedTime}.`
+              : tripAction === 'update'
+              ? 'Hurrah!! You have successfully updated Trip'
+              : 'Hurrah!! You have successfully added Trip'
+          }
+          iconUri={
+            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Confirmed%20order.svg'
+          }
+        />
+      </SuccessBottomSheet>
       {/* failed Modal */}
       <SuccessBottomSheet ref={FailedBottomSheetRef}>
         <SuccessPage
           title={
-            SingleOrderDetails?.tripDetails?.length > 0
+            tripAction === 'thirdParty'
+              ? 'Failed to Request Third Party Logistics!'
+              : tripAction === 'update'
               ? 'Failed to update Trip!'
               : 'Failed to add Trip !'
           }
           message={
-            SingleOrderDetails?.tripDetails?.length > 0
+            tripAction === 'thirdParty'
+              ? 'There was an error while requesting third party logistics. Please try again.'
+              : tripAction === 'update'
               ? 'Failed to update the trip details'
-              : 'Failed to added a new trip'
+              : 'Failed to add a new trip'
           }
           iconUri={
             'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancel_popup.svg'

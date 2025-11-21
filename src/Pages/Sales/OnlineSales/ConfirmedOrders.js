@@ -171,8 +171,6 @@ const ConfirmedOrders = ({route}) => {
     [ConfirmedOrders],
   );
   const handleAddSingleItem = useCallback(el => {
-    console.log('el in handleAddSingleItem 178', el);
-
     dispatch(GetSingleOrderDetails(el));
     bottomSheetModalRef.current?.present(); // Open the bottom sheet
     // Adding a slight delay can help
@@ -188,7 +186,6 @@ const ConfirmedOrders = ({route}) => {
       startDate: dateSelected ? moment(startDate).format('YYYY-MM-DD') : null,
       endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
     };
-    t;
     // If custom date is selected, remove the existing date range from Redux
     if (dateSelected) {
       dispatch(

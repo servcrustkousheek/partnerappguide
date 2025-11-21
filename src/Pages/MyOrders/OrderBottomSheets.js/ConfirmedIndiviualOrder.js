@@ -311,7 +311,14 @@ const ConfirmedIndiviualOrder = props => {
           )}
         </Card>
       </View>
-
+      <View style={{paddingHorizontal: 20}}>
+        <Text style={{fontSize: 14, color: 'red'}}>
+          * Expected Delivery Date:{' '}
+          <Text style={{fontSize: 14, color: 'red'}}>
+            {SingleOrderDetails?.expectedDispatchDateStr}
+          </Text>
+        </Text>
+      </View>
       {SingleOrderDetails.paymentStatus === 'PENDING' &&
       (SingleOrderDetails?.paymentMode === 'OTHERS' ||
         SingleOrderDetails?.paymentMode === 'UPI') ? (

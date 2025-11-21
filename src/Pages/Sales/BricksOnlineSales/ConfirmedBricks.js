@@ -321,7 +321,7 @@ const ConfirmedBricks = ({route}) => {
 
       if (response?.status === 'SUCCESS') {
         setLoad(false);
-        console.log("VEHICLE DROP DOWN ::",response);
+        console.log('VEHICLE DROP DOWN ::', response);
         OpenAddTripBottomSheetModalRef?.current?.present();
       } else {
         console.log('Failed to confirm order');
@@ -394,7 +394,9 @@ const ConfirmedBricks = ({route}) => {
       {/* Showing Single Order Details Bottom sheet */}
 
       <BottomSheet ref={bottomSheetModalRef}>
-        {SingleOrderDetails?.tripDetails?.length > 0 ? (
+        {SingleOrderDetails?.tripDetails?.length > 0 &&
+        SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+        SingleOrderDetails?.tripDetails[0]?.driverContactNumber ? (
           <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
             <View style={styles.container}>
               <Text style={styles.largeText}>Trip Details</Text>
@@ -438,15 +440,21 @@ const ConfirmedBricks = ({route}) => {
             </View>
             <TouchableOpacity
               style={{paddingHorizontal: 20}}
-              onPress={handleOpenTripSheet} disabled={load}>
+              onPress={handleOpenTripSheet}
+              disabled={load}>
               {load ? (
                 <ActivityIndicator size={24} color={'#000000'} />
               ) : (
-                <SvgUri
-                  uri={
-                    'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg'
-                  }
-                />
+                <>
+                  {SingleOrderDetails?.tripDetails?.length > 0 ? (
+                    SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                    'THIRDPARTY' ? (
+                      <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Vector.svg" />
+                    ) : (
+                      <SvgUri uri="https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Edit.svg" />
+                    )
+                  ) : null}
+                </>
               )}
             </TouchableOpacity>
           </View>
@@ -506,9 +514,10 @@ const ConfirmedBricks = ({route}) => {
                 <Text style={styles.totalText}>
                   Net Receivable:{' '}
                   <Text style={styles.priceText}>
-                    ₹ {SingleOrderDetails?.reasonForModify === null 
-                  ? SingleOrderDetails?.netPaymentAdj 
-                  : SingleOrderDetails?.revNetPaymentAdj}
+                    ₹{' '}
+                    {SingleOrderDetails?.reasonForModify === null
+                      ? SingleOrderDetails?.netPaymentAdj
+                      : SingleOrderDetails?.revNetPaymentAdj}
                   </Text>
                 </Text>
               </View>
@@ -574,11 +583,21 @@ const ConfirmedBricks = ({route}) => {
           <Card
             bgColor={'#5372E7'}
             height={72}
-            onPress={
+            // onPress={
+            //   SingleOrderDetails?.tripDetails?.length > 0
+            //     ? handleDispatch
+            //     : handleOpenTripSheet
+            // }
+
+            onPress={() =>
               SingleOrderDetails?.tripDetails?.length > 0
-                ? handleDispatch
-                : handleOpenTripSheet
-            } disabled={load}>
+                ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                  ? handleDispatch()
+                  : handleOpenTripSheet()
+                : handleOpenTripSheet()
+            }
+            disabled={load}>
             {load && SingleOrderDetails?.tripDetails?.length === 0 ? (
               <ActivityIndicator size={24} color={'white'} />
             ) : (
@@ -590,8 +609,15 @@ const ConfirmedBricks = ({route}) => {
                   alignItems: 'center',
                 }}>
                 <Text style={styles.buttonText}>
-                  {SingleOrderDetails?.tripDetails?.length > 0
+                  {/* {SingleOrderDetails?.tripDetails?.length > 0
                     ? 'Dispatch'
+                    : 'Add Trip'} */}
+
+                  {SingleOrderDetails?.tripDetails?.length > 0
+                    ? SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                      SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                      ? 'Dispatch'
+                      : 'Add Trip'
                     : 'Add Trip'}
                 </Text>
                 <SvgUri
@@ -752,10 +778,26 @@ const ConfirmedBricks = ({route}) => {
       </BottomSheet>
       {/* Add Trip and Edit Trip */}
       <BottomSheet ref={OpenAddTripBottomSheetModalRef}>
-        <AddTrip
+        {/* <AddTrip
           title={
             SingleOrderDetails?.tripDetails?.length > 0
               ? 'Edit Trip'
+              : 'Add Trip'
+          }
+        /> */}
+
+        <AddTrip
+          title={
+            SingleOrderDetails?.tripDetails?.length > 0
+              ? // First check THIRD PARTY
+                SingleOrderDetails?.tripDetails[0]?.logisticsDeliveredBy?.toUpperCase() ===
+                'THIRDPARTY'
+                ? 'View Details'
+                : // Otherwise Edit or Add
+                SingleOrderDetails?.tripDetails[0]?.vehicleNumber &&
+                  SingleOrderDetails?.tripDetails[0]?.driverContactNumber
+                ? 'Edit Trip'
+                : 'Add Trip'
               : 'Add Trip'
           }
         />
