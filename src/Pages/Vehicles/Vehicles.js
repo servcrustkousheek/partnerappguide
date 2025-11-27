@@ -302,6 +302,7 @@ const Vehicles = () => {
               labelField="label"
               valueField="value"
               placeholder="Select Branch"
+              placeholderTextColor="#C0C0C0"
               value={selectedBranch}
               onChange={item => {
                 setSelectedBranch(item.value);

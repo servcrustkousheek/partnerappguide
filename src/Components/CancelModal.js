@@ -51,6 +51,7 @@ const CancelOrderModal = ({isVisible, onClose, onConfirm, load, setLoad}) => {
             value={reason}
             onChangeText={setReason}
             placeholder="Enter cancellation reason"
+            placeholderTextColor="#C0C0C0"
             multiline
           />
 

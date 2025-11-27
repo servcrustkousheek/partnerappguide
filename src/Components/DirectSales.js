@@ -263,7 +263,7 @@ const DirectSales = ({ branchId, companyId }) => {
       {selectedScreen === 'Rate Card' ? <RateCardScreen /> : <GSTSettingsScreen />}
 
 
-       // Update EditRCard component call at the bottom
+        {/* Update EditRCard component call at the bottom */}
       <EditRCard
         visible={editModalVisible}
         item={selectedProduct}

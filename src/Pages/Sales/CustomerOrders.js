@@ -475,6 +475,7 @@ const CustomerOrders = ({ route}) => {
         <TextInput
           style={styles.amountInput}
           placeholder="Enter collected amount"
+          placeholderTextColor="#C0C0C0"
           value={amountReceived}
           onChangeText={setAmountReceived}
           keyboardType="numeric"

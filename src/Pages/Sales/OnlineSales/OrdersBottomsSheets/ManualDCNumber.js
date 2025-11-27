@@ -156,6 +156,8 @@ function ManualDCNumber() {
               styles.textInput,
               { borderColor: formik.errors.manualDcNo ? 'red' : '#DFDFDF' },
             ]}
+               placeholder='Enter DC Number'
+            placeholderTextColor="#FFFFFF"
             value={formik.values.manualDcNo}
             onChangeText={formik.handleChange('manualDcNo')}
             onBlur={formik.handleBlur('manualDcNo')}
@@ -191,7 +193,7 @@ function ManualDCNumber() {
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
-                placeholder={`Between: ${minDispatchQty} - ${maxDispatchQty} ${SingleOrderDetails?.qtyUnit}`}
+                placeholder={`Between: ${minDispatchQty} - ${Number(maxDispatchQty).toFixed(2)} ${SingleOrderDetails?.qtyUnit}`}
               />
               {formik.touched.qtyDiff && formik.errors.qtyDiff && parseFloat(formik.values.qtyDiff) !== orderedQtyValue && (
                 <Text

@@ -157,6 +157,7 @@ const maxDispatchQty = (Math.floor(value * 100) / 100).toFixed(2);
         </View>
         <ScrollView style={styles.tcContainer}>
           <Text style={styles.inputHead}>Manual DC Number</Text>
+          
           <TextInput
             style={[
               styles.textInput,
@@ -165,6 +166,8 @@ const maxDispatchQty = (Math.floor(value * 100) / 100).toFixed(2);
             value={formik.values.manualDcNo}
             onChangeText={formik.handleChange('manualDcNo')}
             onBlur={formik.handleBlur('manualDcNo')}
+               placeholder='Enter DC Number'
+            placeholderTextColor="#FFFFFF"
           />
            <Text style={styles.inputHead}>Ordered Quantity</Text>
   <View
@@ -196,7 +199,7 @@ const maxDispatchQty = (Math.floor(value * 100) / 100).toFixed(2);
                 value={formik.values.qtyDiff}
                 onChangeText={formik.handleChange('qtyDiff')}
                 onBlur={formik.handleBlur('qtyDiff')}
-                placeholder={`Between: ${minDispatchQty} - ${maxDispatchQty} ${SingleOrderDetails?.qtyUnit}`}
+                placeholder={`Between: ${minDispatchQty} - ${Number(maxDispatchQty).toFixed(2)} ${SingleOrderDetails?.qtyUnit}`}
               />
              
               {formik.touched.qtyDiff && formik.errors.qtyDiff && parseFloat(formik.values.qtyDiff) !== orderedQtyValue && (

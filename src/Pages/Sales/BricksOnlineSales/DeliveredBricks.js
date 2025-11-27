@@ -369,6 +369,7 @@ const DeliveredBricks = ({route}) => {
               style={styles.input}
               value={orderInput}
               placeholder="Enter Order ID"
+              placeholderTextColor="#C0C0C0"
               onChangeText={value => setOrderInput(value)}
             />
           </View>

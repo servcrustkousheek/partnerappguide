@@ -135,6 +135,7 @@ const AddStocks = ({ setOpenModal }) => {
                             onChangeText={(text) => handleChange('Quantity', text)}
                             keyboardType='decimal-pad'
                             placeholder="Enter quantity"
+                            placeholderTextColor="#C0C0C0"
                         />
                     </View>
 

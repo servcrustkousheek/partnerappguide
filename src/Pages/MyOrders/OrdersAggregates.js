@@ -574,6 +574,7 @@ const OrdersAggregates = props => {
               style={styles.input}
               value={orderInput}
               placeholder="Enter Order ID"
+              placeholderTextColor="#C0C0C0"
               onChangeText={value => setOrderInput(value)}
             />
           </View>
@@ -586,6 +587,7 @@ const OrdersAggregates = props => {
               labelField="label"
               valueField="value"
               placeholder="Select Order Status"
+              placeholderTextColor="#C0C0C0"
               value={orderStatusText}
               dropdownPosition="top"
               onChange={item => setOrderStatusText(item.value)}

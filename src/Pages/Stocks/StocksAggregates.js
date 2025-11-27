@@ -527,6 +527,7 @@ const onRefresh = useCallback(() => {
                   }}
                   keyboardType="numeric"
                   placeholder="Enter quantity"
+                  placeholderTextColor="#C0C0C0"
                 />
 
                 {error ? <Text style={modalStyles.errorText}>{error}</Text> : null}

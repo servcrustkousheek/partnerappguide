@@ -761,6 +761,7 @@ const AddTrip = ({title}) => {
                             </Text>
                             <TextInput
                               placeholder="Tyre Type"
+                              placeholderTextColor="#C0C0C0"
                               value={displayTyreType}
                               editable={false}
                               style={styles.input}
@@ -823,6 +824,7 @@ const AddTrip = ({title}) => {
                         </Text>
                         <TextInput
                           placeholder="Delivery Charge"
+                          placeholderTextColor="#C0C0C0"
                           keyboardType="numeric"
                           value={tripDetails?.deliveryCharge + ''}
                           onChangeText={handleChange('deliveryCharge')}

@@ -445,7 +445,8 @@ const LoginScreen = ({navigation}) => {
           styles.input,
           error ? {borderColor: 'red', color: 'red'} : {marginBottom: 10}, // change border & text color if error
         ]}
-        placeholder="Mobile"
+        placeholder="Enter Mobile Number"
+        placeholderTextColor="#C0C0C0"
         keyboardType="number-pad"
         value={mobile}
         // onChangeText={setMobile}

@@ -775,6 +775,7 @@ console.log("STOCK DATA :: ",item)
                   }}
                   keyboardType="numeric"
                   placeholder="Enter quantity"
+                  placeholderTextColor="#C0C0C0"
                 />
 
                 {error ? (

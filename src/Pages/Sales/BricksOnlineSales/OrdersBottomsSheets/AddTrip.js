@@ -794,6 +794,7 @@ const AddTrip = ({title}) => {
                             <Text style={styles.label}>Tyre Type</Text>
                             <TextInput
                               placeholder="Tyre Type"
+                              placeholderTextColor="#C0C0C0"
                               value={displayTyreType}
                               editable={false}
                               style={styles.input}
@@ -890,6 +891,7 @@ const AddTrip = ({title}) => {
                         <Text style={styles.label}>Delivery Charge</Text>
                         <TextInput
                           placeholder="Delivery Charge"
+                          placeholderTextColor="#C0C0C0"
                           keyboardType="numeric"
                           value={tripDetails?.deliveryCharges + ''}
                           onChangeText={handleChange('deliveryCharge')}
@@ -903,6 +905,7 @@ const AddTrip = ({title}) => {
                         <TextInput
                           ref={driverNameRef}
                           placeholder="Driver Name"
+                          placeholderTextColor="#C0C0C0"
                           value={values.driverName}
                           onChangeText={handleChange('driverName')}
                           onBlur={handleBlur('driverName')}
@@ -923,6 +926,7 @@ const AddTrip = ({title}) => {
                         <TextInput
                           ref={driverPhoneRef}
                           placeholder="Driver Number"
+                          placeholderTextColor="#C0C0C0"
                           keyboardType="phone-pad"
                           value={values.driverContactNumber}
                           maxLength={10} // Ensures the input doesn't exceed 10 digits

@@ -234,11 +234,13 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
                 labelField="label"
                 valueField="value"
                 placeholder="Select Branch"
+                placeholderTextColor="#C0C0C0"
                 value={formData.branchId}
                 onChange={item => handleBranchSelection(item.value)}
                 placeholderStyle={styles.placeholderStyle}
                 selectedTextStyle={styles.selectedTextStyle}
                 search
+                  searchPlaceholder="Search branch..."   // 👈 add this
                 maxHeight={300}
               />
               {errors?.branch && (
@@ -262,6 +264,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               }
               editable={!editMode}
               placeholder="Enter vehicle number"
+              placeholderTextColor="#C0C0C0"
               maxLength={10}
             />
             {editMode && (
@@ -282,6 +285,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               value={formData.ownerName}
               onChangeText={text => handleInputChange('ownerName', text)}
               placeholder="Enter owner name"
+              placeholderTextColor="#C0C0C0"
             />
             {errors?.ownerName && (
               <Text style={styles.errorText}>{errors.ownerName}</Text>
@@ -298,6 +302,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               keyboardType="phone-pad"
               maxLength={10}
               placeholder="Enter phone number"
+              placeholderTextColor="#C0C0C0"
             />
             {errors?.phoneNo && (
               <Text style={styles.errorText}>{errors.phoneNo}</Text>
@@ -312,6 +317,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               value={formData.gpsDeviceId}
               onChangeText={text => handleInputChange('gpsDeviceId', text)}
               placeholder="Enter GPS device ID"
+              placeholderTextColor="#C0C0C0"
             />
           </View>
 
