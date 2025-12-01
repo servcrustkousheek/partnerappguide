@@ -60,7 +60,7 @@ const ENV = {
     REWARD_URL:
       'https://xcidgchjh6.execute-api.ap-south-1.amazonaws.com/preprod/rewards',
     LOGISTIC_URL:
-      'https://pnyye12wsg.execute-api.ap-south-1.amazonaws.com/preprod/logistic',
+     'https://7z35kcdwd4.execute-api.ap-south-1.amazonaws.com/preprod/wabusinesslogic',
   },
   PRODUCTION: {
     PASSWORD: {
@@ -82,7 +82,7 @@ const ENV = {
     REWARD_URL:
       'https://bac4bd08g5.execute-api.ap-south-1.amazonaws.com/prod/rewards',
     LOGISTIC_URL:
-      'https://rvvmnrgbpj.execute-api.ap-south-1.amazonaws.com/prod/logistic',
+     'https://omcsw4mo58.execute-api.ap-south-1.amazonaws.com/prod/wabusinesslogic',
   },
   SANDBOX: {
     USER_POOL_ID: 'ap-south-1_eDErxNLoB',
@@ -94,7 +94,7 @@ const ENV = {
 };
 
 // Set the current environment here
-const CURRENT_ENV = 'STAGING';
+const CURRENT_ENV = 'PREPROD';
 
 // Set default login type (can override at runtime)
 let CURRENT_TYPE = 'PASSWORD'; // or 'PASSWORDLESS'
