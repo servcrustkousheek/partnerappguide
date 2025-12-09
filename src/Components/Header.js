@@ -48,6 +48,8 @@ const Header = props => {
         return 'Cancelled';
       case 'master':
         return 'Master';
+          case 'recentTransactions':
+        return 'RecentTransactions';
         case 'Paymentdue':
       return 'Payment Due';
 

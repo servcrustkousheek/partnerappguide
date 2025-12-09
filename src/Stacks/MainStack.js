@@ -21,6 +21,7 @@ import {
   PaymentSettle,
   CustomerOrders,
   Paymentdue,
+  RecentTransactions,
   NotificationScreen,
   TripDetails,
   Vehicles,
@@ -177,6 +178,14 @@ const MainStack = () => {
         <Stack.Screen
           name="master"
           component={Master}
+          options={{
+            contentStyle: {backgroundColor: 'transparent'},
+          }}
+        />
+
+         <Stack.Screen
+          name="recentTransactions"
+          component={RecentTransactions}
           options={{
             contentStyle: {backgroundColor: 'transparent'},
           }}

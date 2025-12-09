@@ -31,6 +31,7 @@ export {default as Paymentdue} from '../Components/Paymentdue';
 
 //master setting
 export {default as Master} from '../Pages/MasterScreens/Master';
+export {default as RecentTransactions} from '../Components/RecentTransactions';
 
 // Online Sales Screen
 export {default as PlacedOnlineSales} from '../Pages/Sales/OnlineSales/PlacedOrders';

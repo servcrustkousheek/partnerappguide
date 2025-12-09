@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
 import {SvgUri} from 'react-native-svg';
+import { Dropdown } from 'react-native-element-dropdown';
+import PrebuyMetrix from './PrebuyMetrix';
+
 
 const PrebuyTab = ({ branchId, companyId }) => {
   const [loading, setLoading] = useState(true);
@@ -16,6 +19,10 @@ const PrebuyTab = ({ branchId, companyId }) => {
   const [loadingMoreOrders, setLoadingMoreOrders] = useState(false);
   const [latestTopup, setLatestTopup] = useState(null);
 
+const prebuyDropdown = [{label:"Prebuy Settings", value:"Prebuy Settings"},
+  {label:"Prebuy Metrics",value:"Prebuy Metrics"}];
+    const [Prebuyvalue, setPrebuyValue] = useState(null);
+// setPrebuyData(["Prebuy Settings","Prebuy Metrics"])
   useEffect(() => {
     PrebuyDetails();
     OrderTrackDetails();
@@ -168,6 +175,24 @@ const PrebuyTab = ({ branchId, companyId }) => {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+     <View style={styles.dropdowncontainer}>
+      <Dropdown
+        style={styles.dropdown}
+        data={prebuyDropdown}
+        labelField="label"
+        valueField="value"
+        placeholder="Select Option"
+        placeholderStyle={{ color: '#999' }}
+        selectedTextStyle={{ color: '#000' }}
+        value={Prebuyvalue}
+        onChange={item => {
+          setPrebuyValue(item.value);
+          console.log("Selected:", item.value);
+        }}
+      />
+    </View>
+    {Prebuyvalue === "Prebuy Settings"?(
+    <View>
       {/* Total Prebuy Amount */}
       <View style={styles.card}>
         <View style={styles.cardContent}>
@@ -369,6 +394,15 @@ const PrebuyTab = ({ branchId, companyId }) => {
           </View>
         )}
       </View>
+      </View>
+      ):
+      Prebuyvalue === "Prebuy Metrics"?(
+      <PrebuyMetrix branchId={branchId} companyId={companyId} />
+      )
+      :
+      ( <View style={styles.loadingContainer}>
+    <Text style={{justifyContent:'center',alignItems:'center'}}>Please select Prebuy option</Text>
+  </View>)}
     </ScrollView>
   );
 };
@@ -377,6 +411,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
+    
+  },
+    dropdowncontainer: {
+    paddingVertical: 10,
+  },
+  dropdown: {
+    height: 50,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    backgroundColor:'#FFFFFF',
+    borderRadius: 8,
+    paddingHorizontal: 10,
   },
   loadingContainer: {
     flex: 1,

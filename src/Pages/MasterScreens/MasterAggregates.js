@@ -221,42 +221,69 @@ const MasterAggregates = () => {
   }, [selectedBranch, defaultBranchId, branchesList]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{ flex: 1 }} >
-        {showDropdown && branchesData.length > 0 && (
-          <View style={styles.dropdownContainer}>
-            <Dropdown
-              style={styles.dropdown}
-              data={branchesData}
-              labelField="label"
-              valueField="value"
-              placeholder="Select Branch"
-              value={selectedBranch}
-              onChange={item => {
-                setSelectedBranch(item.value);
-              }}
-            />
-          </View>
-        )}
+   <SafeAreaView style={styles.safeArea}>
+  {activeTab === "Prebuy" ? (
+    // WHITE BACKGROUND
+    <View style={[styles.linear, { backgroundColor: '#FFFFFF' }]}>
+      {showDropdown && branchesData.length > 0 && (
+        <View style={styles.dropdownContainer}>
+          <Dropdown
+            style={styles.dropdown}
+            data={branchesData}
+            labelField="label"
+            valueField="value"
+            placeholder="Select Branch"
+            value={selectedBranch}
+            onChange={item => setSelectedBranch(item.value)}
+          />
+        </View>
+      )}
 
-        {!selectedBranch && showDropdown ? (
-          <Text style={styles.messageText}>Please select a branch to view data</Text>
-        ) : (
-          <View style={styles.container}>
-            {renderTabs()}
-            {renderTabContent()}
-            
-            {/* Show sales tabs only when Products tab is selected */}
-            {activeTab === 'Products' && (
-              <>
-                {renderSalesTabs()}
-                {renderSalesTabContent()}
-              </>
-            )}
-          </View>
-        )}
-      </LinearGradient>
-    </SafeAreaView>
+      {!selectedBranch && showDropdown ? (
+        <Text style={styles.messageText}>Please select a branch to view data</Text>
+      ) : (
+        <View style={styles.container}>
+          {renderTabs()}
+          {renderTabContent()}
+        </View>
+      )}
+    </View>
+  ) : (
+    // LINEAR GRADIENT BACKGROUND  
+    <LinearGradient colors={['#FFFFFF', '#5372E7']} style={styles.linear}>
+      {showDropdown && branchesData.length > 0 && (
+        <View style={styles.dropdownContainer}>
+          <Dropdown
+            style={styles.dropdown}
+            data={branchesData}
+            labelField="label"
+            valueField="value"
+            placeholder="Select Branch"
+            value={selectedBranch}
+            onChange={item => setSelectedBranch(item.value)}
+          />
+        </View>
+      )}
+
+      {!selectedBranch && showDropdown ? (
+        <Text style={styles.messageText}>Please select a branch to view data</Text>
+      ) : (
+        <View style={styles.container}>
+          {renderTabs()}
+          {renderTabContent()}
+
+          {activeTab === 'Products' && (
+            <>
+              {renderSalesTabs()}
+              {renderSalesTabContent()}
+            </>
+          )}
+        </View>
+      )}
+    </LinearGradient>
+  )}
+</SafeAreaView>
+
   );
 };
 
