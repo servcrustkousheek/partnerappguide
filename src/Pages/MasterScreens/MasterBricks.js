@@ -167,6 +167,34 @@ const MasterBricks = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+
+       {activeTab === "Prebuy" ? (
+              // WHITE BACKGROUND
+              <View style={[styles.linear, { backgroundColor: '#FFFFFF' }]}>
+                {showDropdown && branchesData.length > 0 && (
+                  <View style={styles.dropdownContainer}>
+                    <Dropdown
+                      style={styles.dropdown}
+                      data={branchesData}
+                      labelField="label"
+                      valueField="value"
+                      placeholder="Select Branch"
+                      value={selectedBranch}
+                      onChange={item => setSelectedBranch(item.value)}
+                    />
+                  </View>
+                )}
+      
+                {!selectedBranch && showDropdown ? (
+                  <Text style={styles.messageText}>Please select a branch to view data</Text>
+                ) : (
+                  <View style={styles.container}>
+                    {renderTabs()}
+                    {renderTabContent()}
+                  </View>
+                )}
+              </View>
+            ) : (
       <LinearGradient colors={['#FFFFFF', '#5372E7']} style={{ flex: 1 }} >
         {showDropdown && branchesData.length > 0 && (
           <View style={styles.dropdownContainer}>
@@ -193,6 +221,7 @@ const MasterBricks = () => {
           </View>
         )}
       </LinearGradient>
+            )}
     </SafeAreaView>
   );
 };
@@ -261,7 +290,222 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     color: '#fff',
-  }
+  },
+  searchRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    gap: 12,
+  },
+  searchBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+  },
+   searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    height: 45,
+    fontSize: 14,
+    color: '#333',
+  },
+  filterButton: {
+    width: 44,
+    height: 44,
+    backgroundColor: '#148B7E',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // MODAL STYLES
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  filterContainer: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '60%',
+    height: '95%',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+
+  // Modal Header
+  modalHeader: {
+    backgroundColor: '#148B7E',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    flex: 1,
+  },
+  filterIcon: {
+    fontSize: 24,
+    color: '#fff',
+    marginRight: 12,
+    marginTop: 5,
+  },
+  filterTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  filterSubtitle: {
+    fontSize: 14,
+    color: '#E0F2F1',
+  },
+  closeButton: {
+    fontSize: 28,
+    color: '#fff',
+    fontWeight: '300',
+    marginTop: -4,
+  },
+
+  // Filter Content
+  filterContent: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 80,
+  },
+
+  // Filter Sections
+  filterSection: {
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1F2937',
+    marginBottom: 10,
+    letterSpacing: 0.3,
+  },
+  optionsContainer: {
+    flexDirection: 'column',
+  },
+  optionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+
+  // Radio Button
+  radioButtonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    paddingVertical: 6,
+  },
+  radioCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#D1D5DB',
+    marginRight: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioCircleSelected: {
+    borderColor: '#148B7E',
+    borderWidth: 2,
+  },
+  radioDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#148B7E',
+  },
+  radioLabel: {
+    fontSize: 15,
+    color: '#374151',
+    fontWeight: '500',
+  },
+
+  // Status Section
+  statusSection: {
+    marginBottom: 50,
+  },
+  dropdownWrapper: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 0,
+  },
+  statusDropdown: {
+    height: 56,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  placeholderStyle: {
+    fontSize: 14,
+    color: '#9CA3AF',
+  },
+  selectedTextStyle: {
+    fontSize: 15,
+    color: '#374151',
+    fontWeight: '500',
+  },
+
+  // Action Buttons
+  filterActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 24,
+    gap: 12,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  clearBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#D1D5DB',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  clearBtnText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  applyBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: '#148B7E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyBtnText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
 });
 
 export default MasterBricks;

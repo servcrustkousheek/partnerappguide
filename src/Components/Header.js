@@ -52,6 +52,12 @@ const Header = props => {
         return 'RecentTransactions';
         case 'Paymentdue':
       return 'Payment Due';
+       case 'PaymentRecieved':
+      return 'Payment Recieved';
+      case 'PaymentRecievedBrick':
+      return 'Payment Recieved';
+      case 'PaymentdueBrick':
+        return 'Payment Due';
 
       default:
         return '';

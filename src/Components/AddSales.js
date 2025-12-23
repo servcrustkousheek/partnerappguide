@@ -16,17 +16,15 @@ import React, {useEffect, useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {BRANDCOLOR} from '../Utils/Colors';
 import {SvgUri} from 'react-native-svg';
-//import {SafeAreaView} from 'react-native-safe-area-context';
 import {Dropdown} from 'react-native-element-dropdown';
 import {useSelector, useDispatch} from 'react-redux';
 import {PostDataRequest, GetDataRequest} from '../Utils/APIKit';
 import {GetBranchesList} from '../Redux/slices/DashboardSlice';
-import Toast from 'react-native-toast-message';
 import {handleApiError} from '../ErrorScreens/HandleErrors';
 import Loading from './Loading';
 import AnimatedModal from './AnimatedModal';
-import {EncryptText, Encryptpluse} from '../Utils/EncryptPhone';
-
+import {EncryptText} from '../Utils/EncryptPhone';
+ 
 const AddSales = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -35,9 +33,8 @@ const AddSales = () => {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [customerType, setCustomerType] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
-
+ 
   // Quantity and Amount state
-  const [quantityValue, setQuantityValue] = useState('');
   const [amount, setAmount] = useState('');
   const [calculatedAmount, setCalculatedAmount] = useState('');
   const [payMode, setPayMode] = useState(null);
@@ -47,50 +44,41 @@ const AddSales = () => {
   const [companyName, setCompanyName] = useState('');
   const [name, setName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [hasFetched, setHasFetched] = useState(false); // ✅ Prevent multiple fetches for same number
+  const [hasFetched, setHasFetched] = useState(false); //Prevent multiple fetches for same number
   const [errors, setErrors] = useState({});
   const [gstNumber, setGstNumber] = useState('');
   const [gstError, setGstError] = useState(null);
-
+ 
   // Add this state at the top with your other states
   const [isBranchSelected, setIsBranchSelected] = useState(false);
-
+ 
   // Aggregate-related state
   const [aggregateTypes, setAggregateTypes] = useState([]);
   const [selectedAggregate, setSelectedAggregate] = useState(null);
   const [loading, setLoading] = useState(false);
-
+ 
   const [load, setLoad] = useState(false);
-
+ 
   const [isLoadingCustomer, setIsLoadingCustomer] = useState(false);
-
+ 
   // Show the dropdown for branches
   const [showDropdown, setShowDropdown] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [defaultBranchId, setDefaultBranchId] = useState(null);
-
+ 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
   const [modalMessage, setModalMessage] = useState('');
   const [modalType, setModalType] = useState('');
-
+ 
   // Keyboard state for iOS
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-
+ 
   useEffect(() => {
     const userRole = userDetails?.['custom:role']?.toLowerCase();
     const companyId = userDetails?.['custom:companyId'];
-
-    console.log('BranchesCount:', BranchesCount);
-    console.log('userDetails:', userDetails);
-    console.log('userRole:', userRole);
-    console.log('companyId:', companyId);
-    console.log('branch length count', BranchesCount?.[0]?.branchesCount);
-
     if (userRole === 'admin') {
-      console.log('Admin role', isAdmin);
-      console.log('userRole:', userRole);
       setIsAdmin(true);
       if (BranchesCount?.[0]?.branchesCount > 1) {
         dispatch(
@@ -105,48 +93,69 @@ const AddSales = () => {
         // Admin with single branch
         const singleBranchId = BranchesCount?.[0]?.branchId;
         const operationalQty = BranchesCount?.[0]?.operationalQty;
-        console.log('operationalQty:', operationalQty);
         setDefaultBranchId(singleBranchId);
         setSelectedBranch(singleBranchId);
         setQuantityType(operationalQty);
-        fetchAggregateTypes(singleBranchId);
+        setIsBranchSelected(true);
+        // fetchAggregateTypes(singleBranchId);
       }
     } else if (userRole === 'manager') {
       // Manager role
       setIsAdmin(false);
-      console.log('Admin role', isAdmin);
-      console.log('userRole:', userRole);
       const managerBranchId = userDetails?.['custom:branchId'];
       const operationalQty = BranchesCount?.[0]?.operationalQty;
-      console.log('managerBranchId:', managerBranchId);
-      console.log('operationalQty:', operationalQty);
+ 
       setDefaultBranchId(managerBranchId);
+      setSelectedBranch(managerBranchId);
       setQuantityType(operationalQty);
-      fetchAggregateTypes(managerBranchId);
-
-      console.log('quantity type:', quantityType);
+      setIsBranchSelected(true);
+      // fetchAggregateTypes(managerBranchId);
     }
   }, [userDetails, BranchesCount]);
-
+ 
+  const GST_DEMO = 'Format: 22AAAAA0000A1Z5';
+ 
   const handleGstNumberChange = text => {
-    const pattern = /^[a-zA-Z0-9-_ ]*$/;
-    if (pattern.test(text)) {
-      setGstNumber(text); // ✅ valid input
-      setGstError(null);
-    } else {
-      setGstError(
-        'Only letters, numbers, hyphens, underscores, and spaces are allowed',
-      );
+    const formatted = text.toUpperCase();
+    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+    const allowedPattern = /^[A-Z0-9]*$/;
+ 
+    // Allow only A-Z and 0-9
+    if (!allowedPattern.test(formatted)) {
+      return;
     }
+ 
+    setGstNumber(formatted);
+ 
+    // Clear error if empty
+    if (formatted.length === 0) {
+      setGstError(null);
+      return;
+    }
+ 
+    // Show demo format while typing
+    if (formatted.length < 15) {
+      setGstError(GST_DEMO);
+      return;
+    }
+ 
+    // Full length → validate
+    if (!gstRegex.test(formatted)) {
+      setGstError('Invalid GST number format:22AAAAA0000A1Z5');
+      return;
+    }
+ 
+    // Valid GST
+    setGstError(null);
   };
-
+ 
   const handleVehicleNumberChange = text => {
     const upperText = text.toUpperCase();
     setVehicleNumber(upperText);
-
+ 
     // ✅ Regex pattern for valid formats: AB12CD3456 or AB12C3456
     const vehiclePattern = /^[A-Z]{2}\d{2}[A-Z]{1,2}\d{4}$/;
-
+ 
     if (upperText === '') {
       setErrors(prev => ({...prev, vehicleNumber: null}));
     } else if (!vehiclePattern.test(upperText)) {
@@ -159,40 +168,31 @@ const AddSales = () => {
       Keyboard.dismiss();
     }
   };
-
+ 
   const validateQuantity = (value, type) => {
-    console.log('Selected quantity type in validation:', value, type);
-    console.log('type', type);
-    console.log('value', value);
-
     const numValue = parseFloat(value);
     if (isNaN(numValue)) return 'Quantity must be a number';
-
+ 
     if (!type) {
-      console.log('⚠️ Quantity type missing during validation');
       return null; // skip validation if type is not yet selected
     }
-
+ 
     const limits = QUANTITY_LIMITS[type?.toUpperCase()];
-    console.log('Selected quantity type and limits:', type, limits);
-
+ 
     if (!limits) return 'Invalid quantity type';
-
+ 
     if (numValue < limits.min || numValue > limits.max) {
       return `${type} must be between ${limits.min} and ${limits.max}`;
     }
-
-    console.log('Limit check:', limits);
+ 
     return null;
   };
-
+ 
   const handleQuantityChange = text => {
     // Allow only digits and one optional dot
     const pattern = /^\d*\.?\d*$/;
-    console.log('handleQuantityChange called with text:', text);
-    // If valid input (numbers + one dot)
     if (pattern.test(text)) {
-      setQuantity(text); // ✅ directly store the number
+      setQuantity(text); //  directly store the number
       setErrors(prev => ({...prev, quantity: null})); // clear previous errors
     } else {
       // Invalid input
@@ -202,23 +202,15 @@ const AddSales = () => {
       }));
       return; // stop further execution
     }
-
+ 
     // ✅ Reset amount when quantity changes
     setCalculatedAmount('');
     setAmount('');
-
+ 
     // ✅ Validate limits if needed
     if (text) {
-      // 👇 Pass both value and selected quantity type
-
-      console.log('Selected quantity type:', quantityType, text);
-      // const error = validateQuantity(text, quantityType); // ✅ fix here
-
-      console.log('text', text);
-      console.log('quantityType', quantityType);
-
       const error = validateQuantity(text, quantityType);
-
+ 
       if (error) {
         setErrors(prev => ({...prev, quantity: error}));
       } else {
@@ -226,7 +218,7 @@ const AddSales = () => {
       }
     }
   };
-
+ 
   const handleNameChange = text => {
     const pattern = /^[a-zA-Z ]*$/;
     if (pattern.test(text)) {
@@ -239,14 +231,14 @@ const AddSales = () => {
       }));
     }
   };
-
+ 
   const handlePhoneNumberTyping = text => {
     const sanitized = text.replace(/[^0-9]/g, '');
     setPhoneNumber(sanitized);
-
+ 
     let errorMessage = null;
-
-    // ✅ Basic validation while typing
+ 
+    //  Basic validation while typing
     if (sanitized.length > 0 && !/^[6789]/.test(sanitized)) {
       errorMessage = 'Phone number must start with 6, 7, 8, or 9';
     } else if (sanitized.length > 10) {
@@ -260,28 +252,28 @@ const AddSales = () => {
         errorMessage = 'A digit cannot repeat more than 8 times';
       }
     }
-
+ 
     setErrors(prev => ({...prev, phoneNumber: errorMessage}));
-
-    // ✅ Trigger API when valid and 10 digits
+ 
+    //  Trigger API when valid and 10 digits
     if (!errorMessage && sanitized.length === 10 && !hasFetched) {
-      console.log('✅ Triggering fetch for phone number:', sanitized);
-      setLoading(true);
+      //console.log(' Triggering fetch for phone number:', sanitized);
+ 
       Keyboard.dismiss();
       fetchCustomerByPhoneNumber(sanitized);
       setHasFetched(true);
     }
-
+ 
     // Reset fetch flag if number becomes invalid or shorter
     if (sanitized.length < 10 && hasFetched) {
       setHasFetched(false);
     }
   };
-
-  // ✅ Trigger validation when user leaves the field
+ 
+  //Trigger validation when user leaves the field
   const handlePhoneNumberBlur = () => {
     let errorMessage = null;
-
+ 
     if (!phoneNumber) {
       errorMessage = 'Phone number is required';
     } else if (phoneNumber.length !== 10) {
@@ -289,17 +281,17 @@ const AddSales = () => {
     } else if (!/^[6789]\d{9}$/.test(phoneNumber)) {
       errorMessage = 'Must start with 6, 7, 8, or 9';
     }
-
+ 
     setErrors(prev => ({...prev, phoneNumber: errorMessage}));
   };
-
+ 
   const handleCompanyNameChange = text => {
     // 1️⃣ Allow letters, numbers, spaces, -, _, and common punctuation
     const allowedPattern = /^[a-zA-Z0-9\s\-_.,&()]*$/;
-
+ 
     // 2️⃣ Check if text has at least one alphabet (so not just symbols)
     const hasAlphabet = /[a-zA-Z]/.test(text);
-
+ 
     if (allowedPattern.test(text) && hasAlphabet) {
       setCompanyName(text);
       setErrors(prev => ({...prev, companyName: null})); // ✅ clear error
@@ -311,24 +303,24 @@ const AddSales = () => {
       }));
     }
   };
-
+ 
   const categoryData = [
     {label: 'B2B', value: 'b2b'},
     {label: 'B2C', value: 'b2c'},
   ];
-
+ 
   // Constants
   const QUANTITY_LIMITS = {
     TON: {min: 4, max: 45},
     CFT: {min: 100, max: 1200},
   };
-
+ 
   const payModes = [
     {label: 'UPI', value: 'UPI'},
     {label: 'POD', value: 'PAYONDELIVERY'},
     {label: 'Credit', value: 'CREDIT'},
   ];
-
+ 
   const branchesData =
     branchesList
       ?.map(branch => ({
@@ -337,13 +329,12 @@ const AddSales = () => {
         operationalQty: branch.branchOperationalQty,
       }))
       .filter(branch => branch.label && branch.value) || [];
-
+ 
   const fetchAggregateTypes = async branchId => {
     if (!branchId) return;
-
-    console.log('Fetching aggregate types for branchId:', branchId);
-
+ 
     setLoading(true);
+ 
     try {
       const response = await PostDataRequest(
         'products/allActiveProductsScreenForDirectSales',
@@ -355,7 +346,7 @@ const AddSales = () => {
         },
         'default',
       );
-      console.log(' response in the fetchAggregateTypes', response);
+ 
       if (response.status === 200) {
         const activeAggregates = response.data
           .filter(item => item)
@@ -369,9 +360,7 @@ const AddSales = () => {
         setAggregateTypes(activeAggregates);
         // setAggregateTypes(act);
         setIsBranchSelected(true);
-        // console.log('to get branch name', response.data[0].branchName);
         // setSelectedBranch(response.data[0].branchName);
-        console.log('activeAggregates', activeAggregates);
       }
     } catch (err) {
       handleApiError(err, 'Error fetching aggregate types');
@@ -381,20 +370,76 @@ const AddSales = () => {
       setLoading(false);
     }
   };
+ 
+ 
+  //   setIsLoadingCustomer(true);
+  //   try {
+  //     const cleanPhoneNumber = phoneNum.replace('+91', '');
+  //     //console.log('cleanPhoneNumber', cleanPhoneNumber);
+  //     const encrypted = EncryptText(cleanPhoneNumber);
+ 
+  //     const response = await GetDataRequest(
+  //       `ordersNew/getCustomerDetailsByEncryptedNumber?customerPhoneNumber=${encrypted}`,
+  //       null,
+  //       'default',
+  //     );
+  //     //console.log('getCustomerNameByNumber api :', response);
+  //     if (response.status === 200 && response.data?.customerName) {
+  //       if (response.data.customerName === 'NA') {
+  //       } else {
+  //         setName(response.data.customerName);
+  //         setCustomerType('Existing');
+  //         setSelectedCategory(response.data.customerType);
+  //         setGstNumber(response.data.gstIn);
+  //         setCompanyName(response.data.companyName);
+  //       }
+ 
+  //       setErrors(prev => ({
+  //         ...prev,
+  //         name: '',
+  //         companyName: '',
+  //         gstNumber: '',
+  //         selectedCategory: '',
+  //         phoneNum:""
+  //       }));
+  //     } else {
+  //       setCustomerType('New');
+  //       setName('');
+  //       setGstNumber('');
+  //       setCompanyName('');
+  //       setSelectedCategory('');
+ 
+  //       setErrors(prev => ({
+  //         ...prev,
+  //         name: '',
+  //         companyName: '',
+  //         gstNumber: '',
+  //         selectedCategory: '',
+  //       }));
+  //     }
+  //   } catch (err) {
+  //     setName('');
+  //     handleApiError(err, 'Error fetching customer');
+  //   } finally {
+  //     setIsLoadingCustomer(false);
+  //   }
+  // };
 
-  const fetchCustomerByPhoneNumber = async phoneNum => {
+
+
+    const fetchCustomerByPhoneNumber = async phoneNum => {
     setIsLoadingCustomer(true);
     try {
       const cleanPhoneNumber = phoneNum.replace('+91', '');
-      console.log('cleanPhoneNumber', cleanPhoneNumber);
+      //console.log('cleanPhoneNumber', cleanPhoneNumber);
       const encrypted = EncryptText(cleanPhoneNumber);
-
+ 
       const response = await GetDataRequest(
         `ordersNew/getCustomerDetailsByEncryptedNumber?customerPhoneNumber=${encrypted}`,
         null,
         'default',
       );
-      console.log('getCustomerNameByNumber api :', response);
+      //console.log('getCustomerNameByNumber api :', response);
       if (response.status === 200 && response.data?.customerName) {
         if (response.data.customerName === 'NA') {
         } else {
@@ -404,74 +449,65 @@ const AddSales = () => {
           setGstNumber(response.data.gstIn);
           setCompanyName(response.data.companyName);
         }
-
+ 
         setErrors(prev => ({
           ...prev,
           name: '',
           companyName: '',
           gstNumber: '',
           selectedCategory: '',
+          phoneNumber: '',
         }));
       } else {
-        // If no customer found, keep the name field empty for manual entry
-        console.log(
-          'no response was found but status was 200',
-          response.status,
-        );
         setCustomerType('New');
         setName('');
         setGstNumber('');
         setCompanyName('');
         setSelectedCategory('');
-
+ 
         setErrors(prev => ({
           ...prev,
           name: '',
           companyName: '',
           gstNumber: '',
           selectedCategory: '',
+          phoneNumber: '',
         }));
       }
     } catch (err) {
-      // Don't show error for customer not found - just keep name field empty
-      console.log('Customer not found or error fetching customer:', err);
       setName('');
       handleApiError(err, 'Error fetching customer');
     } finally {
       setIsLoadingCustomer(false);
     }
   };
-
+ 
+ 
+ 
   useEffect(() => {
     if (selectedCategory && selectedBranch) {
-      console.log(
-        'Triggering fetchAggregateTypes because selectedCategory changed:',
-        selectedCategory,
-      );
       fetchAggregateTypes(selectedBranch);
     }
-  }, [selectedCategory]);
-
+  }, [selectedCategory, selectedBranch]);
+ 
   const validateForm = () => {
-    console.log('validation form was triggred');
-
-    console.log({
-      name,
-      phoneNumber,
-      payMode,
-      selectedAggregate,
-      companyName,
-      selectedCategory,
-      selectedBranch,
-      gstNumber,
-      quantity,
-      vehicleNumber,
-      amount,
-    });
-
+    // console.log({
+    //   name,
+    //   phoneNumber,
+    //   payMode,
+    //   selectedAggregate,
+    //   companyName,
+    //   selectedCategory,
+    //   selectedBranch,
+    //   gstNumber,
+    //   quantity,
+    //   vehicleNumber,
+    //   amount,
+    // });
+ 
     let newErrors = {};
     let isValid = true;
-
+ 
     if (!name.trim()) {
       newErrors.name = 'Name is required';
       isValid = false;
@@ -479,7 +515,7 @@ const AddSales = () => {
       newErrors.name = 'Name should contain only letters and spaces';
       isValid = false;
     }
-
+ 
     if (!phoneNumber.trim()) {
       newErrors.phoneNumber = 'Phone number is required';
       isValid = false;
@@ -488,36 +524,36 @@ const AddSales = () => {
         'Invalid phone number. Must be 10 digits, optionally prefixed with +91.';
       isValid = false;
     }
-
+ 
     if (!payMode) {
       newErrors.payMode = 'Pay mode is required';
       isValid = false;
     }
-
+ 
     if (!selectedAggregate) {
       newErrors.selectedAggregate = 'Aggregate type is required';
       isValid = false;
     }
-
+ 
     if (!selectedCategory.trim()) {
-      newErrors.selectedCategory = 'Category is required'; // ✅ Use same key name
+      newErrors.selectedCategory = 'Category is required'; //Use same key name
       isValid = false;
     }
-
+ 
     const normalizedCategory = selectedCategory?.toUpperCase?.() || '';
-
+ 
     if (normalizedCategory !== 'B2C') {
       if (!gstNumber?.trim()) {
         newErrors.gstNumber = 'GST Number is required';
         isValid = false;
       }
-
+ 
       if (!companyName?.trim()) {
         newErrors.companyName = 'Company name is required';
         isValid = false;
       }
     }
-
+ 
     if (!quantity) {
       newErrors.quantity = 'Quantity is required';
       isValid = false;
@@ -528,7 +564,7 @@ const AddSales = () => {
         isValid = false;
       }
     }
-
+ 
     if (!vehicleNumber.trim()) {
       newErrors.vehicleNumber = 'Vehicle number is required';
       isValid = false;
@@ -536,41 +572,34 @@ const AddSales = () => {
       newErrors.vehicleNumber = 'Invalid vehicle number format';
       isValid = false;
     }
-
+ 
     if (!amount.trim()) {
       newErrors.amount = 'Amount is required';
       isValid = false;
     }
-
+ 
     setErrors(newErrors);
-
-    console.log('newErrors', newErrors);
-    console.log('errors', isValid);
-
+ 
     return isValid;
   };
   // submit order
   const handleSubmit = async () => {
-    setLoading(true);
     setLoad(true);
-
+ 
     const isValid = validateForm(); // get return value
-
+ 
     if (!isValid) {
       Alert.alert('Error', 'Please fix all errors before submitting');
-      setLoading(false);
+ 
       setLoad(false);
       return;
     }
-
-    console.log('form is valid', isValid);
-
+ 
     try {
-      // ✅ Determine category type
+      //Determine category type
       const isB2B = selectedCategory?.toUpperCase() === 'B2B';
       const customerType = isB2B ? 'b2b' : 'b2c';
-
-      // ✅ Build common payload fields
+      //Build common payload fields
       const body = {
         customerName: name,
         phoneNumber,
@@ -583,63 +612,48 @@ const AddSales = () => {
         productId: selectedAggregate,
         customerType,
       };
-
+ 
       //  Conditionally add B2B fields only if selectedCategory = 'B2B'
       if (isB2B) {
         body.b2bGstIn = gstNumber;
         body.b2bEntityName = companyName;
       }
-
-      console.log('payload:', JSON.stringify(body, null, 2));
-      // ✅ Make API call
+      //  Make API call
       const response = await PostDataRequest('orders/create', body, 'default');
-
-      console.log('response create order', response);
-
       if (response.status === 200) {
-        // ✅ Success modal
         setModalTitle('Success');
         setModalMessage('Sale added successfully!');
         setModalType('success');
         setModalOpen(true);
-
-        // Wait 3s before going back
-        setTimeout(() => {
-          setModalOpen(false);
-          navigation.goBack();
-        }, 3000);
+        // setTimeout(() => {
+        //   setModalOpen(false);
+        //   navigation.goBack();
+        // }, 5000);
       } else {
-        // ❌ Handle error
         setModalTitle('Error');
         setModalMessage('Something went wrong. Please try again.');
         setModalType('error');
         setModalOpen(true);
-
-        // Auto close after 3s but stay on same page
-        setTimeout(() => {
-          setModalOpen(false);
-          navigation.goBack();
-        }, 5000);
+        // setTimeout(() => {
+        //   setModalOpen(false);
+        //   navigation.goBack();
+        // }, 5000);
       }
     } catch (err) {
       setModalTitle('Error');
-      setModalMessage('Error creating order');
+      setModalMessage(err.response?.data.errorMesssge);
       setModalType('error');
       setModalOpen(true);
-      setTimeout(() => {
-        setModalOpen(false);
-        navigation.goBack();
-      }, 5000);
+      // setTimeout(() => {
+      //   setModalOpen(false);
+      //   navigation.goBack();
+      // }, 5000);
     } finally {
-      setLoading(false);
-      console.log('finally loading state', load);
       setLoad(false);
     }
   };
-
+ 
   const calculateBillAmount = async qty => {
-    console.log('calculateBillAmount', qty);
-    console.log('quantityType', quantityType);
     const quantityError = validateQuantity(qty, quantityType);
     if (quantityError) {
       setErrors({...errors, quantity: quantityError});
@@ -647,8 +661,9 @@ const AddSales = () => {
       setAmount('');
       return;
     }
-
+ 
     try {
+      setLoading(true);
       const response = await PostDataRequest(
         'orders/getBillAmount',
         {
@@ -661,9 +676,7 @@ const AddSales = () => {
         },
         'default',
       );
-
-      console.log('response getBillAmount', response);
-
+ 
       if (response.status === 200 && response.data?.billAmount) {
         const billAmount = response.data.billAmount.toString();
         setCalculatedAmount(billAmount);
@@ -671,15 +684,15 @@ const AddSales = () => {
       }
     } catch (err) {
       handleApiError(err, 'Error calculating bill amount');
-      console.error('Error calculating bill amount:', err);
+    } finally {
+      setLoading(false);
     }
   };
-
+ 
   return (
     <>
       <StatusBar backgroundColor={BRANDCOLOR} barStyle={'light-content'} />
-
-      {/* ✅ KeyboardAvoidingView added */}
+      {/*  KeyboardAvoidingView added */}
       <KeyboardAvoidingView
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -691,7 +704,7 @@ const AddSales = () => {
             style={{
               backgroundColor: BRANDCOLOR,
               paddingVertical: 5,
-
+ 
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
@@ -709,7 +722,7 @@ const AddSales = () => {
                 width={20}
               />
             </TouchableOpacity>
-
+ 
             {/* Center Title */}
             <Text
               style={{color: 'white', fontSize: 20, fontWeight: '600'}}
@@ -750,7 +763,7 @@ const AddSales = () => {
                     Existing Customer
                   </Text>
                 </TouchableOpacity>
-
+ 
                 {/* New Customer */}
                 <TouchableOpacity
                   style={[
@@ -774,7 +787,7 @@ const AddSales = () => {
                 </TouchableOpacity>
               </View>
             </View>
-
+ 
             {/* category type */}
             <View style={styles.dropdownContainer}>
               <Text allowFontScaling={false} style={styles.label}>
@@ -799,7 +812,7 @@ const AddSales = () => {
                 dropdownPosition="bottom"
                 onChange={item => {
                   setSelectedCategory(item.value);
-
+ 
                   // ✅ clear error immediately when user selects something
                   if (errors.selectedCategory) {
                     setErrors(prev => ({...prev, selectedCategory: ''}));
@@ -812,9 +825,9 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
+ 
             {/* branch type */}
-
+ 
             {showDropdown && branchesData.length > 0 && (
               <View style={styles.dropdownContainer}>
                 <Text allowFontScaling={false} style={styles.dropdownLabel}>
@@ -852,7 +865,7 @@ const AddSales = () => {
                     if (selectedBranchData) {
                       setQuantityType(selectedBranchData.operationalQty);
                     }
-                    fetchAggregateTypes(item.value);
+                    // fetchAggregateTypes(item.value);
                   }}
                 />
                 {errors.branch && (
@@ -862,7 +875,7 @@ const AddSales = () => {
                 )}
               </View>
             )}
-
+ 
             {/* Phone Number */}
             <View style={styles.inputContainer}>
               <Text allowFontScaling={false} style={styles.inputLabel}>
@@ -887,7 +900,7 @@ const AddSales = () => {
                     {errors.phoneNumber}
                   </Text>
                 )}
-
+ 
                 {isLoadingCustomer && (
                   <View style={styles.loaderOverlay}>
                     <ActivityIndicator size="small" color="#08776E" />
@@ -895,7 +908,7 @@ const AddSales = () => {
                 )}
               </View>
             </View>
-
+ 
             {/* Name Input */}
             <View style={styles.inputContainer}>
               <Text allowFontScaling={false} style={styles.inputLabel}>
@@ -914,7 +927,7 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
+ 
             {selectedCategory.toUpperCase() === 'B2B' && (
               <>
                 {/* Company Name */}
@@ -946,22 +959,26 @@ const AddSales = () => {
                   <TextInput
                     style={[
                       styles.input,
-                      errors.gstNumber && styles.inputError,
+                      gstError === 'Invalid GST number format' &&
+                        styles.inputError,
                     ]}
                     placeholder="Enter GST number"
                     placeholderTextColor="#C0C0C0"
                     value={gstNumber}
-                    onChangeText={handleGstNumberChange} // 👈 cleaner now
+                    onChangeText={handleGstNumberChange}
+                    maxLength={15}
+                    autoCapitalize="characters"
                   />
-                  {errors.gstNumber && (
+ 
+                  {gstError && (
                     <Text allowFontScaling={false} style={styles.errorText}>
-                      {errors.gstNumber}
+                      {gstError}
                     </Text>
                   )}
                 </View>
               </>
             )}
-
+ 
             {/* Payment Mode Dropdown */}
             <View style={styles.dropdownContainer}>
               <Text allowFontScaling={false} style={styles.inputLabel}>
@@ -988,13 +1005,13 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
+ 
             {/* Aggregate Type Dropdown */}
             <View style={styles.dropdownContainer}>
               <Text allowFontScaling={false} style={styles.inputLabel}>
                 Select Aggregate Type
               </Text>
-
+ 
               <Dropdown
                 style={[
                   styles.dropdown,
@@ -1005,7 +1022,7 @@ const AddSales = () => {
                 valueField="value"
                 placeholder={
                   !isBranchSelected
-                    ? 'Select branch first'
+                    ? 'Select Aggregate Type'
                     : aggregateTypes.length === 0
                     ? 'No products were found'
                     : 'Select Aggregate Type'
@@ -1019,11 +1036,12 @@ const AddSales = () => {
                 value={selectedAggregate}
                 onChange={item => {
                   setSelectedAggregate(item.value);
+                  setIsBranchSelected(true);
                   setErrors(prev => ({...prev, selectedAggregate: null}));
                 }}
                 disable={!isBranchSelected || aggregateTypes.length === 0}
               />
-
+ 
               {/* Only show error if branch was selected */}
               {errors.selectedAggregate && isBranchSelected && (
                 <Text allowFontScaling={false} style={styles.errorText}>
@@ -1031,14 +1049,13 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
+ 
             {/* Quantity Input */}
-
             <View style={styles.inputContainer}>
               <Text allowFontScaling={false} style={styles.inputLabel}>
                 Quantity({quantityType ? quantityType.toUpperCase() : '-'})
               </Text>
-
+ 
               <TextInput
                 style={[
                   styles.input,
@@ -1065,7 +1082,7 @@ const AddSales = () => {
                       selectedAggregate: 'Please select aggregate type first',
                     }));
                   }
-
+ 
                   // Always validate quantity regardless of aggregate selection
                   handleQuantityChange(text);
                 }}
@@ -1078,14 +1095,14 @@ const AddSales = () => {
                   }
                 }}
               />
-
+ 
               {/* Show aggregate error first */}
               {errors.selectedAggregate && (
                 <Text allowFontScaling={false} style={styles.errorText}>
                   {errors.selectedAggregate}
                 </Text>
               )}
-
+ 
               {/* Show quantity error second */}
               {errors.quantity && (
                 <Text allowFontScaling={false} style={styles.errorText}>
@@ -1116,42 +1133,31 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
+ 
             {/* Bill Amount Input */}
-
+ 
             <View style={styles.inputContainer}>
               <Text allowFontScaling={false} style={styles.inputLabel}>
                 Bill Amount
               </Text>
-              {/* <TextInput
-                style={styles.input}
-                value={amount}
-                onChangeText={text => {
-                  const numericValue = text.replace(/[^0-9.]/g, '');
-                  setAmount(numericValue);
-                }}
-                keyboardType="numeric"
-                placeholderTextColor="#C0C0C0"
-                editable={true}
-              /> */}
+ 
               <TextInput
                 style={styles.input}
                 value={amount}
                 onChangeText={text => {
                   // Remove non-numeric except dot
                   let clean = text.replace(/[^0-9.]/g, '');
-
+ 
                   // Allow only one dot
                   clean = clean.replace(/(\..*?)\..*/g, '$1');
-
+ 
                   // Limit to two decimals
                   clean = clean.replace(/^(\d+)\.(\d{0,2}).*$/, '$1.$2');
-
+ 
                   // Prevent leading zeros like "00", "01", etc (but allow "0." while typing)
                   if (/^0\d/.test(clean)) {
                     clean = clean.replace(/^0+/, '');
                   }
-
                   // Disallow "0", "0.", "0.0", "0.00"
                   if (
                     /^0$/.test(clean) ||
@@ -1160,14 +1166,14 @@ const AddSales = () => {
                   ) {
                     clean = '';
                   }
-
+ 
                   setAmount(clean);
                 }}
                 keyboardType="numeric"
                 placeholderTextColor="#C0C0C0"
                 editable={true}
               />
-
+ 
               {calculatedAmount !== amount && (
                 <Text
                   allowFontScaling={false}
@@ -1176,7 +1182,7 @@ const AddSales = () => {
                 </Text>
               )}
             </View>
-
+ 
             {/* Submit Button */}
             <TouchableOpacity
               style={[styles.submitButton, load && {opacity: 0.6}]}
@@ -1190,7 +1196,7 @@ const AddSales = () => {
                 </Text>
               )}
             </TouchableOpacity>
-
+ 
             {/* Cancel Button */}
             <TouchableOpacity
               style={styles.cancelButton}
@@ -1199,24 +1205,29 @@ const AddSales = () => {
                 Cancel
               </Text>
             </TouchableOpacity>
-
+ 
             {/* <View style={styles.bottomPadding} /> */}
           </ScrollView>
         </SafeAreaView>
       </KeyboardAvoidingView>
+      {/* loader */}
+      {loading && <Loading />}
       <AnimatedModal
         isOpen={modalOpen}
         title={modalTitle}
         message={modalMessage}
         type={modalType}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          navigation.goBack();
+        }}
       />
     </>
   );
 };
-
+ 
 export default AddSales;
-
+ 
 const styles = StyleSheet.create({
   container: {
     padding: 20,
@@ -1281,7 +1292,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'gray',
   },
-
+ 
   inputContainer: {
     paddingVertical: 8,
   },
@@ -1335,7 +1346,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-
+ 
   cancelButton: {
     backgroundColor: '#E5E7EB',
     padding: 15,
@@ -1358,3 +1369,4 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 });
+ 

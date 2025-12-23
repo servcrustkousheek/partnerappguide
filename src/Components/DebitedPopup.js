@@ -101,7 +101,7 @@ const DebitedPopup = ({ visible, onClose, topUpId }) => {
 
                   <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Logistics</Text>
-                    <Text style={styles.detailValue}>Bank Deposit</Text>
+                    <Text style={styles.detailValue}>{DebitedData?.logisticsValue}</Text>
                   </View>
 <View style={{borderColor:'black',borderWidth:0.2}}></View>
                   <View style={styles.detailRow}>

@@ -1,27 +1,48 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { PostDataRequest } from '../Utils/APIKit';
 import { handleApiError } from '../ErrorScreens/HandleErrors';
 import EditRCard from './EditRCard';
 import EditGST from './EditGST';
-const DirectSales = ({ branchId, companyId }) => {
+
+const DirectSales = ({ branchId, companyId, searchText = '', appliedFilters = {} }) => {
   const [loading, setLoading] = useState(false);
-  const [selectedScreen, setSelectedScreen] = useState('Rate Card');
-  const [selectedCustomerType, setSelectedCustomerType] = useState('B2C');
   const [products, setProducts] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  // const [gst, setGst] = useState([]);
   const [selectedGST, setSelectedGST] = useState(null);
   const [editGSTModalVisible, setEditGSTModalVisible] = useState(false);
-
   const [gstSettings, setGstSettings] = useState([]);
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [showScreenDropdown, setShowScreenDropdown] = useState(false);
-  const [showCustomerTypeDropdown, setShowCustomerTypeDropdown] = useState(false);
 
-  const screenOptions = ['Rate Card', 'GST Settings'];
-  const customerTypeOptions = ['B2C', 'B2B'];
+  // Get the selected screen type from filters
+  const selectedScreen = appliedFilters?.financialSettings || 'Rate Card';
+  const selectedCustomerType = appliedFilters?.customerType || 'B2C';
+  const selectedUnit = appliedFilters?.unit || 'CFT';
+  const selectedStatus = appliedFilters?.status || 'Active'; // Get status from filters
+
+  // Filter products based on search text AND status
+  const filteredProducts = products.filter(product => {
+    // Search filter
+    const matchesSearch = product.productName.toLowerCase().includes(searchText.toLowerCase());
+    
+    // Status filter
+    const statusValue = selectedStatus === 'Active' ? 'ACTIVE' : 'INACTIVE';
+    const matchesStatus = product.priceStatus === statusValue;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  // Filter GST settings based on search text AND status
+  const filteredGstSettings = gstSettings.filter(gst => {
+    // Search filter
+    const matchesSearch = gst.preferenceDisplayname.toLowerCase().includes(searchText.toLowerCase());
+    
+    // Status filter - GST settings use preferenceStatus 'YES' for active, 'NO' for inactive
+    const statusValue = selectedStatus === 'Active' ? 'YES' : 'NO';
+    const matchesStatus = gst.preferenceStatus === statusValue;
+    
+    return matchesSearch && matchesStatus;
+  });
 
   const getProducts = useCallback(() => {
     if (!branchId || !companyId) return;
@@ -36,7 +57,7 @@ const DirectSales = ({ branchId, companyId }) => {
     PostDataRequest("products/allForProductsScreenByBranchForDirectSales", body, 'default')
       .then((res) => {
         if (res?.status === 200 || res?.status === 201) {
-          console.log("direct sales page :: ", res.data);
+          console.log("direct sales products :: ", res.data);
           setProducts(res.data);
         }
       })
@@ -53,14 +74,14 @@ const DirectSales = ({ branchId, companyId }) => {
     const body = {
       companyId: companyId,
       categoryType: "stoneAggregate",
-       branchId: branchId,
+      branchId: branchId,
       customerType: selectedCustomerType.toLowerCase()
     };
 
     PostDataRequest("preferences/getPreferencesByBranchIdNew/e_gst_ds", body, 'default')
       .then((res) => {
         if (res?.status === 200 || res?.status === 201) {
-          console.log("GST settings page :: ", res.data);
+          console.log("GST settings :: ", res.data);
           setGstSettings(res.data);
         }
       })
@@ -76,45 +97,15 @@ const DirectSales = ({ branchId, companyId }) => {
     } else if (selectedScreen === 'GST Settings') {
       getGSTSettings();
     }
-  }, [selectedScreen, selectedCustomerType]);
-
-  const Dropdown = ({ options, selected, onSelect, isOpen, setIsOpen }) => (
-    <View style={styles.dropdownContainer}>
-      <TouchableOpacity
-        style={styles.dropdownButton}
-        onPress={() => setIsOpen(!isOpen)}
-      >
-        <Text style={styles.dropdownButtonText}>{selected}</Text>
-        <Text style={styles.dropdownIcon}>{isOpen ? '▲' : '▼'}</Text>
-      </TouchableOpacity>
-
-      {isOpen && (
-        <View style={styles.dropdownList}>
-          {options.map((option) => (
-            <TouchableOpacity
-              key={option}
-              style={[
-                styles.dropdownItem,
-                selected === option && styles.dropdownItemSelected
-              ]}
-              onPress={() => {
-                onSelect(option);
-                setIsOpen(false);
-              }}
-            >
-              <Text style={styles.dropdownItemText}>{option}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
-    </View>
-  );
+  }, [selectedScreen, selectedCustomerType, branchId, companyId]);
 
   const ProductCard = ({ product }) => {
     const isActive = product.priceStatus === 'ACTIVE';
+    const displayPrice = selectedUnit === 'TON' 
+      ? (product.priceInTONs || product.pricePerUnit)
+      : product.pricePerUnit;
 
     return (
-
       <View style={[
         styles.card,
         { borderLeftColor: isActive ? '#22c55e' : '#ef4444', borderLeftWidth: 4 }
@@ -123,10 +114,8 @@ const DirectSales = ({ branchId, companyId }) => {
           onPress={() => {
             setSelectedProduct(product);
             setEditModalVisible(true);
-
           }}>
           <View>
-
             <View style={styles.cardHeader}>
               <Text style={styles.productName}>{product.productName}</Text>
               <View style={[
@@ -143,13 +132,12 @@ const DirectSales = ({ branchId, companyId }) => {
             </View>
 
             <View style={styles.cardFooter}>
-              <Text style={styles.unitText}>₹/CFT</Text>
-              <Text style={styles.priceText}>{product.pricePerUnit}</Text>
+              <Text style={styles.unitText}>₹/{selectedUnit}</Text>
+              <Text style={styles.priceText}>{displayPrice}</Text>
             </View>
           </View>
         </TouchableOpacity>
       </View>
-
     );
   };
 
@@ -161,12 +149,10 @@ const DirectSales = ({ branchId, companyId }) => {
         styles.gstCard,
         { borderLeftColor: isActive ? '#22c55e' : '#ef4444', borderLeftWidth: 4 }
       ]}>
-
         <TouchableOpacity
           onPress={() => {
             setSelectedGST(gstSetting);
             setEditGSTModalVisible(true);
-
           }}>
           <View style={styles.gstCardContent}>
             <View style={styles.gstHeader}>
@@ -195,19 +181,26 @@ const DirectSales = ({ branchId, companyId }) => {
     <View style={styles.contentContainer}>
       {loading ? (
         <View style={styles.loadingContainer}>
-          <Text>Loading...</Text>
+          <ActivityIndicator size="large" color="#148B7E" />
+          <Text style={styles.loadingText}>Loading products...</Text>
         </View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {products.length > 0 ? (
-            products.map((product, index) => (
+          {filteredProducts.length > 0 ? (
+            filteredProducts.map((product, index) => (
               <ProductCard key={product.id || index} product={product} />
             ))
           ) : (
-            <Text style={styles.emptyText}>No products available</Text>
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>
+                {products.length > 0 
+                  ? 'No products found' 
+                  : 'No products available'}
+              </Text>
+            </View>
           )}
         </ScrollView>
       )}
@@ -218,52 +211,55 @@ const DirectSales = ({ branchId, companyId }) => {
     <View style={styles.contentContainer}>
       {loading ? (
         <View style={styles.loadingContainer}>
-          <Text>Loading...</Text>
+          <ActivityIndicator size="large" color="#148B7E" />
+          <Text style={styles.loadingText}>Loading GST settings...</Text>
         </View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {gstSettings.length > 0 ? (
-            gstSettings.map((gstSetting, index) => (
+          {filteredGstSettings.length > 0 ? (
+            filteredGstSettings.map((gstSetting, index) => (
               <GSTCard key={gstSetting.id || index} gstSetting={gstSetting} />
             ))
           ) : (
-            <Text style={styles.emptyText}>No GST settings available</Text>
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>
+                {gstSettings.length > 0 
+                  ? `No GST settings found for "${searchText}"` 
+                  : 'No GST settings available'}
+              </Text>
+            </View>
           )}
         </ScrollView>
       )}
     </View>
-
   );
+
+  // Show the appropriate screen based on financialSettings filter
+  const renderContent = () => {
+    if (selectedScreen === 'Rate Card') {
+      return <RateCardScreen />;
+    } else if (selectedScreen === 'GST Settings') {
+      return <GSTSettingsScreen />;
+    }
+    return <RateCardScreen />;
+  };
 
   return (
     <View style={styles.container}>
-      {/* Dropdowns Row */}
-      <View style={styles.dropdownRow}>
-        <Dropdown
-          options={screenOptions}
-          selected={selectedScreen}
-          onSelect={setSelectedScreen}
-          isOpen={showScreenDropdown}
-          setIsOpen={setShowScreenDropdown}
-        />
-
-        <Dropdown
-          options={customerTypeOptions}
-          selected={selectedCustomerType}
-          onSelect={setSelectedCustomerType}
-          isOpen={showCustomerTypeDropdown}
-          setIsOpen={setShowCustomerTypeDropdown}
-        />
+      {/* Header with filter info */}
+      <View style={styles.filterInfoContainer}>
+        <Text style={styles.filterInfoText}>
+          Showing: {selectedScreen} • {selectedCustomerType} • {selectedUnit} • {selectedStatus}
+        </Text>
       </View>
 
       {/* Content Area */}
-      {selectedScreen === 'Rate Card' ? <RateCardScreen /> : <GSTSettingsScreen />}
+      {renderContent()}
 
-
-        {/* Update EditRCard component call at the bottom */}
+      {/* Edit Rate Card Modal */}
       <EditRCard
         visible={editModalVisible}
         item={selectedProduct}
@@ -272,12 +268,13 @@ const DirectSales = ({ branchId, companyId }) => {
           setSelectedProduct(null);
         }}
         onSave={() => {
-          getProducts(); // Refresh the products list
+          getProducts();
           setEditModalVisible(false);
           setSelectedProduct(null);
         }}
       />
 
+      {/* Edit GST Modal */}
       <EditGST
         visible={editGSTModalVisible}
         item={selectedGST}
@@ -286,7 +283,7 @@ const DirectSales = ({ branchId, companyId }) => {
           setSelectedGST(null);
         }}
         onSave={() => {
-          getGSTSettings(); // Refresh the products list
+          getGSTSettings();
           setEditGSTModalVisible(false);
           setSelectedGST(null);
         }}
@@ -299,71 +296,21 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    // backgroundColor: '#f5f5f5',
   },
-  dropdownRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-    gap: 12,
-    zIndex: 1000,
-  },
-  dropdownContainer: {
-    flex: 1,
-    position: 'relative',
-  },
-  dropdownButton: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
+  filterInfoContainer: {
+    backgroundColor: '#E0F2F1',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    marginBottom: 16,
   },
-  dropdownButtonText: {
-    fontSize: 16,
-    color: '#000',
-  },
-  dropdownIcon: {
-    fontSize: 12,
-    color: '#666',
-  },
-  dropdownList: {
-    position: 'absolute',
-    top: '100%',
-    left: 0,
-    right: 0,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    marginTop: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    zIndex: 1001,
-  },
-  dropdownItem: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  dropdownItemSelected: {
-    backgroundColor: '#f5f5f5',
-  },
-  dropdownItemText: {
-    fontSize: 16,
-    color: '#000',
+  filterInfoText: {
+    fontSize: 13,
+    color: '#148B7E',
+    fontWeight: '500',
   },
   contentContainer: {
     flex: 1,
-    zIndex: 1,
   },
   scrollContent: {
     paddingBottom: 20,
@@ -372,12 +319,23 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    minHeight: 300,
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    color: '#666',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: 300,
   },
   emptyText: {
     textAlign: 'center',
     color: '#666',
     fontSize: 16,
-    marginTop: 40,
   },
 
   // Product Card Styles

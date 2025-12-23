@@ -224,6 +224,45 @@ const Profile = () => {
             />
           </Pressable>
         </View>
+
+         <View style={[styles.mpinContainer]}>
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <View
+              style={{
+                height: 60,
+                width: 60,
+                borderWidth: 1.5,
+                borderRadius: 30,
+                borderColor: '#D6FA84',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <SvgUri
+                uri={
+                  'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/notification.svg'
+                }
+              />
+            </View>
+            <Text style={{fontSize: 16, color: '#181818', fontWeight: '600'}}>
+              Report Hub
+            </Text>
+          </View>
+          <Pressable onPress={() => navigation.navigate('reporthub')}>
+            <SvgUri
+              uri={
+                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/arrow.svg'
+              }
+              height={26}
+              width={26}
+            />
+          </Pressable>
+        </View>
         <View style={[styles.mpinContainer]}>
           <View
             style={{

@@ -60,6 +60,7 @@ const PrebuyMetrix = ({ branchId, companyId }) => {
     })
     .catch((err) => {
       console.error("Error fetching prebuy details:", err);
+       handleApiError(err, 'Error fetching aggregate types');
     })
     .finally(() => {
       setLoading(false);
@@ -221,7 +222,7 @@ const PrebuyMetrix = ({ branchId, companyId }) => {
           <FlatList
             data={filteredTransactions}
             renderItem={renderTransactionItem}
-            keyExtractor={item => item.id}
+            keyExtractor={item => item.rowId}
             scrollEnabled={false}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
           />

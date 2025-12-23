@@ -9,6 +9,7 @@ import {View,
 import React, { useEffect, useState } from 'react';
 import { PostDataRequest } from '../Utils/APIKit';
 import { useNavigation } from '@react-navigation/native';
+import { handleApiError } from '../ErrorScreens/HandleErrors';
 
 const RecentTransactions = ({ route}) => {
   const { companyId, branchId } = route.params;
@@ -51,6 +52,7 @@ TransactionDetails();
     })
     .catch((err) => {
       console.error("Error fetching prebuy details:", err);
+       handleApiError(err, 'Error fetching aggregate types');
     })
     .finally(() => {
       setLoading(false);
@@ -155,7 +157,7 @@ TransactionDetails();
           <FlatList
             data={filteredTransactions}
             renderItem={renderTransactionItem}
-            keyExtractor={item => item.id}
+            keyExtractor={item => item.rowId}
             scrollEnabled={false}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
           />

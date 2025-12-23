@@ -1283,38 +1283,53 @@ const DashAggregates = () => {
                         </Text>
                       </Card>
                       {/* Second Row - Payment Received and Payment Due */}
+                        <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('PaymentRecievedBrick', {
+                            companyId:companyId,
+                          })
+                        }>
                       <Card
                         bgColor="#28A745"
                         height={80}
                         width={SCREEN_WIDTH / 2.3}
                         disabled={true}>
-                        <View style={styles.revenueCardContent}>
-                          <View style={styles.revenueInfo}>
+                        <View style={styles.revenueCardContent1}>
+                          <View style={{marginRight: 5}}>
+                            <SvgUri
+                              uri={
+                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/payment%20Received.svg'
+                              }
+                              height={24}
+                              width={24}
+                            />
+                          </View>
+                          <View style={styles.revenueInfo1}>
                             <Text style={styles.revenueAmount}>
-                              {/* ₹{paymentDetails.paymentReceived.toLocaleString()} */}
                               ₹{formatAmount(paymentDetails.paymentReceived)}
                             </Text>
+                            <Text style={styles.revenueLabel1}>
+                              Payment Received
+                            </Text>
                           </View>
-                          <SvgUri
-                            uri={
-                              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/payment%20Received.svg'
-                            }
-                            height={34}
-                            width={34}
-                          />
+                             <SvgUri
+                              uri={
+                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
+                              }
+                              height={20}
+                              width={20}
+                              style={{
+                                transform: [{rotate: '180deg'}],
+                              }}
+                            />
                         </View>
-                        <Text style={styles.revenueLabel}>
-                          Payment Received
-                        </Text>
                       </Card>
-
+</TouchableOpacity>
                       {/* new code */}
 
                       <TouchableOpacity
                         onPress={() =>
-                          navigation.navigate('Paymentdue', {
-                            paymentDueOrders:
-                              paymentDetails.paymentDueOrders || [],
+                          navigation.navigate('PaymentdueBrick', {
                           })
                         }>
                         <Card
@@ -2057,7 +2072,7 @@ const styles = StyleSheet.create({
   },
   revenueLabel1: {
     color: 'white',
-    fontSize: 14,
+    fontSize: 12,
     // marginTop: 5,
     // paddingHorizontal: 15,
     paddingBottom: 5,

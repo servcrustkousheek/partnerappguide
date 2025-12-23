@@ -94,7 +94,7 @@ const ENV = {
 };
 
 // Set the current environment here
-const CURRENT_ENV = 'STAGING';
+const CURRENT_ENV = 'PREPROD';
 
 // Set default login type (can override at runtime)
 let CURRENT_TYPE = 'PASSWORD'; // or 'PASSWORDLESS'

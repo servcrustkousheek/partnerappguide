@@ -22,7 +22,7 @@ import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../../Utils/Dimensions';
 import { SvgUri } from 'react-native-svg';
 import { handleApiError } from '../../ErrorScreens/HandleErrors';
 
-const ProductsTab = ({ branchId, companyId }) => {
+const ProductsTab = ({ branchId, companyId, searchText = '', appliedFilters = {} }) => {
 
   const { userDetails, BranchesCount } = useSelector(state => state.Auth);
   const [loading, setLoading] = useState(false);
@@ -40,12 +40,10 @@ const ProductsTab = ({ branchId, companyId }) => {
   const snapPoints = useMemo(() => ['80%', '80%'], []);
   const [openModal, setOpenModal] = useState(false);
 
-
   // for manager role
-
-  console.log("userdetails", userDetails);
   const [userRole, setUserRole] = useState(null);
   const [modalManager, setModalManager] = useState(false);
+
   useEffect(() => {
     if (userDetails && userDetails["custom:role"]) {
       setUserRole(userDetails["custom:role"]);
@@ -54,27 +52,7 @@ const ProductsTab = ({ branchId, companyId }) => {
       setModalManager(true);
       setModalVisible(true);
     }
-
-  }, [openModal, modalManager, modalVisible]);
-  console.log("role of the user", userRole);
-
-//-------------------end --------------------------
-
-  // const handleApiError = (error) => {
-  //   if (error.response) {
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Error',
-  //       text2: error.response.data.errorMessage || 'Something went wrong',
-  //     });
-  //   } else {
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Network Error',
-  //       text2: 'Please check your internet connection',
-  //     });
-  //   }
-  // };
+  }, [userDetails]);
 
   const formatDate = (dateString) => {
     if (!dateString) return '';
@@ -96,6 +74,23 @@ const ProductsTab = ({ branchId, companyId }) => {
     });
   };
 
+  // Get the effective unit from filters
+  const getEffectiveUnit = () => {
+    // If filters specify unit, use that
+    if (appliedFilters?.unit) {
+      return appliedFilters.unit === 'TON' ? 'TON' : 'CFT';
+    }
+    return 'CFT';
+  };
+
+  // Get the effective status from filters
+  const getEffectiveStatus = () => {
+    if (appliedFilters?.status) {
+      return appliedFilters.status.toUpperCase();
+    }
+    return 'ACTIVE';
+  };
+
   const getProducts = useCallback(() => {
     if (!branchId || !companyId) return;
 
@@ -109,29 +104,49 @@ const ProductsTab = ({ branchId, companyId }) => {
     PostDataRequest("products/allForProductsScreenByBranch", body, 'default')
       .then((res) => {
         if (res?.status === 200 || res?.status === 201) {
-          // Filter out products with price 0 and sort the remaining ones
-          const filteredAndSortedProducts = [...res.data]
-            .filter(product => product.pricePerUnitExclPfCharges !== 0)
-            .sort((a, b) => {
-              if (a.productStatus === 'ACTIVE' && b.productStatus !== 'ACTIVE') return -1;
-              if (a.productStatus !== 'ACTIVE' && b.productStatus === 'ACTIVE') return 1;
-              return a.productName.localeCompare(b.productName);
-            });
-          setProducts(filteredAndSortedProducts);
+          console.log("allForProductsScreenByBranch response :: ", res);
+          
+          let filteredProducts = [...res.data]
+            .filter(product => product.pricePerUnitExclPfCharges !== 0);
+
+          // Apply status filter
+          const effectiveStatus = getEffectiveStatus();
+          if (effectiveStatus === 'ACTIVE') {
+            filteredProducts = filteredProducts.filter(p => p.productStatus === 'ACTIVE');
+          } else if (effectiveStatus === 'INACTIVE') {
+            filteredProducts = filteredProducts.filter(p => p.productStatus === 'INACTIVE');
+          }
+          // If status is neither ACTIVE nor INACTIVE, show all (no filter)
+
+          // Apply search filter if searchText exists
+          if (searchText && searchText.trim()) {
+            filteredProducts = filteredProducts.filter(product =>
+              product.productName.toLowerCase().includes(searchText.toLowerCase())
+            );
+          }
+
+          // Sort by status and name
+          filteredProducts.sort((a, b) => {
+            if (a.productStatus === 'ACTIVE' && b.productStatus !== 'ACTIVE') return -1;
+            if (a.productStatus !== 'ACTIVE' && b.productStatus === 'ACTIVE') return 1;
+            return a.productName.localeCompare(b.productName);
+          });
+
+          setProducts(filteredProducts);
         }
       })
       .catch((err) => {
-        handleApiError(err, 'Error fetching order counts');
+        handleApiError(err, 'Error fetching products');
       })
       .finally(() => setLoading(false));
-  }, [branchId, companyId]);
+  }, [branchId, companyId, appliedFilters, searchText]);
 
   useFocusEffect(
     useCallback(() => {
       if (branchId && companyId) {
         getProducts();
       }
-    }, [branchId, companyId])
+    }, [branchId, companyId, appliedFilters, searchText])
   );
 
   const onRefresh = useCallback(async () => {
@@ -152,8 +167,7 @@ const ProductsTab = ({ branchId, companyId }) => {
       onPress={() => {
         setSelectedProduct(item);
         setOpenModal(true);
-        // setModalVisible(true);
-        bottomSheetRef.current?.expand(); // Open the BottomSheet
+        bottomSheetRef.current?.expand();
       }}
     >
       <Text style={styles.productName}>{item.productName}</Text>
@@ -181,6 +195,11 @@ const ProductsTab = ({ branchId, companyId }) => {
             tintColor={'#4A90E2'}
           />
         }
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No products found</Text>
+          </View>
+        }
       />
 
       {openModal && modalManager && userRole === "manager" ? (
@@ -189,14 +208,13 @@ const ProductsTab = ({ branchId, companyId }) => {
             setEditModalVisible(false);
             setModalVisible(false);
             setModalManager(false);
-            setOpenModal(false); // Ensure modal closes completely
-
+            setOpenModal(false);
           }}
           onConfirm={() => {
             setEditModalVisible(false);
             setModalVisible(false);
             setModalManager(false);
-            setOpenModal(false); // Ensure modal closes completely
+            setOpenModal(false);
             getProducts();
           }}
           changes={{
@@ -214,7 +232,6 @@ const ProductsTab = ({ branchId, companyId }) => {
       ) : (
         openModal && (
           <>
-
             <View style={styles.overlay}>
               <Pressable
                 style={styles.transparentBackground}
@@ -227,7 +244,6 @@ const ProductsTab = ({ branchId, companyId }) => {
 
             <BottomSheet
               ref={bottomSheetRef}
-              // index={1}
               snapPoints={snapPoints}
               handleComponent={null}
               style={{ paddingHorizontal: 15 }}
@@ -237,7 +253,6 @@ const ProductsTab = ({ branchId, companyId }) => {
                   setIsSheetOpen(false);
                 }
               }}>
-
 
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Product Details</Text>
@@ -250,30 +265,34 @@ const ProductsTab = ({ branchId, companyId }) => {
                     uri={
                       'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/cancelblack.svg'
                     }
-
                     height={30}
                     width={30}
                   />
                 </TouchableOpacity>
               </View>
 
-
               <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetscroll}>
-
-
-                {/* add this to code */}
                 <View>
                   <View style={styles.modalContent}>
                     <View style={styles.detailRow}>
                       <Text style={styles.detailLabel}>Status</Text>
                       <Text style={styles.detailValue}>{selectedProduct?.productStatus}</Text>
                     </View>
-
+{appliedFilters.unit === 'CFT'?(
                     <View style={styles.detailRow}>
                       <Text style={styles.detailLabel}>Price Per Unit (₹)</Text>
-                      <Text style={styles.detailValue}>{selectedProduct?.pricePerUnitExclPfCharges}</Text>
+                      <Text style={styles.detailValue}>{selectedProduct?.pricePerUnitExclPfChargesInCFT}</Text>
+                     
                     </View>
-
+)
+:
+(
+    <View style={styles.detailRow}>
+                      <Text style={styles.detailLabel}>Price Per Unit (₹)</Text>
+                      <Text style={styles.detailValue}>{selectedProduct?.priceInTONs}</Text>
+                
+                    </View>
+)}
                     <View style={styles.detailRow}>
                       <Text style={styles.detailLabel}>Last Modified Date</Text>
                       <Text style={styles.detailValue}>{formatDate(selectedProduct?.updatedAt)}</Text>
@@ -317,12 +336,12 @@ const ProductsTab = ({ branchId, companyId }) => {
           onClose={() => {
             setEditModalVisible(false);
             setModalVisible(false);
-            setOpenModal(false); // Ensure complete closure
+            setOpenModal(false);
           }}
           onConfirm={() => {
             setEditModalVisible(false);
             setModalVisible(false);
-            setOpenModal(false); // Ensure complete closure
+            setOpenModal(false);
             getProducts();
           }}
           changes={{
@@ -398,9 +417,7 @@ const styles = StyleSheet.create({
     fontWeight: '600'
   },
   sheetscroll: {
-    // paddingHorizontal: 15,
     paddingBottom: 40,
-    // backgroundColor:"green"
   },
   overlay: {
     position: "absolute",
@@ -408,25 +425,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent overlay
-    justifyContent: "flex-end", // Ensures BottomSheet stays at the bottom
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
   },
   transparentBackground: {
-    flex: 1, // Takes full space above the BottomSheet
-  },
-  closeIconWrapper: {
-    // width: 50,
-    // height: 50,
-    borderRadius: 25,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    // backgroundColor: 'white',
-  },
-  closeIcon: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: 'white',
-    color: "black"
+    flex: 1,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -435,7 +438,6 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#E5E5E5',
-    // backgroundColor: "red"
   },
   modalTitle: {
     fontSize: 18,
@@ -446,6 +448,16 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     tintColor: '#000',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: 300,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#666',
   },
 });
 

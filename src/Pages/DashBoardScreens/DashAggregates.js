@@ -51,6 +51,7 @@ const DashAggregates = () => {
     paymentReceived: 0,
     paymentDue: 0,
     paymentDueOrders: [], // Add this line to store the orders array
+    paymentReceivedOrders:[],
   });
   const [refreshing, setRefreshing] = useState(false);
   const [showBranchSelector, setShowBranchSelector] = useState(true);
@@ -272,7 +273,7 @@ const DashAggregates = () => {
       console.log('fetchPaymentDetails data :: ', params);
 
       const res = await PostDataRequest(
-        'dashBoard/partnerPaymentDetails',
+        'dashBoard/partnerPaymentDetailsNew',
         params,
         'default',
       );
@@ -284,6 +285,7 @@ const DashAggregates = () => {
             paymentReceived: res.data.paymentReceived || 0,
             paymentDue: res.data.paymentDue || 0,
             paymentDueOrders: res.data.paymentDueOrders || [], // Store the orders array
+            paymentReceivedOrders: res.data.paymentReceivedOrders || [], // Store the orders array
           });
         }
       }
@@ -822,10 +824,7 @@ const DashAggregates = () => {
     navigation.navigate('NotificationsScreen');
   };
 
-  const PaymentdueOrders = () => {
-    navigation.navigate('Paymentdue');
-    paymentDueOrders: paymentDetails.paymentDueOrders || [];
-  };
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1261,6 +1260,14 @@ const DashAggregates = () => {
                         </Text>
                       </Card>
                       {/* Second Row - Payment Received and Payment Due */}
+                         <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('PaymentRecieved', {
+                            companyId:companyId,
+                            paymentReceivedOrders:
+                              paymentDetails.paymentReceivedOrders || [],
+                          })
+                        }>
                       <Card
                         bgColor="#28A745"
                         height={80}
@@ -1284,9 +1291,19 @@ const DashAggregates = () => {
                               Payment Received
                             </Text>
                           </View>
+                             <SvgUri
+                              uri={
+                                'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/back.svg'
+                              }
+                              height={20}
+                              width={20}
+                              style={{
+                                transform: [{rotate: '180deg'}],
+                              }}
+                            />
                         </View>
                       </Card>
-
+</TouchableOpacity>
 
                       <TouchableOpacity
                         onPress={() =>
@@ -2059,10 +2076,11 @@ const styles = StyleSheet.create({
   },
   revenueLabel1: {
     color: 'white',
-    fontSize: 14,
+    fontSize: 12,
     // marginTop: 5,
     // paddingHorizontal: 15,
     paddingBottom: 5,
+  
   },
 
   //-----------------------------------------BOTTOM CODE

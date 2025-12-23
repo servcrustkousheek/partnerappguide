@@ -18,6 +18,7 @@
     "@react-native-documents/picker": "^10.1.5",
     "@react-native-firebase/app": "^20.5.0",
     "@react-native-firebase/messaging": "^20.5.0",
+    "@react-native-picker/picker": "^2.11.4",
     "@react-native/new-app-screen": "0.80.0",
     "@react-navigation/bottom-tabs": "^6.5.11",
     "@react-navigation/native": "^6.1.9",

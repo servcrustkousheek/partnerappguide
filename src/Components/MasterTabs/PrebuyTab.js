@@ -46,6 +46,7 @@ const prebuyDropdown = [{label:"Prebuy Settings", value:"Prebuy Settings"},
       })
       .catch((err) => {
         console.error('Error fetching prebuy details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => setLoading(false));
   };
@@ -69,6 +70,7 @@ const prebuyDropdown = [{label:"Prebuy Settings", value:"Prebuy Settings"},
       })
       .catch((err) => {
         console.error('Error fetching prebuy details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => setLoading(false));
   };
@@ -108,6 +110,7 @@ const prebuyDropdown = [{label:"Prebuy Settings", value:"Prebuy Settings"},
       })
       .catch((err) => {
         console.error('Error fetching prebuy details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => {
         setLoading(false);
@@ -138,6 +141,7 @@ const prebuyDropdown = [{label:"Prebuy Settings", value:"Prebuy Settings"},
       })
       .catch((err) => {
         console.error('Error fetching aggregate details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => setLoading(false));
   };

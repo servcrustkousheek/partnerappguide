@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { PostDataRequest } from '../../Utils/APIKit';
 import {SvgUri} from 'react-native-svg';
+import { Dropdown } from 'react-native-element-dropdown';
+import PrebuyMetrix from '../MasterTabs/PrebuyMetrix';
+import { handleApiError } from '../../ErrorScreens/HandleErrors';
 
 const PrebuyTab = ({ branchId, companyId }) => {
   const [loading, setLoading] = useState(true);
@@ -15,6 +18,11 @@ const PrebuyTab = ({ branchId, companyId }) => {
   const [hasMoreOrders, setHasMoreOrders] = useState(true);
   const [loadingMoreOrders, setLoadingMoreOrders] = useState(false);
   const [latestTopup, setLatestTopup] = useState(null);
+
+  const prebuyDropdown = [{label:"Prebuy Settings", value:"Prebuy Settings"},
+    {label:"Prebuy Metrics",value:"Prebuy Metrics"}];
+      const [Prebuyvalue, setPrebuyValue] = useState(null);
+  // setPrebuyData(["Prebuy Settings","Prebuy Metrics"])
 
   useEffect(() => {
     PrebuyDetails();
@@ -39,6 +47,7 @@ const PrebuyTab = ({ branchId, companyId }) => {
       })
       .catch((err) => {
         console.error('Error fetching prebuy details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => setLoading(false));
   };
@@ -62,10 +71,12 @@ const PrebuyTab = ({ branchId, companyId }) => {
       })
       .catch((err) => {
         console.error('Error fetching prebuy details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => setLoading(false));
   };
  
+   
   const OrderTrackDetails = (page = 1, append = false) => {
     if (append) {
       setLoadingMoreOrders(true);
@@ -101,6 +112,7 @@ const PrebuyTab = ({ branchId, companyId }) => {
       })
       .catch((err) => {
         console.error('Error fetching prebuy details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => {
         setLoading(false);
@@ -131,6 +143,7 @@ const PrebuyTab = ({ branchId, companyId }) => {
       })
       .catch((err) => {
         console.error('Error fetching aggregate details:', err);
+         handleApiError(err, 'Error fetching aggregate types');
       })
       .finally(() => setLoading(false));
   };
@@ -168,6 +181,24 @@ const PrebuyTab = ({ branchId, companyId }) => {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+       <View style={styles.dropdowncontainer}>
+      <Dropdown
+        style={styles.dropdown}
+        data={prebuyDropdown}
+        labelField="label"
+        valueField="value"
+        placeholder="Select Option"
+        placeholderStyle={{ color: '#999' }}
+        selectedTextStyle={{ color: '#000' }}
+        value={Prebuyvalue}
+        onChange={item => {
+          setPrebuyValue(item.value);
+          console.log("Selected:", item.value);
+        }}
+      />
+    </View>
+     {Prebuyvalue === "Prebuy Settings"?(
+        <View>
       {/* Total Prebuy Amount */}
       <View style={styles.card}>
         <View style={styles.cardContent}>
@@ -368,6 +399,15 @@ const PrebuyTab = ({ branchId, companyId }) => {
           </View>
         )}
       </View>
+       </View>
+      ):
+      Prebuyvalue === "Prebuy Metrics"?(
+      <PrebuyMetrix branchId={branchId} companyId={companyId} />
+      )
+      :
+      ( <View style={styles.loadingContainer}>
+    <Text style={{justifyContent:'center',alignItems:'center'}}>Please select Prebuy option</Text>
+  </View>)}
     </ScrollView>
   );
 };
@@ -604,6 +644,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#F59E0B',
   },
+
+
+    dropdowncontainer: {
+    paddingVertical: 10,
+  },
+  dropdown: {
+    height: 50,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    backgroundColor:'#FFFFFF',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+  },
+  
 });
 
 export default PrebuyTab;
