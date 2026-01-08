@@ -102,21 +102,36 @@ const LoginScreen = ({navigation}) => {
         return false;
       }
       const encrypted = EncryptText(cleanPhoneNumber);
-      const apiUrl = `${OMS_NOAUTH_URL}/api/users/validPartnerCheckWithEncryption`;
+      const apiUrl = `${OMS_NOAUTH_URL}/api/users/validPartnerCheckWithEncryptionCST`;
       console.log('Validating driver with API:', apiUrl);
-
+ 
       const response = await axios.post(apiUrl, null, {
         params: {encPhoneNo: encrypted},
       });
-      console.log('partner validation response:', response);
-      if (response?.status === 200 && response?.data === 'OK') {
+      console.log(
+        'partner validation response:',
+        response,
+        response?.data?.code,
+      );
+      if (
+        response?.status === 200 &&
+        response?.data?.code === 'ELIGIBLE_FOR_LOGIN'
+      ) {
         return true;
       } else {
-        Alert.alert('Invalid user', 'User not found. Please check the number.');
+        // Alert.alert('Invalid user', 'User not found. Please check the number.');
+        Alert.alert(response?.data?.code, response?.data?.message);
         return false;
       }
     } catch (error) {
-      console.error('partner validation error:', error);
+      const errorData = error?.response?.data;
+      console.error('partner validation error:', errorData);
+ 
+      Alert.alert(
+        errorData?.code || 'Error',
+        errorData?.message || 'Something went wrong',
+      );
+ 
       return false;
     }
   };
