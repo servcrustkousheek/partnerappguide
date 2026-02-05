@@ -51,6 +51,10 @@ const OrderStatus = [
     label: 'Await Customer Confirmation ',
     value: 'AWAITCUSCONFIRM',
   },
+  {
+    label: 'Awaiting Payment',
+    value: 'AWAITINGPAYMENT',
+  },
 
   {
     label: 'Cancelled By Admin',

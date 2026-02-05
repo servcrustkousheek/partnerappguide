@@ -75,6 +75,8 @@ const ConfirmedOrders = ({route}) => {
   const OpenAddTripBottomSheetModalRef = useRef(null);
   const [load, setLoad] = useState(false);
   const DispatchBottomSheetModalRef = useRef(null);
+   const CatogerytypeDP = [{label:'B2B',value:'b2b'},{label:'B2C',value:'b2c'},{label:'EPC',value:'epc'}]
+    const [selectedCatogerytype,SetselectedCatogerytype] =  useState('b2c');
 
   const navigation = useNavigation();
   const payload = useMemo(
@@ -98,6 +100,7 @@ const ConfirmedOrders = ({route}) => {
         : null,
       orderStatus: name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
+      customerType: selectedCatogerytype || null,
       paymentMode:
         paymentMode === 'All'
           ? null
@@ -115,6 +118,7 @@ const ConfirmedOrders = ({route}) => {
       endDate,
       orderStatus,
       paymentMode,
+      selectedCatogerytype, 
       orderInput,
     ],
   );
@@ -135,7 +139,7 @@ const ConfirmedOrders = ({route}) => {
           ),
         );
       }
-    }, [isBottomSheetDismissed]),
+    }, [isBottomSheetDismissed,selectedCatogerytype]),
   );
 
   useEffect(() => {
@@ -150,6 +154,10 @@ const ConfirmedOrders = ({route}) => {
       );
     }
   }, [page]);
+  const filteredOrders = useMemo(() => {
+  if (!selectedCatogerytype) return ConfirmedOrders;
+  return ConfirmedOrders.filter(order => order.customerType === selectedCatogerytype);
+}, [ConfirmedOrders, selectedCatogerytype]);
 
   const moreLoadData = () => {
     if (moreData) {
@@ -426,26 +434,45 @@ const ConfirmedOrders = ({route}) => {
       }}
       style={{width: '100%', height: '100%'}}
       resizeMode="stretch">
-      <TouchableOpacity
-        style={styles.FilterContainer}
-        onPress={() => FilterBottomSheetModalRef?.current?.present()}>
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
-          <SvgUri
-            uri={
-              'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Filter%20Black.svg'
-            }
-          />
-          <Text allowFontScaling={false}>Filter</Text>
-        </View>
-        <SvgUri
-          uri={
-            'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Drop%20Down.svg'
-          }
-        />
-      </TouchableOpacity>
+     <View
+             style={{
+               flexDirection: 'row',
+               justifyContent: 'space-between',
+               alignItems: 'center',
+               paddingHorizontal: 10,
+             }}>
+               <Dropdown
+                           style={styles.dropdown1}
+                          data={CatogerytypeDP}
+                           labelField="label"
+                           valueField="value"
+                         value={selectedCatogerytype}   // ✅ bind state here
+       onChange={item => SetselectedCatogerytype(item.value)}
+       placeholder="Select Category"
+                         />
+           <TouchableOpacity
+             style={styles.FilterContainer}
+             onPress={() => {
+               FilterBottomSheetModalRef?.current?.present();
+             }}>
+             <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
+               <SvgUri
+                 uri={
+                   'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Filter%20Black.svg'
+                 }
+               />
+               <Text>Filter</Text>
+             </View>
+             <SvgUri
+               uri={
+                 'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Drop%20Down.svg'
+               }
+             />
+           </TouchableOpacity>
+     </View>
       <View>
-        <FlatList
-          data={ConfirmedOrders || []}
+        {/* <FlatList
+          data={filteredOrders || []}
           style={{marginTop: 16}}
           keyExtractor={(item, index) =>
             item?.id ? `item-${item.id}` : `index-${index}`
@@ -455,6 +482,39 @@ const ConfirmedOrders = ({route}) => {
           onEndReached={ConfirmedOrders?.length > 0 ? moreLoadData : null} // Ensure it's only triggered when data exists
           onEndReachedThreshold={0.5}
           ListFooterComponent={moreData ? <FooterLoader /> : null}
+        /> */}
+
+    <FlatList
+          data={filteredOrders || []}
+          style={{marginTop: 16}}
+          keyExtractor={(item, index) =>
+            item?.id ? `item-${item.id}` : `index-${index}`
+          }
+          renderItem={renderItem}
+          contentContainerStyle={{paddingBottom: 80}}
+          onEndReached={filteredOrders?.length > 0 ? moreLoadData : null}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={filteredOrders?.length > 0 && moreData ? <FooterLoader /> : null}
+          ListEmptyComponent={
+            <View style={{padding: 20, alignItems: 'center', marginTop: 20}}>
+              {isLoading ? (
+                <>
+                  <ActivityIndicator size={24} color="#fff" />
+                  <Text style={{color: '#fff', marginTop: 10}}>
+                    Loading {selectedCatogerytype?.toUpperCase() || ''} orders...
+                  </Text>
+                </>
+              ) : selectedCatogerytype ? (
+                <Text style={{color: '#999', fontSize: 14, fontWeight: '600'}}>
+                  No {selectedCatogerytype.toUpperCase()} orders found
+                </Text>
+              ) : (
+                <Text style={{color: '#999', fontSize: 14}}>
+                  Select a category to view orders
+                </Text>
+              )}
+            </View>
+          }
         />
       </View>
       {/* Showing Single Order Details Bottom sheet */}
@@ -943,9 +1003,20 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '700',
   },
-  FilterContainer: {
+ dropdown1: {
+    width: SCREEN_WIDTH / 2.4,
     height: 40,
-    width: SCREEN_WIDTH / 1.1,
+    backgroundColor: '#E7E7E7',
+    paddingHorizontal: 10,
+    alignSelf: 'center',
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#C9C9C9',
+    marginTop: 8,
+  },
+  FilterContainer: {
+     height: 40,
+    width: SCREEN_WIDTH / 2,
     backgroundColor: '#E7E7E7',
     flexDirection: 'row',
     justifyContent: 'space-between',

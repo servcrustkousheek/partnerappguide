@@ -176,7 +176,7 @@ const DeleveryUnderReviewDetails = props => {
               </Button>
             </View>
           )} */}
-        <View style={{alignSelf: 'center', marginVertical: 10}}>
+        {/* <View style={{alignSelf: 'center', marginVertical: 10}}>
           <Button
             bgColor={'#0A858F'}
             height={46}
@@ -184,7 +184,7 @@ const DeleveryUnderReviewDetails = props => {
             onPress={handleGetInvoice} >
             <Text style={styles.text}>Invoice</Text>
           </Button>
-        </View>
+        </View> */}
         <View style={{alignSelf: 'center', marginVertical: 10}}>
           <Button
             bgColor={'#1FBF21'}

@@ -58,6 +58,7 @@ const RenderItems = props => {
                 {formatDateToDDMMYYYY(`${item?.createdAt}`)}
               </Text>
               <Text style={styles.statusText}>{item?.orderStatus}</Text>
+               <Text>{item?.customerType}</Text>
             </View>
           </View>
           <View>

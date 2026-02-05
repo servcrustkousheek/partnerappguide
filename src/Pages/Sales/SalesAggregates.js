@@ -621,27 +621,12 @@ const SalesAggregates = ({navigation}) => {
   };
 
   // React Navigation's useFocusEffect to refresh data when screen comes into focus
-  useFocusEffect(
-    useCallback(() => {
-      const refreshOnFocus = async () => {
-        // Skip refresh on initial mount since useEffect already handles initial data loading
-        if (isFirstLoad) {
-          setIsFirstLoad(false);
-          return;
-        }
-
-        console.log('Screen focused - refreshing data without filters');
-        await refreshDataWithoutFilters(selectCustomerType);
-      };
-
-      refreshOnFocus();
-
-      return () => {
-        // Cleanup when screen loses focus
-        console.log('Screen unfocused');
-      };
-    }, []), // Empty dependency array ensures it runs on every focus
-  );
+ useFocusEffect(
+  useCallback(() => {
+    console.log('Screen focused - refreshing data');
+    refreshDataWithoutFilters(selectCustomerType);
+  }, [selectCustomerType, userDetails]),
+);
 
   // Add useEffect to watch for selectedBranch changes
   useEffect(() => {
@@ -653,7 +638,8 @@ const SalesAggregates = ({navigation}) => {
 
   // Function to refresh data without any date filters
   const refreshDataWithoutFilters = async selectCustomerType => {
-    setRefreshing(true);
+    //setRefreshing(true);
+    setLoading(true);
     setCurrentFilters(null); // Clear any active filters
 
     try {
@@ -686,7 +672,8 @@ const SalesAggregates = ({navigation}) => {
       console.error('Error in refreshDataWithoutFilters:', error);
       handleApiError(error, 'Error refreshing sales data');
     } finally {
-      setRefreshing(false);
+      //setRefreshing(false);
+      setLoading(false);
     }
 
     return true; // Return to indicate completion
@@ -729,7 +716,7 @@ const SalesAggregates = ({navigation}) => {
       handleApiError(error, 'Error fetching sales data');
     } finally {
       setLoading(false);
-      setRefreshing(false);
+      //setRefreshing(false);
     }
   };
 

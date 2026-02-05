@@ -43,6 +43,7 @@ import DispatchIndiviualOrder from './OrderBottomSheets.js/DispatchIndiviualOrde
 import DeliverdIndiviualOrder from './OrderBottomSheets.js/DeliverdIndiviualOrder';
 import DisputedindiviualOrder from './OrderBottomSheets.js/DisputedindiviualOrder';
 import DeliveryUnderReivewindiviualOrder from './OrderBottomSheets.js/DeliveryUnderReivewindiviualOrder';
+import AwaitingPaymentindiviualOrder from './OrderBottomSheets.js/AwaitingPaymentindiviualOrder';
 import CancelledIndiviualOrder from './OrderBottomSheets.js/CancelledIndiviualOrder';
 import UnpaidIndiviualOrder from './OrderBottomSheets.js/UnpaidIndiviualOrder';
 
@@ -80,6 +81,12 @@ const OrdersAggregates = props => {
   const {dismissAll} = useBottomSheetModal();
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectFilterBranch, setFilterBranch] = useState(null);
+  const [customerType, setCustomerType] = useState('b2c');
+  const customerTypeData = [
+  {label: 'B2B', value: 'b2b'},
+  {label: 'B2C', value: 'b2c'},
+  {label: 'E2C', value: 'e2c'},
+];
 
   const handleDropdownChange = value => {
     setSelectedBranch(value);
@@ -109,6 +116,7 @@ const OrdersAggregates = props => {
       endDate: dateSelected ? moment(endDate).format('YYYY-MM-DD') : null,
       orderStatus: orderStatusText === 'All' ? null : orderStatusText || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
+      customerType: customerType || null,
       paymentMode:
         paymentMode === 'All'
           ? null
@@ -128,6 +136,7 @@ const OrdersAggregates = props => {
       endDate,
       orderStatus,
       orderStatusText,
+      customerType,
       paymentMode,
       orderInput,
     ],
@@ -267,6 +276,7 @@ const OrdersAggregates = props => {
     setStartDate(moment());
     setEndDate(moment());
     setFilterBranch(null);
+    setCustomerType('b2c');
 
     dispatch(
       GetALLOrders(
@@ -405,12 +415,15 @@ const OrdersAggregates = props => {
             />
             <Text>Filter</Text>
           </View>
+       
           <SvgUri
             uri={
               'https://d3b1cj4ht2fm8t.cloudfront.net/staging/SC-P+V2/Drop%20Down.svg'
             }
           />
         </TouchableOpacity>
+      </View>
+      <View>
       </View>
       <View>
         <FlatList
@@ -491,6 +504,11 @@ const OrdersAggregates = props => {
           {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
             <>
               <DeliveryUnderReivewindiviualOrder />
+            </>
+          )}
+             {SingleOrderDetails?.orderStatus === 'AWAITINGPAYMENT' && (
+            <>
+              <AwaitingPaymentindiviualOrder/>
             </>
           )}
 
@@ -593,6 +611,19 @@ const OrdersAggregates = props => {
               onChange={item => setOrderStatusText(item.value)}
             />
           </View>
+          <View style={styles.fieldContainer}>
+  <Text style={styles.label}>Customer Type</Text>
+  <Dropdown
+    style={styles.dropdown}
+    data={customerTypeData}
+    labelField="label"
+    valueField="value"
+    placeholder="Select Customer Type"
+    value={customerType}
+    dropdownPosition="top"
+    onChange={item => setCustomerType(item.value)}
+  />
+</View>
 
           {/* Order Status Dropdown */}
           <View style={styles.fieldContainer}>

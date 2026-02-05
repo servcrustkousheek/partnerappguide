@@ -68,6 +68,9 @@ const PlacedOrders = ({route}) => {
   const DateBottomSheetModalRef = useRef(null);
   const {dismiss, dismissAll} = useBottomSheetModal();
 
+  const CatogerytypeDP = [{label:'B2B',value:'b2b'},{label:'B2C',value:'b2c'},{label:'EPC',value:'epc'}]
+  const [selectedCatogerytype,SetselectedCatogerytype] =  useState('b2c');
+
   const payload = useMemo(
     () => ({
       companyId: userDetails?.['custom:companyId'],
@@ -88,6 +91,7 @@ const PlacedOrders = ({route}) => {
         : null,
       orderStatus: name || null,
       paymentStatus: orderStatus === 'All' ? null : orderStatus || null,
+      customerType: selectedCatogerytype || null, 
       paymentMode:
         paymentMode === 'All'
           ? null
@@ -97,6 +101,7 @@ const PlacedOrders = ({route}) => {
           ? 'OTHERS'
           : paymentMode,
       id: orderInput ? orderInput.toUpperCase() : '',
+      
     }),
     [
       page,
@@ -106,6 +111,7 @@ const PlacedOrders = ({route}) => {
       orderStatus,
       paymentMode,
       orderInput,
+      selectedCatogerytype,
       dateRange,
     ],
   );
@@ -126,7 +132,7 @@ const PlacedOrders = ({route}) => {
           ),
         );
       }
-    }, []),
+    }, [selectedCatogerytype]),
   );
   useEffect(() => {
     if (page > 1 && moreData && !isLoading) {
@@ -141,6 +147,11 @@ const PlacedOrders = ({route}) => {
       );
     }
   }, [page]);
+
+  const filteredOrders = useMemo(() => {
+  if (!selectedCatogerytype) return PlacedOrders;
+  return PlacedOrders.filter(order => order.customerType === selectedCatogerytype);
+}, [PlacedOrders, selectedCatogerytype]);
 
   const moreLoadData = () => {
     if (moreData) {
@@ -315,6 +326,22 @@ const PlacedOrders = ({route}) => {
       }}
       style={{width: '100%', height: '100%'}}
       resizeMode="stretch">
+ <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingHorizontal: 10,
+        }}>
+          <Dropdown
+                      style={styles.dropdown1}
+                     data={CatogerytypeDP}
+                      labelField="label"
+                      valueField="value"
+                    value={selectedCatogerytype}   // ✅ bind state here
+  onChange={item => SetselectedCatogerytype(item.value)}
+  placeholder="Select Category"
+                    />
       <TouchableOpacity
         style={styles.FilterContainer}
         onPress={() => {
@@ -334,9 +361,11 @@ const PlacedOrders = ({route}) => {
           }
         />
       </TouchableOpacity>
+</View>
+
       <View>
-        <FlatList
-          data={PlacedOrders}
+        {/* <FlatList
+          data={filteredOrders}
           style={{marginTop: 16}}
           keyExtractor={(item, index) =>
             item?.id ? `item-${item.id}` : `index-${index}`
@@ -346,7 +375,39 @@ const PlacedOrders = ({route}) => {
           onEndReached={PlacedOrders?.length > 0 ? moreLoadData : null}
           onEndReachedThreshold={0.5}
           ListFooterComponent={moreData ? FooterLoader : null}
-        />
+        /> */}
+           <FlatList
+                          data={filteredOrders || []}
+                          style={{marginTop: 16}}
+                          keyExtractor={(item, index) =>
+                            item?.id ? `item-${item.id}` : `index-${index}`
+                          }
+                          renderItem={renderItem}
+                          contentContainerStyle={{paddingBottom: 80}}
+                          onEndReached={filteredOrders?.length > 0 ? moreLoadData : null}
+                          onEndReachedThreshold={0.5}
+                          ListFooterComponent={filteredOrders?.length > 0 && moreData ? <FooterLoader /> : null}
+                          ListEmptyComponent={
+                            <View style={{padding: 20, alignItems: 'center', marginTop: 20}}>
+                              {isLoading ? (
+                                <>
+                                  <ActivityIndicator size={24} color="#fff" />
+                                  <Text style={{color: '#fff', marginTop: 10}}>
+                                    Loading {selectedCatogerytype?.toUpperCase() || ''} orders...
+                                  </Text>
+                                </>
+                              ) : selectedCatogerytype ? (
+                                <Text style={{color: '#999', fontSize: 14, fontWeight: '600'}}>
+                                  No {selectedCatogerytype.toUpperCase()} orders found
+                                </Text>
+                              ) : (
+                                <Text style={{color: '#999', fontSize: 14}}>
+                                  Select a category to view orders
+                                </Text>
+                              )}
+                            </View>
+                          }
+                        />
       </View>
       {/* Showing Single Order Details Bottom sheet */}
 
@@ -704,8 +765,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   FilterContainer: {
+   
     height: 40,
-    width: SCREEN_WIDTH / 1.1,
+    width: SCREEN_WIDTH / 2,
     backgroundColor: '#E7E7E7',
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -716,6 +778,19 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#C9C9C9',
     marginTop: 10,
+  
+    // height: 40,
+    // width: SCREEN_WIDTH / 1.1,
+    // backgroundColor: '#E7E7E7',
+    // flexDirection: 'row',
+    // justifyContent: 'space-between',
+    // alignItems: 'center',
+    // paddingHorizontal: 20,
+    // alignSelf: 'center',
+    // borderRadius: 10,
+    // borderWidth: 1.5,
+    // borderColor: '#C9C9C9',
+    // marginTop: 10,
   },
   container1: {
     padding: 10,
@@ -762,6 +837,17 @@ const styles = StyleSheet.create({
     borderColor: '#4E4B6659',
     borderRadius: 16,
     backgroundColor: '#EFEFF4',
+  },
+   dropdown1: {
+    width: SCREEN_WIDTH / 2.4,
+    height: 40,
+    backgroundColor: '#E7E7E7',
+    paddingHorizontal: 10,
+    alignSelf: 'center',
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#C9C9C9',
+    marginTop: 8,
   },
   closeButton: {
     marginTop: 20,

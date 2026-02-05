@@ -35,6 +35,12 @@ const STATUS = [
   {label: 'Inactive', value: 'INACTIVE'},
 ];
 
+const SOURCE = [
+  {label: 'WIALON', value: 'wialon'},
+  {label: 'MAPMYINDIA', value: 'mapmyindia'},
+  {label: 'ITRIANGLE', value: 'itriangle'},
+];
+
 const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
   const dispatch = useDispatch();
   const {selectedVehicle, isLoading, vehicles} = useSelector(
@@ -59,6 +65,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
     vehicleType: null,
     vehicleCategory: '',
     vehicleStatusBranch: '',
+    trackingDoneBy: '',
     branchId: isManager
       ? defaultBranchId
       : hasSingleBranch
@@ -197,6 +204,7 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
       const submissionData = {
         ...formData,
       };
+      console.log("add or update form : ", submissionData)
 
       await dispatch(createUpdateVehicle(submissionData, editMode));
       onSuccess();
@@ -320,6 +328,17 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               placeholderTextColor="#C0C0C0"
             />
           </View>
+            {/* GPS Device ID */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>GPS Device Unique ID</Text>
+            <TextInput
+              style={styles.input}
+              value={formData.gpsDeviceUniqueId}
+              onChangeText={text => handleInputChange('gpsDeviceUniqueId', text)}
+              placeholder="Enter GPS device unique ID"
+              placeholderTextColor="#C0C0C0"
+            />
+          </View>
 
           {/* Vehicle Type */}
           <View style={styles.inputContainer}>
@@ -386,10 +405,29 @@ const AddVehicle = ({setOpenModal, editMode, onSuccess, branches, isAdmin}) => {
               data={STATUS}
               labelField="label"
               valueField="value"
-              placeholder="Select status"
+              placeholder="Select Status"
               value={formData.vehicleStatusBranch}
               onChange={item =>
                 handleInputChange('vehicleStatusBranch', item.value)
+              }
+              placeholderStyle={styles.placeholderStyle}
+              selectedTextStyle={styles.selectedTextStyle}
+              maxHeight={300}
+            />
+          </View>
+
+           {/* Source */}
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Source</Text>
+            <Dropdown
+              style={styles.dropdown}
+              data={SOURCE}
+              labelField="label"
+              valueField="value"
+              placeholder="Select Source"
+              value={formData.trackingDoneBy}
+              onChange={item =>
+                handleInputChange('trackingDoneBy', item.value)
               }
               placeholderStyle={styles.placeholderStyle}
               selectedTextStyle={styles.selectedTextStyle}

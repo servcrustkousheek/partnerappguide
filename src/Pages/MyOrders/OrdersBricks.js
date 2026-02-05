@@ -45,6 +45,7 @@ import DeliveryUnderreviewIndivualOder from './BricksOrdersBottomSheet/DeliveryU
 import CancelledIndiviualOrder from './BricksOrdersBottomSheet/CancelledIndiviualOrder';
 import UnpaidBricksIndiviualOrder from './BricksOrdersBottomSheet/UnpaidBricksIndiviualOrder';
 import DisputedIndiviualOrder from './BricksOrdersBottomSheet/DisputedIndiviualOrder';
+import AwaitingPaymentindiviualOrder from './BricksOrdersBottomSheet/AwaitingPaymentindiviualOrder';
 
 const OrdersBricks = props => {
   const {AuthUser, userDetails, BranchesCount} = useSelector(
@@ -473,6 +474,11 @@ const OrdersBricks = props => {
            {SingleOrderDetails?.orderStatus === 'DELIVERYUNDERREVIEW' && (
             <>
               <DeliveryUnderreviewIndivualOder />
+            </>
+          )}
+            {SingleOrderDetails?.orderStatus === 'AWAITINGPAYMENT' && (
+            <>
+              <AwaitingPaymentindiviualOrder/>
             </>
           )}
           {SingleOrderDetails?.orderStatus === 'UNPAID' && (

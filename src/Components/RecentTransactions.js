@@ -170,6 +170,7 @@ TransactionDetails();
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor:'#FDFDFDEB'
   },
   scrollView: {
     flex: 1,
@@ -256,8 +257,8 @@ tabsContainer: {
   flexDirection: 'row',
   gap: 8,
   marginBottom: 16,
-  backgroundColor: '#EEEEEE',
-  borderRadius: 24,
+ backgroundColor: '#EEEEEE',
+  borderRadius: 30,
 },
   tab: {
   flex: 1,

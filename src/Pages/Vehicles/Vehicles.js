@@ -239,6 +239,7 @@ const Vehicles = () => {
   );
 
   const handleVehiclePress = useCallback(item => {
+    console.log('Vehicle Details for source ::',item)
     setSelectedVehicleItem(item);
     setShowDetailsModal(true);
   }, []);
