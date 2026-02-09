@@ -19,11 +19,8 @@ const App = () => {
         <Providers>
           <NavigationContainer>
             <AppInitializer>
-              {/* <RootNavigator /> */}
-              <SafeAreaView style={{ flex: 1 }}>
-                <StatusBar barStyle="light-content" backgroundColor="#e22e2e" />
-                {/* <Dashboard/> */}
-                <DashPage />
+              <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+                <RootNavigator />
               </SafeAreaView>
             </AppInitializer>
           </NavigationContainer>
