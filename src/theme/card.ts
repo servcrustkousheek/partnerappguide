@@ -8,7 +8,6 @@ export const CardTheme: Record<CardVariant, ViewStyle> = {
         borderRadius: rf(16),
         padding: spacing.md,
         minHeight: rf(80),
-
     },
 
     outlined: {
