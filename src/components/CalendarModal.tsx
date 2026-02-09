@@ -4,8 +4,23 @@ import { Calendar } from 'react-native-calendars';
 
 import { Colors } from '../theme/colors';
 import { spacing, rf } from '../theme/responsive';
-import AppText from '../components/AppText';
 import { CalendarModalProps, DateRange } from './types';
+
+/* -----------------------------
+   Helper: get dates between
+----------------------------- */
+const getDatesBetween = (start: string, end: string) => {
+  const dates: string[] = [];
+  let current = new Date(start);
+  const last = new Date(end);
+
+  while (current < last) {
+    current.setDate(current.getDate() + 1);
+    dates.push(current.toISOString().split('T')[0]);
+  }
+
+  return dates;
+};
 
 const CalendarModal = ({
   visible,
@@ -19,25 +34,29 @@ const CalendarModal = ({
   onClose,
 }: CalendarModalProps) => {
   const [range, setRange] = useState<DateRange>(selectedRange ?? {});
-  const [currentMonth, setCurrentMonth] = useState(
-    selectedDate ||
-      selectedRange?.startDate ||
-      new Date().toISOString().split('T')[0],
+  const [single, setSingle] = useState<string | undefined>(selectedDate);
+
+  const [currentMonth] = useState(
+    selectedDate || selectedRange?.startDate || new Date().toISOString().split('T')[0],
   );
 
   /* -----------------------------
      Marked Dates
   ----------------------------- */
   const markedDates = useMemo(() => {
-    if (type === 'single' && selectedDate) {
+    /* ---- SINGLE ---- */
+    if (type === 'single' && single) {
       return {
-        [selectedDate]: {
-          selected: true,
-          selectedColor: Colors.primary[500],
+        [single]: {
+          startingDay: true,
+          endingDay: true,
+          color: Colors.primary[500],
+          textColor: '#fff',
         },
       };
     }
 
+    /* ---- RANGE ---- */
     if (type === 'range' && range.startDate) {
       const marks: any = {
         [range.startDate]: {
@@ -48,6 +67,15 @@ const CalendarModal = ({
       };
 
       if (range.endDate) {
+        const betweenDates = getDatesBetween(range.startDate, range.endDate);
+
+        betweenDates.forEach((date) => {
+          marks[date] = {
+            color: Colors.primary[100],
+            textColor: '#000',
+          };
+        });
+
         marks[range.endDate] = {
           endingDay: true,
           color: Colors.primary[500],
@@ -59,84 +87,73 @@ const CalendarModal = ({
     }
 
     return {};
-  }, [type, selectedDate, range]);
+  }, [type, single, range]);
 
   /* -----------------------------
-     Date Press Handler
+     Date Press
   ----------------------------- */
   const onDayPress = (day: { dateString: string }) => {
+    /* ---- SINGLE ---- */
     if (type === 'single') {
-      onSelect?.(day.dateString);
-      onClose();
+      setSingle(day.dateString);
+
+      setTimeout(() => {
+        onSelect?.(day.dateString);
+        onClose();
+      }, 500);
+
       return;
     }
 
-    setRange((prev: DateRange) => {
-      // First tap OR restarting range
+    /* ---- RANGE ---- */
+    setRange((prev) => {
+      // First tap OR restart
       if (!prev.startDate || prev.endDate) {
         return { startDate: day.dateString };
       }
 
-      const newRange: DateRange = {
-        startDate: prev.startDate,
-        endDate: day.dateString,
-      };
+      let start = prev.startDate;
+      let end = day.dateString;
 
-      onApply?.(newRange);
-      onClose();
+      // 🔑 Reverse if user selects end < start
+      if (new Date(end) < new Date(start)) {
+        [start, end] = [end, start];
+      }
+
+      const newRange: DateRange = { startDate: start, endDate: end };
+
+      setTimeout(() => {
+        onApply?.(newRange);
+        onClose();
+      }, 500);
 
       return newRange;
     });
   };
 
-  /* -----------------------------
-     Header
-  ----------------------------- */
-  const renderHeader = (date: Date) => {
-    const monthYear = date.toLocaleDateString('en-IN', {
-      month: 'long',
-      year: 'numeric',
-    });
-
-    return (
-      <View style={styles.header}>
-        {/* Left: Month + Year */}
-        <AppText variant="h4_bold">{monthYear}</AppText>
-
-        {/* Right: Arrows */}
-        <View style={styles.actions}>
-          <Pressable style={styles.arrowBtn}>
-            {/* <LeftArrow width={18} height={18} /> */}
-          </Pressable>
-          <Pressable style={styles.arrowBtn}>
-            {/* <RightArrow width={18} height={18} /> */}
-          </Pressable>
-        </View>
-      </View>
-    );
-  };
-
   return (
     <Modal transparent visible={visible} animationType="fade">
-      {/* Background */}
       <Pressable style={styles.backdrop} onPress={onClose} />
 
-      {/* Card */}
       <View style={styles.centered}>
         <View style={styles.card}>
           <Calendar
             current={currentMonth}
             onDayPress={onDayPress}
             markedDates={markedDates}
-            markingType={type === 'range' ? 'period' : undefined}
+            markingType="period"
             minDate={disableTill}
             maxDate={disableAfter}
-            renderHeader={renderHeader}
             hideExtraDays
-            hideArrows
+            firstDay={1}
             theme={{
               todayTextColor: Colors.primary[500],
               arrowColor: Colors.primary[500],
+              monthTextColor: '#000',
+              textMonthFontWeight: '600',
+              textMonthFontSize: rf(18),
+              textDayHeaderFontWeight: '500',
+              textDayHeaderFontSize: rf(12),
             }}
           />
         </View>
@@ -162,23 +179,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: rf(16),
     padding: spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between', // 🔑 THIS does the spacing
-    marginBottom: spacing.sm,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  arrowBtn: {
-    width: rf(32),
-    height: rf(32),
-    borderRadius: rf(16),
-    backgroundColor: Colors.Success[100],
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
