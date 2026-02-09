@@ -7,8 +7,7 @@ export default function DashboardScreen() {
     <View style={{ flex: 1 }}>
       <Header colors={['#61C0AC', '#148B7E']}>
         <Text style={{ color: 'white', fontSize: 20, fontWeight: 'bold' }}>Dashboard</Text>
-        <Text style={{ color: 'white', fontSize: 20, fontWeight: 'bold' }}>Dashboard</Text>
-        <Text style={{ color: 'white', fontSize: 20, fontWeight: 'bold' }}>Dashboard</Text>
+
       </Header>
       <View style={styles.container}>
         <Text style={styles.text}>Dashboard Screen</Text>
