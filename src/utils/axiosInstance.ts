@@ -1,25 +1,53 @@
-// src/api/userApi.ts
+// src/utils/axiosInstance.ts
 import { createAxiosInstance } from './api';
+import { PRESTAGING } from '../config/config';
 
-const BASE_URL_1 = 'https://api.example.com';
-const BASE_URL_2 = 'https://auth.example.com';
+// OMS API Instance
+export const omsApi = createAxiosInstance(
+  PRESTAGING.URI,
+  undefined, // Token will be added via interceptor
+  undefined
+);
 
-const token = 'your_access_token';
+// Onboarding API Instance
+export const onboardingApi = createAxiosInstance(
+  PRESTAGING.ONBOARDING_AUTH_URL,
+  undefined,
+  undefined
+);
 
-export const userApi = createAxiosInstance(BASE_URL_1, token, 'value1');
-export const authApi = createAxiosInstance(BASE_URL_2, token, 'value1');
+// OMS No Auth API Instance
+export const omsNoAuthApi = createAxiosInstance(
+  PRESTAGING.OMS_NOAUTH_URL,
+  undefined,
+  undefined
+);
 
+// Rewards API Instance
+export const rewardsApi = createAxiosInstance(
+  PRESTAGING.REWARD_URL,
+  undefined,
+  undefined
+);
 
-// Example for calling api 
+// Logistics API Instance
+export const logisticsApi = createAxiosInstance(
+  PRESTAGING.LOGISTIC_URL,
+  undefined,
+  undefined
+);
 
+// Example for setting token dynamically
+export const setApiToken = (token: string) => {
+  omsApi.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  onboardingApi.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  rewardsApi.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  logisticsApi.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+};
 
-// import { userApi } from './userApi';
-
-// const getUsers = async () => {
-//   try {
-//     const response = await userApi.get('/users');
-//     console.log(response.data);
-//   } catch (error) {
-//     console.error(error);
-//   }
-// };
+export const clearApiToken = () => {
+  delete omsApi.defaults.headers.common['Authorization'];
+  delete onboardingApi.defaults.headers.common['Authorization'];
+  delete rewardsApi.defaults.headers.common['Authorization'];
+  delete logisticsApi.defaults.headers.common['Authorization'];
+};

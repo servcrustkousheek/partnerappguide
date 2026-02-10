@@ -1,19 +1,20 @@
-// src/app/rootReducer.ts
-import { combineReducers } from '@reduxjs/toolkit'
-import { persistReducer } from 'redux-persist'
-import AsyncStorage from '@react-native-async-storage/async-storage'
+// src/store/rootReducer.ts
+import { combineReducers } from '@reduxjs/toolkit';
+import { persistReducer } from 'redux-persist';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/* Example slice (placeholder) */
-const dummyReducer = (state = { value: 0 }) => state
+import { authReducer } from '../redux/slices/authSlice/auth.slice';
+import { vehicleReducer } from '../redux/slices/vehicleSlice/vehicle.slice';
 
 const rootReducer = combineReducers({
-  dummy: dummyReducer,
-})
+  auth: authReducer,
+  vehicle: vehicleReducer,  
+});
 
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  whitelist: ['dummy'], // which slices to persist
-}
+  whitelist: ['auth'], // Only persist auth, vehicle data should be fresh
+};
 
-export default persistReducer(persistConfig, rootReducer)
+export default persistReducer(persistConfig, rootReducer);

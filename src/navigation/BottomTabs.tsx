@@ -8,6 +8,7 @@ import OrdersStack from './OrdersStack';
 import VehiclesStack from './VehiclesStack';
 import SalesStack from './SalesStack';
 
+
 export type BottomTabParamList = {
   DashboardTab: undefined;
   ConfigTab: undefined;
