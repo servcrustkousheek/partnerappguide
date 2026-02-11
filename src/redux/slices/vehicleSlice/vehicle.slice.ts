@@ -10,12 +10,12 @@ import {
   PaginationMeta,
   FetchVehiclesResponse,
 } from './type';
-
 import {
   fetchFleetSummaryThunk,
   fetchVehicleCategoriesThunk,
   fetchVehiclesByCategoryThunk,
   updateVehicleThunk,
+  addVehicleThunk,
 } from './vehicle.thunk';
 
 const initialState: VehicleState = {
@@ -41,43 +41,35 @@ const vehicleSlice = createSlice({
   name: 'vehicle',
   initialState,
   reducers: {
-    // Select Category
     setSelectedCategory: (state, action: PayloadAction<VehicleCategory | null>) => {
       state.selectedCategory = action.payload;
-      // Reset vehicles when category changes
       if (action.payload !== state.selectedCategory) {
         state.vehicles = [];
         state.vehiclesPagination = null;
       }
     },
 
-    // Select Vehicle
     setSelectedVehicle: (state, action: PayloadAction<Vehicle | null>) => {
       state.selectedVehicle = action.payload;
     },
 
-    // Update Filters
     setFilters: (state, action: PayloadAction<VehicleFilters>) => {
       state.filters = { ...state.filters, ...action.payload };
     },
 
-    // Reset Filters
     resetFilters: (state) => {
       state.filters = {};
     },
 
-    // Clear Vehicles (useful when switching categories)
     clearVehicles: (state) => {
       state.vehicles = [];
       state.vehiclesPagination = null;
     },
 
-    // Clear Error
     clearError: (state) => {
       state.error = null;
     },
 
-    // Update local vehicle (optimistic update)
     updateLocalVehicle: (state, action: PayloadAction<Vehicle>) => {
       const index = state.vehicles.findIndex((v) => v.id === action.payload.id);
       if (index !== -1) {
@@ -144,7 +136,6 @@ const vehicleSlice = createSlice({
 
           const { vehicles, pagination } = action.payload;
 
-          // If it's the first page, replace; otherwise append (pagination)
           if (pagination.currentPage === 1) {
             state.vehicles = vehicles;
           } else {
@@ -171,19 +162,45 @@ const vehicleSlice = createSlice({
         (state, action: PayloadAction<Vehicle>) => {
           state.loading.updateVehicle = false;
 
-          // Update in list
           const index = state.vehicles.findIndex((v) => v.id === action.payload.id);
           if (index !== -1) {
             state.vehicles[index] = action.payload;
           }
 
-          // Update selected vehicle
           if (state.selectedVehicle?.id === action.payload.id) {
             state.selectedVehicle = action.payload;
           }
         }
       )
       .addCase(updateVehicleThunk.rejected, (state, action) => {
+        state.loading.updateVehicle = false;
+        state.error = action.payload as string;
+      });
+
+    // ========== Add Vehicle ==========
+    builder
+      .addCase(addVehicleThunk.pending, (state) => {
+        state.loading.updateVehicle = true;
+        state.error = null;
+      })
+      .addCase(addVehicleThunk.fulfilled, (state, action: PayloadAction<Vehicle>) => {
+        state.loading.updateVehicle = false;
+        
+        // Add to vehicles list
+        state.vehicles.unshift(action.payload);
+        
+        // Update pagination
+        if (state.vehiclesPagination) {
+          state.vehiclesPagination.totalItems += 1;
+        }
+        
+        // Update fleet summary
+        if (state.fleetSummary) {
+          state.fleetSummary.totalVehicles += 1;
+          state.fleetSummary.availableVehicles += 1;
+        }
+      })
+      .addCase(addVehicleThunk.rejected, (state, action) => {
         state.loading.updateVehicle = false;
         state.error = action.payload as string;
       });

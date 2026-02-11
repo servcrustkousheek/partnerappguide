@@ -25,7 +25,7 @@ export const fetchFleetSummaryThunk = createAsyncThunk<
 >('vehicle/fetchFleetSummary', async (_, { rejectWithValue }) => {
   try {
     console.log('🚀 Fetching fleet summary...');
-    await delay(500); // Simulate network delay
+    await delay(500);
     const data = getMockFleetSummary();
     console.log('✅ Fleet summary loaded:', data);
     return data;
@@ -43,7 +43,7 @@ export const fetchVehicleCategoriesThunk = createAsyncThunk<
 >('vehicle/fetchCategories', async (_, { rejectWithValue }) => {
   try {
     console.log('🚀 Fetching vehicle categories...');
-    await delay(600); // Simulate network delay
+    await delay(600);
     const data = getMockVehicleCategories();
     console.log('✅ Categories loaded:', data);
     return data;
@@ -61,7 +61,7 @@ export const fetchVehiclesByCategoryThunk = createAsyncThunk<
 >('vehicle/fetchVehiclesByCategory', async (params, { rejectWithValue }) => {
   try {
     console.log('🚀 Fetching vehicles for category:', params.category);
-    await delay(400); // Simulate network delay
+    await delay(400);
     
     const { category, page = 1, limit = 10 } = params;
     
@@ -86,7 +86,7 @@ export const updateVehicleThunk = createAsyncThunk<
 >('vehicle/updateVehicle', async ({ vehicleId, data }, { rejectWithValue }) => {
   try {
     console.log('🚀 Updating vehicle:', vehicleId, data);
-    await delay(300); // Simulate network delay
+    await delay(300);
     
     // Mock: Return updated vehicle
     const updatedVehicle: Vehicle = {
@@ -99,5 +99,49 @@ export const updateVehicleThunk = createAsyncThunk<
   } catch (error: any) {
     console.error('❌ Update error:', error);
     return rejectWithValue(error.message || 'Failed to update vehicle');
+  }
+});
+
+// ========== Add Vehicle ==========
+export interface AddVehicleParams {
+  vehicleNumber: string;
+  ownerName: string;
+  phoneNumber: string;
+  gpsDeviceId: string;
+  trackingSource: string;
+  vehicleType: string;
+  vehicleCategory: string;
+}
+
+export const addVehicleThunk = createAsyncThunk<
+  Vehicle,
+  AddVehicleParams,
+  { rejectValue: string }
+>('vehicle/addVehicle', async (params, { rejectWithValue }) => {
+  try {
+    console.log('🚀 Adding new vehicle:', params);
+    await delay(500);
+    
+    // Mock: Create new vehicle
+    const newVehicle: Vehicle = {
+      id: `new-${Date.now()}`,
+      vehicleNumber: params.vehicleNumber,
+      category: params.vehicleType as any,
+      categoryName: params.vehicleType,
+      ownerName: params.ownerName,
+      phoneNumber: params.phoneNumber,
+      status: 'available',
+      lastUpdated: 'Just now',
+      locationName: 'Warehouse A',
+      gpsDeviceId: params.gpsDeviceId,
+      trackingSource: params.trackingSource,
+      vehicleCategory: params.vehicleCategory,
+    } as any;
+    
+    console.log('✅ Vehicle added:', newVehicle);
+    return newVehicle;
+  } catch (error: any) {
+    console.error('❌ Add vehicle error:', error);
+    return rejectWithValue(error.message || 'Failed to add vehicle');
   }
 });

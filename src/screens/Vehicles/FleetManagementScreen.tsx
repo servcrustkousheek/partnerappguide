@@ -1,6 +1,6 @@
 // src/screens/Vehicles/FleetManagementScreen.tsx
 import React, { useEffect, useCallback } from 'react';
-import { View, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, FlatList, RefreshControl, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -58,33 +58,37 @@ const FleetManagementScreen: React.FC = () => {
     });
   };
 
+  const handleAddVehicle = () => {
+    navigation.navigate('AddVehicle');
+  };
+
   const renderHeader = () => (
     <View>
       {/* Fleet Summary Cards */}
       <View style={styles.summaryContainer}>
-        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#E8F3F2' }]}>
-          <AppText variant="body3_regular" style={{ color: Colors.secondaryText[500] }}>
+        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: Colors.Success[50] }]}>
+          <AppText variant="body3_regular" style={{ color: Colors.Success[700] }}>
             Available
           </AppText>
-          <AppText variant="h3_bold" style={{ color: Colors.primary[700] }}>
+          <AppText variant="h3_bold" style={{ color: Colors.Success[700] }}>
             {fleetSummary?.availableVehicles ?? 0}
           </AppText>
         </AppCard>
 
-        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#EFF6FF' }]}>
-          <AppText variant="body3_regular" style={{ color: Colors.secondaryText[500] }}>
+        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#E0F2FE' }]}>
+          <AppText variant="body3_regular" style={{ color: '#075985' }}>
             In Use
           </AppText>
-          <AppText variant="h3_bold" style={{ color: '#1E40AF' }}>
+          <AppText variant="h3_bold" style={{ color: '#075985' }}>
             {fleetSummary?.inUseVehicles ?? 0}
           </AppText>
         </AppCard>
 
-        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#FEF3C7' }]}>
-          <AppText variant="body3_regular" style={{ color: Colors.secondaryText[500] }}>
+        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#FEE2E2' }]}>
+          <AppText variant="body3_regular" style={{ color: '#991B1B' }}>
             In Active
           </AppText>
-          <AppText variant="h3_bold" style={{ color: '#92400E' }}>
+          <AppText variant="h3_bold" style={{ color: '#991B1B' }}>
             {fleetSummary?.inactiveVehicles ?? 0}
           </AppText>
         </AppCard>
@@ -95,9 +99,11 @@ const FleetManagementScreen: React.FC = () => {
         <AppText variant="h5_bold" style={{ color: Colors.primaryText[500] }}>
           Vehicle Categories
         </AppText>
-        <AppText variant="body3_semiBold" style={{ color: Colors.primary[500] }}>
-          View All →
-        </AppText>
+        <TouchableOpacity>
+          <AppText variant="body3_semiBold" style={{ color: Colors.primary[500] }}>
+            View All →
+          </AppText>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -155,6 +161,17 @@ const FleetManagementScreen: React.FC = () => {
           />
         }
       />
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={handleAddVehicle}
+        activeOpacity={0.8}
+      >
+        <AppText variant="h4_bold" style={{ color: '#fff' }}>
+          +
+        </AppText>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -181,6 +198,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: spacing.md,
+    paddingBottom: spacing.xxl, // Extra padding for FAB
   },
   summaryContainer: {
     flexDirection: 'row',
@@ -206,5 +224,21 @@ const styles = StyleSheet.create({
   },
   loaderContainer: {
     paddingVertical: spacing.lg,
+  },
+  fab: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.xl,
+    width: rf(56),
+    height: rf(56),
+    borderRadius: rf(28),
+    backgroundColor: Colors.primary[500],
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });
