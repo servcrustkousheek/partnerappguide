@@ -3,7 +3,7 @@ import React, { forwardRef, useState, useImperativeHandle } from 'react';
 import { View, StyleSheet, TouchableOpacity, TextInput, Modal } from 'react-native';
 import {
   BottomSheetModal,
-  BottomSheetView,
+  BottomSheetScrollView,
   BottomSheetBackdrop,
 } from '@gorhom/bottom-sheet';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -20,36 +20,53 @@ export type VehicleDetailsSheetRef = {
 
 interface VehicleDetailsSheetProps {
   onSave: (vehicleId: string, updates: Partial<Vehicle>) => void;
-  onTrackLive?: (vehicleId: string) => void;
   onCallDriver?: (phoneNumber: string) => void;
   onViewReport?: (vehicleId: string) => void;
   onCallService?: (vehicleId: string) => void;
-  onViewOnMap?: (vehicleId: string) => void;
 }
 
+interface DropdownOption {
+  label: string;
+  value: string;
+}
+
+const VEHICLE_TYPES: DropdownOption[] = [
+  { label: 'Tractor', value: 'tractor' },
+  { label: '6 Wheel', value: '6_wheel' },
+  { label: '10 Wheel', value: '10_wheel' },
+  { label: 'Pickup', value: 'pickup' },
+  { label: 'Bike', value: 'bike' },
+];
+
+const VEHICLE_STATUS: DropdownOption[] = [
+  { label: 'Active', value: 'active' },
+  { label: 'Inactive', value: 'inactive' },
+];
+
 const VehicleDetailsSheet = forwardRef<VehicleDetailsSheetRef, VehicleDetailsSheetProps>(
-  ({ onSave, onTrackLive, onCallDriver, onViewReport, onCallService, onViewOnMap }, ref) => {
+  ({ onSave, onCallDriver, onViewReport, onCallService }, ref) => {
     const bottomSheetRef = React.useRef<BottomSheetModal>(null);
     const [vehicle, setVehicle] = useState<Vehicle | null>(null);
     const [isEditMode, setIsEditMode] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-    // Edit form state
     const [formData, setFormData] = useState({
-      vehicleNumber: '',
       ownerName: '',
       phoneNumber: '',
       gpsDeviceId: '',
+      vehicleType: '',
+      vehicleStatus: 'active',
     });
 
     useImperativeHandle(ref, () => ({
       present: (vehicleData: Vehicle) => {
         setVehicle(vehicleData);
         setFormData({
-          vehicleNumber: vehicleData.vehicleNumber,
           ownerName: vehicleData.ownerName,
           phoneNumber: vehicleData.phoneNumber,
           gpsDeviceId: (vehicleData as any).gpsDeviceId || '',
+          vehicleType: vehicleData.category,
+          vehicleStatus: 'active',
         });
         setIsEditMode(false);
         bottomSheetRef.current?.present();
@@ -68,7 +85,6 @@ const VehicleDetailsSheet = forwardRef<VehicleDetailsSheetRef, VehicleDetailsShe
       if (!vehicle) return;
 
       onSave(vehicle.id, {
-        vehicleNumber: formData.vehicleNumber,
         ownerName: formData.ownerName,
         phoneNumber: formData.phoneNumber,
         ...(formData.gpsDeviceId && { gpsDeviceId: formData.gpsDeviceId }),
@@ -124,146 +140,305 @@ const VehicleDetailsSheet = forwardRef<VehicleDetailsSheetRef, VehicleDetailsShe
     if (!vehicle) return null;
 
     const statusConfig = getStatusConfig(vehicle.status);
+    const createdOn = (vehicle as any).createdOn || '10-06-2025 19:54';
 
     return (
       <>
         <BottomSheetModal
           ref={bottomSheetRef}
-          index={0}
-          snapPoints={['85%']}
+          snapPoints={['60%']}
+          enablePanDownToClose
           enableDynamicSizing={false}
           handleIndicatorStyle={styles.indicator}
           backdropComponent={(props) => (
-            <BottomSheetBackdrop {...props} opacity={0.5} disappearsOnIndex={-1} appearsOnIndex={0} />
+            <BottomSheetBackdrop 
+              {...props} 
+              opacity={0.5} 
+              disappearsOnIndex={-1} 
+              appearsOnIndex={0} 
+            />
           )}
         >
-          <BottomSheetView style={styles.container}>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.headerLeft}>
-                  <View style={[styles.categoryIcon, { backgroundColor: Colors.primary[500] }]}>
-                    <AppText variant="h5_bold" style={{ color: '#fff' }}>
-                      {getCategoryIcon()}
-                    </AppText>
-                  </View>
-                  <View>
-                    <AppText variant="h5_bold" style={{ color: Colors.primaryText[500] }}>
-                      Vehicle Details
-                    </AppText>
-                    <AppText variant="body3_regular" style={{ color: Colors.secondaryText[500] }}>
-                      {vehicle.categoryName}
-                    </AppText>
-                  </View>
-                </View>
-
-                <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                  <AppText variant="h5_regular" style={{ color: Colors.secondaryText[500] }}>
-                    ✕
-                  </AppText>
-                </TouchableOpacity>
-              </View>
-
-              {/* Status Badge */}
-              <View style={[styles.statusBadge, { backgroundColor: statusConfig.bgColor }]}>
-                <View style={[styles.statusDot, { backgroundColor: statusConfig.dotColor }]} />
-                <AppText variant="body3_semiBold" style={{ color: statusConfig.textColor }}>
-                  {statusConfig.label}
+          {/* Fixed Header */}
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <View style={[styles.categoryIcon, { backgroundColor: Colors.primary[500] }]}>
+                <AppText variant="h5_bold" style={{ color: '#fff' }}>
+                  {getCategoryIcon()}
                 </AppText>
               </View>
+              <View>
+                <AppText variant="h5_bold" style={{ color: Colors.primaryText[500] }}>
+                  Vehicle Details
+                </AppText>
+                <AppText variant="body3_regular" style={{ color: Colors.secondaryText[500] }}>
+                  {vehicle.categoryName}
+                </AppText>
+              </View>
+            </View>
 
-              {/* Vehicle Information Section */}
-              <View style={styles.section}>
+            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+              <AppText variant="h5_regular" style={{ color: Colors.secondaryText[500] }}>
+                ✕
+              </AppText>
+            </TouchableOpacity>
+          </View>
+
+          {/* Scrollable Content */}
+          <BottomSheetScrollView
+            style={styles.scrollContainer}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Status Badge */}
+            <View style={[styles.statusBadge, { backgroundColor: statusConfig.bgColor }]}>
+              <View style={[styles.statusDot, { backgroundColor: statusConfig.dotColor }]} />
+              <AppText variant="body3_semiBold" style={{ color: statusConfig.textColor }}>
+                {statusConfig.label}
+              </AppText>
+            </View>
+
+            {/* AVAILABLE STATUS - VIEW MODE */}
+            {!isEditMode && vehicle.status === 'available' && (
+              <>
+                {/* Vehicle Information Section Header */}
                 <View style={styles.sectionHeader}>
-                  <AppText variant="body2_semiBold" style={{ color: Colors.primaryText[500] }}>
+                  <AppText variant="body2_semiBold" style={{ color: Colors.primary[500] }}>
                     ⓘ Vehicle Information
                   </AppText>
                 </View>
 
-                {isEditMode ? (
-                  <View style={styles.form}>
-                    <View style={styles.inputGroup}>
-                      <AppText variant="caption_regular" style={styles.label}>
-                        Vehicle Number
-                      </AppText>
-                      <View style={styles.readOnlyField}>
-                        <AppText variant="body2_regular" style={{ color: Colors.primaryText[500] }}>
-                          {formData.vehicleNumber}
-                        </AppText>
-                      </View>
-                    </View>
+                {/* Vehicle Number */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Vehicle Number
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.vehicleNumber}
+                  </AppText>
+                </View>
 
-                    <View style={styles.inputGroup}>
-                      <AppText variant="caption_regular" style={styles.label}>
-                        Owner Name <AppText style={{ color: Colors.Danger[500] }}>*</AppText>
-                      </AppText>
-                      <TextInput
-                        style={styles.input}
-                        value={formData.ownerName}
-                        onChangeText={(text) => setFormData({ ...formData, ownerName: text })}
-                        placeholder="Enter owner name"
-                      />
-                    </View>
+                {/* Owner Name */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Owner Name
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.ownerName}
+                  </AppText>
+                </View>
 
-                    <View style={styles.inputGroup}>
-                      <AppText variant="caption_regular" style={styles.label}>
-                        Phone Number <AppText style={{ color: Colors.Danger[500] }}>*</AppText>
-                      </AppText>
-                      <TextInput
-                        style={styles.input}
-                        value={formData.phoneNumber}
-                        onChangeText={(text) => setFormData({ ...formData, phoneNumber: text })}
-                        placeholder="Enter phone number"
-                        keyboardType="phone-pad"
-                      />
-                    </View>
+                {/* Phone Number */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Phone Number
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.phoneNumber}
+                  </AppText>
+                </View>
 
-                    <View style={styles.inputGroup}>
-                      <AppText variant="caption_regular" style={styles.label}>
-                        GPS Device ID
-                      </AppText>
-                      <TextInput
-                        style={styles.input}
-                        value={formData.gpsDeviceId}
-                        onChangeText={(text) => setFormData({ ...formData, gpsDeviceId: text })}
-                        placeholder="Enter GPS device ID"
-                      />
-                    </View>
-                  </View>
-                ) : (
-                  <View style={styles.infoGrid}>
-                    <View style={styles.infoItem}>
-                      <AppText variant="caption_regular" style={styles.infoLabel}>
-                        Vehicle Number
-                      </AppText>
-                      <AppText variant="body2_regular" style={styles.infoValue}>
-                        {vehicle.vehicleNumber}
-                      </AppText>
-                    </View>
+                {/* Type */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Type
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.categoryName}
+                  </AppText>
+                </View>
 
-                    <View style={styles.infoItem}>
-                      <AppText variant="caption_regular" style={styles.infoLabel}>
-                        Owner Name
-                      </AppText>
-                      <AppText variant="body2_regular" style={styles.infoValue}>
-                        {vehicle.ownerName}
+                {/* Created On */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Created On
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {createdOn}
+                  </AppText>
+                </View>
+
+                {/* Ready for Assignment Box */}
+                <View style={[styles.infoBox, { backgroundColor: Colors.Success[50] }]}>
+                  <View style={styles.infoBoxHeader}>
+                    <View style={[styles.infoBoxIcon, { backgroundColor: Colors.primary[500] }]}>
+                      <AppText variant="h5_bold" style={{ color: '#fff' }}>
+                        ○
                       </AppText>
                     </View>
-
-                    <View style={styles.infoItem}>
-                      <AppText variant="caption_regular" style={styles.infoLabel}>
-                        Phone Number
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="body2_bold" style={{ color: Colors.primaryText[500] }}>
+                        Ready for Assignment
                       </AppText>
-                      <AppText variant="body2_regular" style={styles.infoValue}>
-                        {vehicle.phoneNumber}
+                      <AppText variant="caption_regular" style={{ color: Colors.secondaryText[500], marginTop: spacing.xs / 2 }}>
+                        This vehicle is available and can be assigned to a new job immediately.
                       </AppText>
                     </View>
                   </View>
-                )}
-              </View>
 
-              {/* Action Buttons */}
-              {isEditMode ? (
+                  <View style={styles.infoBoxFooter}>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="caption_regular" style={styles.infoBoxLabel}>
+                        Current Location
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.infoBoxValue}>
+                        {vehicle.locationName || 'Warehouse A'}
+                      </AppText>
+                    </View>
+                    <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                      <AppText variant="caption_regular" style={styles.infoBoxLabel}>
+                        Last Updated
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.infoBoxValue}>
+                        {vehicle.lastUpdated}
+                      </AppText>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Edit Button */}
+                <AppButton
+                  variant="outline"
+                  style={styles.fullButton}
+                  onPress={() => setIsEditMode(true)}
+                >
+                  <AppText variant="body2_bold" style={{ color: Colors.primaryText[500] }}>
+                    ✎ Edit Vehicle Information
+                  </AppText>
+                </AppButton>
+              </>
+            )}
+
+            {/* AVAILABLE STATUS - EDIT MODE */}
+            {isEditMode && vehicle.status === 'available' && (
+              <>
+                {/* Vehicle Information Section Header */}
+                <View style={styles.sectionHeader}>
+                  <AppText variant="body2_semiBold" style={{ color: Colors.primary[500] }}>
+                    ⓘ Vehicle Information
+                  </AppText>
+                </View>
+
+                {/* Vehicle Number - Read Only */}
+                <View style={styles.inputGroup}>
+                  <AppText variant="caption_regular" style={styles.label}>
+                    Vehicle Number
+                  </AppText>
+                  <View style={styles.readOnlyField}>
+                    <AppText variant="body2_regular" style={{ color: Colors.primaryText[500] }}>
+                      {vehicle.vehicleNumber}
+                    </AppText>
+                  </View>
+                </View>
+
+                {/* Owner Name */}
+                <View style={styles.inputGroup}>
+                  <AppText variant="caption_regular" style={styles.label}>
+                    Owner Name <AppText style={{ color: Colors.Danger[500] }}>*</AppText>
+                  </AppText>
+                  <TextInput
+                    style={styles.input}
+                    value={formData.ownerName}
+                    onChangeText={(text) => setFormData({ ...formData, ownerName: text })}
+                    placeholder="Enter owner name"
+                    placeholderTextColor={Colors.secondaryText[400]}
+                  />
+                </View>
+
+                {/* Phone Number */}
+                <View style={styles.inputGroup}>
+                  <AppText variant="caption_regular" style={styles.label}>
+                    Phone Number <AppText style={{ color: Colors.Danger[500] }}>*</AppText>
+                  </AppText>
+                  <TextInput
+                    style={styles.input}
+                    value={formData.phoneNumber}
+                    onChangeText={(text) => setFormData({ ...formData, phoneNumber: text })}
+                    placeholder="Enter phone number"
+                    placeholderTextColor={Colors.secondaryText[400]}
+                    keyboardType="phone-pad"
+                  />
+                </View>
+
+                {/* GPS Device ID */}
+                <View style={styles.inputGroup}>
+                  <AppText variant="caption_regular" style={styles.label}>
+                    GPS Device ID
+                  </AppText>
+                  <TextInput
+                    style={styles.input}
+                    value={formData.gpsDeviceId}
+                    onChangeText={(text) => setFormData({ ...formData, gpsDeviceId: text })}
+                    placeholder="Enter GPS device ID"
+                    placeholderTextColor={Colors.secondaryText[400]}
+                  />
+                </View>
+
+                {/* Vehicle Type Dropdown */}
+                <View style={styles.inputGroup}>
+                  <AppText variant="caption_regular" style={styles.label}>
+                    Vehicle Type <AppText style={{ color: Colors.Danger[500] }}>*</AppText>
+                  </AppText>
+                  <DropdownPicker
+                    options={VEHICLE_TYPES}
+                    selectedValue={formData.vehicleType}
+                    onSelect={(value) => setFormData({ ...formData, vehicleType: value })}
+                    placeholder="Select vehicle type"
+                  />
+                </View>
+
+                {/* Vehicle Status Dropdown */}
+                <View style={styles.inputGroup}>
+                  <AppText variant="caption_regular" style={styles.label}>
+                    Vehicle Status <AppText style={{ color: Colors.Danger[500] }}>*</AppText>
+                  </AppText>
+                  <DropdownPicker
+                    options={VEHICLE_STATUS}
+                    selectedValue={formData.vehicleStatus}
+                    onSelect={(value) => setFormData({ ...formData, vehicleStatus: value })}
+                    placeholder="Select status"
+                  />
+                </View>
+
+                {/* Ready for Assignment Box */}
+                <View style={[styles.infoBox, { backgroundColor: Colors.Success[50] }]}>
+                  <View style={styles.infoBoxHeader}>
+                    <View style={[styles.infoBoxIcon, { backgroundColor: Colors.primary[500] }]}>
+                      <AppText variant="h5_bold" style={{ color: '#fff' }}>
+                        ○
+                      </AppText>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="body2_bold" style={{ color: Colors.primaryText[500] }}>
+                        Ready for Assignment
+                      </AppText>
+                      <AppText variant="caption_regular" style={{ color: Colors.secondaryText[500], marginTop: spacing.xs / 2 }}>
+                        This vehicle is available and can be assigned to a new job immediately.
+                      </AppText>
+                    </View>
+                  </View>
+
+                  <View style={styles.infoBoxFooter}>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="caption_regular" style={styles.infoBoxLabel}>
+                        Current Location
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.infoBoxValue}>
+                        {vehicle.locationName || 'Warehouse A'}
+                      </AppText>
+                    </View>
+                    <View style={{ flex: 1, alignItems: 'flex-end' }}>
+                      <AppText variant="caption_regular" style={styles.infoBoxLabel}>
+                        Last Updated
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.infoBoxValue}>
+                        {vehicle.lastUpdated}
+                      </AppText>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Buttons */}
                 <View style={styles.actionButtons}>
                   <AppButton
                     variant="ghost"
@@ -285,71 +460,229 @@ const VehicleDetailsSheet = forwardRef<VehicleDetailsSheetRef, VehicleDetailsShe
                     </AppText>
                   </AppButton>
                 </View>
-              ) : (
-                <>
-                  {vehicle.status === 'available' && (
-                    <AppButton
-                      variant="outline"
-                      style={styles.fullButton}
-                      onPress={() => setIsEditMode(true)}
-                    >
+              </>
+            )}
+
+            {/* IN TRANSIT STATUS */}
+            {vehicle.status === 'in_transit' && (
+              <>
+                {/* Vehicle Information Section Header */}
+                <View style={styles.sectionHeader}>
+                  <AppText variant="body2_semiBold" style={{ color: Colors.primary[500] }}>
+                    ⓘ Vehicle Information
+                  </AppText>
+                </View>
+
+                {/* Vehicle Number */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Vehicle Number
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.vehicleNumber}
+                  </AppText>
+                </View>
+
+                {/* Owner Name */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Owner Name
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.ownerName}
+                  </AppText>
+                </View>
+
+                {/* Phone Number */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Phone Number
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.phoneNumber}
+                  </AppText>
+                </View>
+
+                {/* Type */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Type
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.categoryName}
+                  </AppText>
+                </View>
+
+                {/* Created On */}
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Created On
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {createdOn}
+                  </AppText>
+                </View>
+
+                {/* Currently On Trip Box */}
+                <View style={[styles.infoBox, { backgroundColor: '#FEF3C7' }]}>
+                  <View style={styles.infoBoxHeader}>
+                    <View style={[styles.infoBoxIcon, { backgroundColor: '#F59E0B' }]}>
+                      <AppText variant="h5_bold" style={{ color: '#fff' }}>
+                        ○
+                      </AppText>
+                    </View>
+                    <View style={{ flex: 1 }}>
                       <AppText variant="body2_bold" style={{ color: Colors.primaryText[500] }}>
-                        ✎ Edit Vehicle Information
+                        Currently On Trip
                       </AppText>
-                    </AppButton>
-                  )}
-
-                  {vehicle.status === 'in_transit' && (
-                    <AppButton
-                      variant="filled"
-                      style={[styles.fullButton, { backgroundColor: '#F59E0B' }]}
-                      onPress={() => onCallDriver?.(vehicle.phoneNumber)}
-                    >
-                      <AppText variant="body2_bold" style={{ color: '#fff' }}>
-                        📞 Call Driver
+                      <AppText variant="caption_regular" style={{ color: Colors.secondaryText[500], marginTop: spacing.xs / 2 }}>
+                        Vehicle is currently in transit with active load.
                       </AppText>
-                    </AppButton>
-                  )}
+                    </View>
+                  </View>
 
-                  {vehicle.status === 'Inactive' && (
-                    <>
-                      <AppButton
-                        variant="outline"
-                        style={styles.fullButton}
-                        onPress={() => setIsEditMode(true)}
-                      >
-                        <AppText variant="body2_bold" style={{ color: Colors.primaryText[500] }}>
-                          ✎ Edit Vehicle Information
-                        </AppText>
-                      </AppButton>
+                  <View style={styles.tripDetails}>
+                    <View style={styles.tripRow}>
+                      <AppText variant="caption_regular" style={styles.tripLabel}>
+                        Driver Name
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.tripValue}>
+                        {(vehicle as any).driverName || 'Amit Mishra'}
+                      </AppText>
+                    </View>
 
-                      <View style={styles.actionButtons}>
-                        <AppButton
-                          variant="outline"
-                          style={[styles.actionButton, { borderColor: Colors.Danger[500] }]}
-                          onPress={() => onViewReport?.(vehicle.id)}
-                        >
-                          <AppText variant="body2_bold" style={{ color: Colors.Danger[700] }}>
-                            📄 View Report
-                          </AppText>
-                        </AppButton>
+                    <View style={styles.tripRow}>
+                      <AppText variant="caption_regular" style={styles.tripLabel}>
+                        Current Location
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.tripValue}>
+                        {(vehicle as any).currentLocation || 'Kukatpally'}
+                      </AppText>
+                    </View>
 
-                        <AppButton
-                          variant="filled"
-                          style={[styles.actionButton, { backgroundColor: Colors.Danger[500] }]}
-                          onPress={() => onCallService?.(vehicle.id)}
-                        >
-                          <AppText variant="body2_bold" style={{ color: '#fff' }}>
-                            📞 Call Service
-                          </AppText>
-                        </AppButton>
-                      </View>
-                    </>
-                  )}
-                </>
-              )}
-            </ScrollView>
-          </BottomSheetView>
+                    <View style={styles.tripRow}>
+                      <AppText variant="caption_regular" style={styles.tripLabel}>
+                        Destination
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.tripValue}>
+                        {(vehicle as any).destination || 'Manikonda'}
+                      </AppText>
+                    </View>
+
+                    <View style={styles.tripRow}>
+                      <AppText variant="caption_regular" style={styles.tripLabel}>
+                        Current Load
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.tripValue}>
+                        {(vehicle as any).currentLoad || '12 Tons'}
+                      </AppText>
+                    </View>
+
+                    <View style={styles.tripRow}>
+                      <AppText variant="caption_regular" style={styles.tripLabel}>
+                        Product Category
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={styles.tripValue}>
+                        {(vehicle as any).productCategory || 'Aggregates-12MM'}
+                      </AppText>
+                    </View>
+
+                    <View style={styles.tripRow}>
+                      <AppText variant="caption_regular" style={styles.tripLabel}>
+                        ETA
+                      </AppText>
+                      <AppText variant="body3_semiBold" style={{ color: '#F59E0B' }}>
+                        {(vehicle as any).eta || '2 Hours'}
+                      </AppText>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Call Driver Button */}
+                <AppButton
+                  variant="filled"
+                  style={[styles.fullButton, { backgroundColor: '#F59E0B' }]}
+                  onPress={() => onCallDriver?.(vehicle.phoneNumber)}
+                >
+                  <AppText variant="body2_bold" style={{ color: '#fff' }}>
+                    📞 Call Driver
+                  </AppText>
+                </AppButton>
+              </>
+            )}
+
+            {/* MAINTENANCE STATUS */}
+            {vehicle.status === 'Inactive' && (
+              <>
+                {/* Vehicle Information Section Header */}
+                <View style={styles.sectionHeader}>
+                  <AppText variant="body2_semiBold" style={{ color: Colors.primary[500] }}>
+                    ⓘ Vehicle Information
+                  </AppText>
+                </View>
+
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Vehicle Number
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.vehicleNumber}
+                  </AppText>
+                </View>
+
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Owner Name
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.ownerName}
+                  </AppText>
+                </View>
+
+                <View style={styles.fieldContainer}>
+                  <AppText variant="caption_regular" style={styles.fieldLabel}>
+                    Phone Number
+                  </AppText>
+                  <AppText variant="body2_regular" style={styles.fieldValue}>
+                    {vehicle.phoneNumber}
+                  </AppText>
+                </View>
+
+                {/* Buttons */}
+                <AppButton
+                  variant="outline"
+                  style={styles.fullButton}
+                  onPress={() => setIsEditMode(true)}
+                >
+                  <AppText variant="body2_bold" style={{ color: Colors.primaryText[500] }}>
+                    ✎ Edit Vehicle Information
+                  </AppText>
+                </AppButton>
+
+                <View style={styles.actionButtons}>
+                  <AppButton
+                    variant="outline"
+                    style={[styles.actionButton, { borderColor: Colors.Danger[500] }]}
+                    onPress={() => onViewReport?.(vehicle.id)}
+                  >
+                    <AppText variant="body2_bold" style={{ color: Colors.Danger[700] }}>
+                      📄 View Report
+                    </AppText>
+                  </AppButton>
+
+                  <AppButton
+                    variant="filled"
+                    style={[styles.actionButton, { backgroundColor: Colors.Danger[500] }]}
+                    onPress={() => onCallService?.(vehicle.id)}
+                  >
+                    <AppText variant="body2_bold" style={{ color: '#fff' }}>
+                      📞 Call Service
+                    </AppText>
+                  </AppButton>
+                </View>
+              </>
+            )}
+          </BottomSheetScrollView>
         </BottomSheetModal>
 
         {/* Success Modal */}
@@ -358,6 +691,78 @@ const VehicleDetailsSheet = forwardRef<VehicleDetailsSheetRef, VehicleDetailsShe
     );
   }
 );
+
+// Dropdown Picker Component
+interface DropdownPickerProps {
+  options: DropdownOption[];
+  selectedValue: string;
+  onSelect: (value: string) => void;
+  placeholder: string;
+}
+
+const DropdownPicker: React.FC<DropdownPickerProps> = ({
+  options,
+  selectedValue,
+  onSelect,
+  placeholder,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const selectedOption = options.find((opt) => opt.value === selectedValue);
+
+  return (
+    <View style={{ zIndex: isOpen ? 1000 : 1 }}>
+      <TouchableOpacity
+        style={styles.dropdown}
+        onPress={() => setIsOpen(!isOpen)}
+        activeOpacity={0.7}
+      >
+        <AppText
+          variant="body2_regular"
+          style={{
+            color: selectedValue ? Colors.primaryText[500] : Colors.secondaryText[400],
+          }}
+        >
+          {selectedOption?.label || placeholder}
+        </AppText>
+        <AppText variant="body2_regular" style={{ color: Colors.secondaryText[500] }}>
+          ▼
+        </AppText>
+      </TouchableOpacity>
+
+      {isOpen && (
+        <View style={styles.dropdownMenu}>
+          {options.map((option) => (
+            <TouchableOpacity
+              key={option.value}
+              style={styles.dropdownItem}
+              onPress={() => {
+                onSelect(option.value);
+                setIsOpen(false);
+              }}
+            >
+              <AppText
+                variant="body2_regular"
+                style={{
+                  color:
+                    option.value === selectedValue
+                      ? Colors.primary[500]
+                      : Colors.primaryText[500],
+                }}
+              >
+                {option.label}
+              </AppText>
+              {option.value === selectedValue && (
+                <AppText variant="body2_semiBold" style={{ color: Colors.primary[500] }}>
+                  ✓
+                </AppText>
+              )}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+};
 
 // Success Modal Component
 interface SuccessModalProps {
@@ -370,12 +775,10 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ visible, onClose }) => {
     <Modal transparent visible={visible} animationType="fade">
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          {/* Success Icon */}
           <View style={styles.successIcon}>
             <View style={styles.successDot} />
           </View>
 
-          {/* Success Message */}
           <AppText variant="h5_bold" style={styles.successTitle}>
             Updated Successfully!
           </AppText>
@@ -383,7 +786,6 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ visible, onClose }) => {
             Vehicle details updated successfully
           </AppText>
 
-          {/* Done Button */}
           <AppButton
             variant="filled"
             style={{ backgroundColor: Colors.primary[500] }}
@@ -402,10 +804,6 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ visible, onClose }) => {
 export default VehicleDetailsSheet;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: spacing.md,
-  },
   indicator: {
     backgroundColor: '#D1D5DB',
     width: rf(40),
@@ -415,7 +813,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -435,13 +837,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  scrollContainer: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xxl,
+  },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: rf(8),
+    paddingVertical: spacing.xs / 2,
+    borderRadius: rf(16),
     gap: spacing.xs / 2,
     marginBottom: spacing.md,
   },
@@ -450,34 +860,25 @@ const styles = StyleSheet.create({
     height: rf(6),
     borderRadius: rf(3),
   },
-  section: {
-    backgroundColor: '#F9FAFB',
-    borderRadius: rf(12),
-    padding: spacing.md,
-    marginBottom: spacing.md,
-  },
   sectionHeader: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
-  infoGrid: {
-    gap: spacing.md,
-  },
-  infoItem: {
-    backgroundColor: '#fff',
-    padding: spacing.sm,
+  fieldContainer: {
+    backgroundColor: '#F9FAFB',
+    padding: spacing.md,
     borderRadius: rf(8),
+    marginBottom: spacing.sm,
   },
-  infoLabel: {
+  fieldLabel: {
     color: Colors.secondaryText[500],
     marginBottom: spacing.xs / 2,
   },
-  infoValue: {
+  fieldValue: {
     color: Colors.primaryText[500],
   },
-  form: {
-    gap: spacing.md,
+  inputGroup: {
+    marginBottom: spacing.md,
   },
-  inputGroup: {},
   label: {
     color: Colors.secondaryText[500],
     marginBottom: spacing.xs,
@@ -487,7 +888,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.primary[500],
     borderRadius: rf(8),
-    padding: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
     fontSize: rf(14),
     fontFamily: 'Montserrat-Regular',
     color: Colors.primaryText[500],
@@ -497,13 +899,90 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     borderRadius: rf(8),
   },
+  dropdown: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: Colors.primary[500],
+    borderRadius: rf(8),
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dropdownMenu: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: rf(8),
+    marginTop: spacing.xs,
+    maxHeight: rf(150),
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    zIndex: 1000,
+  },
+  dropdownItem: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#F3F4F6',
+  },
+  infoBox: {
+    borderRadius: rf(12),
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    marginTop: spacing.sm,
+  },
+  infoBoxHeader: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  infoBoxIcon: {
+    width: rf(40),
+    height: rf(40),
+    borderRadius: rf(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  infoBoxFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  infoBoxLabel: {
+    color: Colors.secondaryText[600],
+    marginBottom: spacing.xs / 2,
+  },
+  infoBoxValue: {
+    color: Colors.primaryText[500],
+  },
+  tripDetails: {
+    gap: spacing.sm,
+  },
+  tripRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  tripLabel: {
+    color: Colors.secondaryText[600],
+  },
+  tripValue: {
+    color: Colors.primaryText[500],
+  },
   fullButton: {
+    marginTop: spacing.sm,
     marginBottom: spacing.sm,
   },
   actionButtons: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.sm,
+    marginTop: spacing.sm,
   },
   actionButton: {
     flex: 1,
