@@ -19,6 +19,7 @@ export const getMockFleetSummary = (): FleetSummary => ({
   totalVehicles: 228,
   availableVehicles: 161,
   inUseVehicles: 47,
+  assignedVehicles: 12,
   inactiveVehicles: 20,
 });
 
@@ -147,7 +148,7 @@ export const getMockVehicles = (
       locationName: 'Warehouse A',
       lastUpdated: '10 mins ago',
     },
-    // In Transit Vehicles
+    // On Trip Vehicles
     {
       id: '2',
       vehicleNumber: 'TS00AP5758',
@@ -155,7 +156,7 @@ export const getMockVehicles = (
       categoryName,
       ownerName: 'Yaswanth',
       phoneNumber: '+91 98765 43211',
-      status: 'in_transit',
+      status: 'on_trip',
       locationName: 'Warehouse B',
       lastUpdated: 'Just now',
       driverName: 'Yaswanth',
@@ -168,7 +169,7 @@ export const getMockVehicles = (
       categoryName,
       ownerName: 'Kiran',
       phoneNumber: '+91 98765 43214',
-      status: 'in_transit',
+      status: 'on_trip',
       locationName: 'En Route',
       lastUpdated: '15 mins ago',
       driverName: 'Kiran',
@@ -181,7 +182,7 @@ export const getMockVehicles = (
       categoryName,
       ownerName: 'Ramesh',
       phoneNumber: '+91 98765 43217',
-      status: 'in_transit',
+      status: 'on_trip',
       locationName: 'Highway',
       lastUpdated: '20 mins ago',
       driverName: 'Ramesh',
@@ -229,10 +230,10 @@ export const getMockVehicles = (
       categoryName,
       ownerName: `Driver ${i + 1}`,
       phoneNumber: `+91 98765 ${String(43220 + i).padStart(5, '0')}`,
-      status: (['available', 'in_transit', 'Inactive'] as VehicleStatus[])[i % 3],
-      locationName: ['Warehouse A', 'Warehouse B', 'Service Center'][i % 3],
+      status: (['available', 'on_trip', 'assigned', 'Inactive'] as VehicleStatus[])[i % 4],
+      locationName: ['Warehouse A', 'Warehouse B', 'Depot C', 'Service Center'][i % 4],
       lastUpdated: `${(i + 1) * 5} mins ago`,
-      ...(i % 3 === 1 && {
+      ...(i % 4 === 1 && {
         driverName: `Driver ${i + 1}`,
         vehicleType: i % 2 === 0 ? 'Express Delivery' : 'Standard',
       }),

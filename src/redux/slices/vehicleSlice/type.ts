@@ -1,6 +1,6 @@
 // src/redux/slices/vehicleSlice/type.ts
 
-export type VehicleStatus = 'available' | 'in_transit' | 'Inactive';
+export type VehicleStatus = 'available' | 'on_trip' | 'assigned' | 'Inactive';
 
 export type VehicleCategory = 'tractor' | '6_wheel' | '10_wheel' | 'pickup' | 'bike';
 
@@ -36,6 +36,7 @@ export interface FleetSummary {
   totalVehicles: number;
   availableVehicles: number;
   inUseVehicles: number;
+  assignedVehicles: number;
   inactiveVehicles: number;
 }
 

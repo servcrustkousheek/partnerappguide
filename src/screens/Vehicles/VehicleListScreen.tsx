@@ -93,10 +93,7 @@ const VehicleListScreen: React.FC = () => {
     await dispatch(updateVehicleThunk({ vehicleId, data: updates }));
   };
 
-  const handleTrackLive = (vehicleId: string) => {
-    console.log('Track live:', vehicleId);
-    // Implement navigation to map/tracking screen
-  };
+
 
   const handleCallDriver = (phoneNumber: string) => {
     Linking.openURL(`tel:${phoneNumber}`);
@@ -112,10 +109,7 @@ const VehicleListScreen: React.FC = () => {
     // Implement service call logic
   };
 
-  const handleViewOnMap = (vehicleId: string) => {
-    console.log('View on map:', vehicleId);
-    // Implement map navigation
-  };
+
 
   const handleSearch = () => {
     dispatch(setFilters({ searchQuery }));
@@ -165,8 +159,14 @@ const VehicleListScreen: React.FC = () => {
       {/* Filter Chips (if active) */}
       {showFilters && (
         <View style={styles.filterChips}>
-          {(['available', 'in_transit', 'Inactive'] as VehicleStatus[]).map((status) => {
+          {(['available', 'on_trip', 'assigned', 'Inactive'] as VehicleStatus[]).map((status) => {
             const isActive = filters.status?.includes(status);
+            const statusLabels: Record<string, string> = {
+              available: 'Available',
+              on_trip: 'On Trip',
+              assigned: 'Assigned',
+              Inactive: 'Inactive',
+            };
             return (
               <TouchableOpacity
                 key={status}
@@ -182,11 +182,7 @@ const VehicleListScreen: React.FC = () => {
                   variant="caption_semiBold"
                   style={{ color: isActive ? '#fff' : Colors.secondaryText[700] }}
                 >
-                  {status === 'available'
-                    ? 'Available'
-                    : status === 'in_transit'
-                    ? 'In Transit'
-                    : 'Inactive'}
+                  {statusLabels[status]}
                 </AppText>
               </TouchableOpacity>
             );
@@ -269,11 +265,11 @@ const VehicleListScreen: React.FC = () => {
       <VehicleDetailsSheet
         ref={detailsSheetRef}
         onSave={handleSaveVehicle}
-        onTrackLive={handleTrackLive}
+   
         onCallDriver={handleCallDriver}
         onViewReport={handleViewReport}
         onCallService={handleCallService}
-        onViewOnMap={handleViewOnMap}
+       
       />
     </View>
   );

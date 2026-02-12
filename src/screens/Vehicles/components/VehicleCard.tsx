@@ -22,12 +22,19 @@ const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onPress }) => {
           textColor: Colors.Success[700],
           dotColor: Colors.Success[500],
         };
-      case 'in_transit':
+      case 'on_trip':
         return {
-          label: 'In Transit',
+          label: 'On Trip',
           bgColor: '#FEF3C7',
           textColor: '#92400E',
           dotColor: '#F59E0B',
+        };
+      case 'assigned':
+        return {
+          label: 'Assigned',
+          bgColor: '#E0F2FE',
+          textColor: '#075985',
+          dotColor: '#0EA5E9',
         };
       case 'Inactive':
         return {
@@ -35,6 +42,13 @@ const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onPress }) => {
           bgColor: Colors.Danger[50],
           textColor: Colors.dangerText[700],
           dotColor: Colors.Danger[500],
+        };
+      default:
+        return {
+          label: status,
+          bgColor: '#F3F4F6',
+          textColor: '#6B7280',
+          dotColor: '#9CA3AF',
         };
     }
   };

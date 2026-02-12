@@ -75,18 +75,20 @@ const FleetManagementScreen: React.FC = () => {
           </AppText>
         </AppCard>
 
-        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#E0F2FE' }]}>
-          <AppText variant="body3_regular" style={{ color: '#075985' }}>
-            In Use
+        <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#FEF3C7' }]}>
+          <AppText variant="body3_regular" style={{ color: '#92400E' }}>
+            On Trip
           </AppText>
-          <AppText variant="h3_bold" style={{ color: '#075985' }}>
+          <AppText variant="h3_bold" style={{ color: '#92400E' }}>
             {fleetSummary?.inUseVehicles ?? 0}
           </AppText>
         </AppCard>
 
+     
+
         <AppCard variant="filled" style={[styles.summaryCard, { backgroundColor: '#FEE2E2' }]}>
           <AppText variant="body3_regular" style={{ color: '#991B1B' }}>
-            In Active
+            Inactive
           </AppText>
           <AppText variant="h3_bold" style={{ color: '#991B1B' }}>
             {fleetSummary?.inactiveVehicles ?? 0}
@@ -202,13 +204,17 @@ const styles = StyleSheet.create({
   },
   summaryContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     marginBottom: spacing.lg,
   },
   summaryCard: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '30%',
+    minWidth: rf(100),
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
     borderRadius: rf(12),
   },
   sectionHeader: {

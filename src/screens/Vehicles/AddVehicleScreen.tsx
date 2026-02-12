@@ -1,13 +1,6 @@
 // src/screens/Vehicles/AddVehicleScreen.tsx
 import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Modal,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Modal } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -129,10 +122,7 @@ const AddVehicleScreen: React.FC = () => {
         </View>
       </Header>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Vehicle Number */}
         <View style={styles.inputGroup}>
           <AppText variant="body2_regular" style={styles.label}>
@@ -232,11 +222,7 @@ const AddVehicleScreen: React.FC = () => {
 
         {/* Action Buttons */}
         <View style={styles.buttonContainer}>
-          <AppButton
-            variant="ghost"
-            style={styles.button}
-            onPress={handleClearAll}
-          >
+          <AppButton variant="ghost" style={styles.button} onPress={handleClearAll}>
             <AppText variant="body2_bold" style={{ color: Colors.secondaryText[700] }}>
               Clear All
             </AppText>
@@ -327,9 +313,7 @@ const DropdownPicker: React.FC<DropdownPickerProps> = ({
                 variant="body2_regular"
                 style={{
                   color:
-                    option.value === selectedValue
-                      ? Colors.primary[500]
-                      : Colors.primaryText[500],
+                    option.value === selectedValue ? Colors.primary[500] : Colors.primaryText[500],
                 }}
               >
                 {option.label}

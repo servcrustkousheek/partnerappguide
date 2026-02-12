@@ -97,7 +97,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, onPress }) => {
 
           <View style={[styles.statBox, { backgroundColor: '#EFF6FF' }]}>
             <AppText variant="caption_regular" style={{ color: Colors.secondaryText[500] }}>
-              In-Transit Vehicles
+              On Trip Vehicles
             </AppText>
             <AppText variant="body1_bold" style={{ color: '#1E40AF' }}>
               {category.inTransitVehicles}
@@ -154,7 +154,8 @@ const styles = StyleSheet.create({
   },
   iconWrapper: {
     position: 'relative',
-    marginRight: spacing.sm,
+    marginRight: spacing.md,
+    overflow: 'visible',
   },
   iconContainer: {
     width: rf(56),
